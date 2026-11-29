@@ -130,6 +130,7 @@ export interface ExecutionResult {
   error: string | null;
   sql: string | null;
   sql_preview: string | null;
+  sql_full?: string | null;
   columns: string[];
   rows: Cell[][];
   row_count: number;

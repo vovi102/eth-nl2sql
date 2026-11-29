@@ -381,7 +381,13 @@ export function PipelineSteps({ answer, models }: { answer: Answer; models: Reco
         last={!a.gold}
       >
         {a.result?.sql_preview && (
-          <SqlBlock sql={a.result.sql_preview} title="SQL đã thay địa chỉ (rút gọn)" maxHeight="12rem" />
+          <SqlBlock
+            sql={a.result.sql_preview}
+            fullSql={a.result.sql_full}
+            title="SQL đã thay địa chỉ (rút gọn)"
+            fullTitle="SQL đã thay địa chỉ (đầy đủ)"
+            maxHeight="12rem"
+          />
         )}
         {a.result && !a.result.ok && <ResultView result={a.result} />}
       </Step>

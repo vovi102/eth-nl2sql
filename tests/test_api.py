@@ -24,7 +24,7 @@ from eth_nl2sql.api.pipeline import Engine  # noqa: E402
 from eth_nl2sql.api.service import Busy, Service, Settings  # noqa: E402
 from eth_nl2sql.linking.linker import EntityLinker  # noqa: E402
 from eth_nl2sql.linking.resources import load_resources  # noqa: E402
-from eth_nl2sql.sql.execution import SqlRunner  # noqa: E402
+from eth_nl2sql.sql.execution import Execution, SqlRunner  # noqa: E402
 from eth_nl2sql.sql.generation import ClientError  # noqa: E402
 from eth_nl2sql.sql.prompt import PromptBuilder, load_schema  # noqa: E402
 
@@ -57,6 +57,14 @@ def test_preview_shortens_address_lists() -> None:
     preview = serialize.preview_sql(sql, addresses)
     assert "… +2)" in preview and "('0xabc')" in preview and "(NULL)" in preview
     assert serialize.preview_sql(None, addresses) is None
+
+
+def test_execution_carries_the_full_sql() -> None:
+    addresses = {"E1": [f"0x{i:040x}" for i in range(5)], "E2": []}
+    out = serialize.execution(Execution(sql="x IN {E1} OR z IN {E2}"), addresses, max_rows=10)
+    full = "(" + ", ".join(f"'{a}'" for a in addresses["E1"]) + ")"
+    assert out["sql_full"] == f"x IN {full} OR z IN (NULL)"
+    assert "… +2)" in out["sql_preview"]
 
 
 # ---- models ---------------------------------------------------------------------------
