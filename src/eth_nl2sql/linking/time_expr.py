@@ -86,6 +86,8 @@ PATTERNS = [
     # whole months
     ("month", _p(r"thang\s+(?P<m>\d{1,2})" + _YEAR_VI)),
     ("month", _p(_BARE_MONTH + r"(?:,?\s+(?P<year>\d{4}))?")),
+    # a whole year: "năm 2024", "in 2024" (a month with its year is longer and wins)
+    ("year", _p(r"(?:nam|in|during|year)\s+(?P<year>\d{4})")),
 ]  # fmt: skip
 
 
@@ -106,6 +108,8 @@ def _interval(kind: str, g: dict) -> tuple[date, date] | None:
     year = int(g.get("year") or DEFAULT_YEAR)
     month = int(g["m"]) if g.get("m") else MONTHS.get(g.get("mn") or g.get("mn_alone") or "", 0)
     try:
+        if kind == "year":
+            return date(year, 1, 1), date(year + 1, 1, 1)
         if kind == "range":
             m1 = int(g["m1"]) if g.get("m1") else MONTHS.get(g.get("mn1") or "")
             m2 = int(g["m2"]) if g.get("m2") else MONTHS.get(g.get("mn2") or "") or m1

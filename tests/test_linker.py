@@ -199,6 +199,13 @@ def test_time_outside_the_data_is_a_warning(
     assert linker.link(question)["warnings"] == warnings
 
 
+def test_a_vietnamese_word_after_a_type_word_is_no_name(linker: EntityLinker) -> None:
+    """ "địa chỉ vừa gọi" is not the wallet "vừa"; "sàn bybit" still names Bybit."""
+    record = linker.link("Có bao nhiêu địa chỉ vừa nhận ETH từ Swapper?")
+    assert [m["type"] for m in record["mentions"]] == ["entity"]
+    assert [m["text"] for m in linker.link("Ví bybit nhận bao nhiêu ETH?")["mentions"]] == ["bybit"]
+
+
 # ---- the real database --------------------------------------------------------------------
 
 real = pytest.mark.skipif(not REAL_DB.is_file(), reason="needs data/db/ethereum.duckdb")
@@ -354,6 +361,43 @@ def first(linker: EntityLinker, question: str) -> tuple:
 )  # fmt: skip
 def test_hard_cases(real_linker: EntityLinker, question: str, expected: tuple) -> None:
     assert first(real_linker, question) == expected
+
+
+@real
+@pytest.mark.parametrize(
+    ("question", "texts"),
+    [
+        # a Vietnamese word is not the token of the same letters: "tốn" TON, "Giờ" Gio
+        ("Người dùng tốn bao nhiêu phí gas khi gọi Uniswap?", ["Uniswap"]),
+        ("Giờ nào Uniswap được gọi nhiều nhất?", ["Uniswap"]),
+        # in capitals it is the token
+        ("Có bao nhiêu lượt chuyển TON ngày 5/9?", ["TON"]),
+    ],
+)
+def test_vietnamese_words_are_no_tokens(
+    real_linker: EntityLinker, question: str, texts: list
+) -> None:
+    mentions = real_linker.link(question)["mentions"]
+    assert [m["text"] for m in mentions] == texts
+    if texts == ["TON"]:
+        assert mentions[0]["type"] == "token"
+
+
+@real
+@pytest.mark.parametrize(
+    ("question", "sense"),
+    [
+        ("Which 5 wallets sent the most transactions to Aave in September?", "received_by"),
+        ("Ví nào gửi nhiều ETH nhất tới Aave?", "received_by"),
+        ("How much ETH did Aave send?", "sent_by"),
+        ("How much ETH was sent from Binance to Aave?", "sent_by"),
+    ],
+)
+def test_sent_to_a_name_is_received_by_it(
+    real_linker: EntityLinker, question: str, sense: str
+) -> None:
+    senses = {p["sense_id"] for p in real_linker.link(question)["properties"]}
+    assert sense in senses and ({"sent_by", "received_by"} - {sense}).isdisjoint(senses)
 
 
 @real

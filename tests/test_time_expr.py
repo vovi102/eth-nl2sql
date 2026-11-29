@@ -53,3 +53,24 @@ def test_fold_keeps_positions() -> None:
     question = "Đồng USD₮ tuần đầu"
     assert len(fold(question)) == len(question)
     assert fold(question) == "dong usd₮ tuan dau"
+
+
+@pytest.mark.parametrize(
+    ("question", "year", "text"),
+    [
+        ("Uniswap có bao nhiêu giao dịch vào năm 2024?", 2024, "năm 2024"),
+        ("How many transactions did Aave get in 2025?", 2025, "in 2025"),
+    ],
+)
+def test_whole_year(question: str, year: int, text: str) -> None:
+    time = parse_time(question)
+    assert (time["start"], time["end"], time["text"]) == (
+        f"{year}-01-01T00:00:00",
+        f"{year + 1}-01-01T00:00:00",
+        text,
+    )
+
+
+def test_a_month_with_its_year_beats_the_year() -> None:
+    assert parse_time("tháng 9 năm 2026")["text"] == "tháng 9 năm 2026"
+    assert parse_time("in September 2026")["text"] == "in September 2026"
