@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from eth_nl2sql import paths
+from eth_nl2sql.api.data import DATASETS, DEFAULT_DATA, DataSet, vi_period
 from eth_nl2sql.api.examples import Examples
 from eth_nl2sql.api.llama import DEFAULT_BINARY, Cancelled, LlamaManager, StreamingClient
 from eth_nl2sql.api.models import MODELS_DIR, ModelConfig, registry
@@ -39,7 +40,9 @@ class Unavailable(RuntimeError):
 
 @dataclass
 class Settings:
-    db: Path = paths.DB
+    # The database, its question set and frozen runs, the class-rank rule and the prompts of
+    # the fixed prefix (api/data.py): check-serve compares the live prompts with those runs'.
+    data: DataSet = field(default_factory=lambda: DATASETS[DEFAULT_DATA])
     knowledge_base_dir: Path = paths.KNOWLEDGE_BASE_DIR
     memory_limit: str = "4GB"
     sql_timeout: float = 30.0  # as generate-sql and evaluate-sql
@@ -48,17 +51,23 @@ class Settings:
     llama_port: int = 8080
     default_model: str = "3b-lora"
     allow_test: bool = False
-    # The page replays the September runs and check-serve compares its prompts with theirs:
-    # they ranked class members by calls in all the data (docs/multi-month-plan.md D3).
-    class_rank: str = "data"
-    # The fixed prefix is computed from this file, as generate-sql computes it for dev.
-    prefix_prompts: Path = paths.PROMPTS_DIR / "dev.predictions.prompts.jsonl"
     models_dir: Path = MODELS_DIR
-    predictions_dir: Path = paths.PREDICTIONS_DIR
     # llama-server logs and the saved prefix KV (~550 MB for the 4 models): not in /tmp, which
     # a restart of WSL empties, so that the prefix is computed once per machine.
     log_dir: Path = field(default_factory=lambda: _cache_dir() / "eth-nl2sql-serve")
     max_rows: int = 200
+
+    @property
+    def db(self) -> Path:
+        return self.data.db
+
+    @property
+    def class_rank(self) -> str:
+        return self.data.class_rank
+
+    @property
+    def prefix_prompts(self) -> Path:
+        return self.data.prefix_prompts
 
 
 def _cache_dir() -> Path:
@@ -90,13 +99,15 @@ class Service:
         self.busy: str | None = None  # loading | asking
         self.warming: dict | None = None  # {model, done, total} while `warm` runs
         self.cancel_event: threading.Event | None = None
+        self._data_info: dict | None = None
 
     @classmethod
     def load(cls, settings: Settings) -> Service:
         """The pipeline from disk: linker and schema first, then the read-only connections
         (as the CLI opens them)."""
         s = settings
-        models = registry(s.models_dir, s.predictions_dir)
+        models = registry(s.models_dir, s.data.predictions_dir,
+                          runs_by_phase=s.data.runs_by_phase)  # fmt: skip
         if s.default_model not in {m.id for m in models}:
             raise ValueError(f"unknown model {s.default_model!r}")
         resources = load_resources(s.db, s.knowledge_base_dir, memory_limit=s.memory_limit)
@@ -104,13 +115,17 @@ class Service:
         builder = PromptBuilder(linker, load_schema(s.db))
         runner = SqlRunner(s.db, timeout=s.sql_timeout, memory_limit=s.memory_limit)
         browse = SqlRunner(s.db, timeout=s.sql_timeout, memory_limit=s.memory_limit)
-        examples = Examples.load(models, allow_test=s.allow_test)
+        examples = Examples.load(models, allow_test=s.allow_test,
+                                 benchmark_dir=s.data.benchmark_dir,
+                                 linking_dir=s.data.linking_dir)  # fmt: skip
         llama = None
         if s.llama:
             llama = LlamaManager(s.llama_bin, port=s.llama_port, log_dir=s.log_dir,
                                  prefix_prompts=s.prefix_prompts)  # fmt: skip
         engine = Engine(linker, builder, runner, examples, max_rows=s.max_rows)
-        return cls(s, engine, models, llama, browse)
+        service = cls(s, engine, models, llama, browse)
+        service.data_info()  # count the rows now, not on the page's first status
+        return service
 
     def _client(self, model: ModelConfig, cancel: threading.Event) -> StreamingClient:
         return StreamingClient(self.llama.url, cancel=cancel)
@@ -143,7 +158,27 @@ class Service:
             "splits": list(self.engine.examples.splits),
             "default_model": self.settings.default_model,
             "warming": self.warming,
+            "data": self.data_info(),
         }
+
+    def data_info(self) -> dict:
+        """What the page says about the data: the months, in Vietnamese, and the rows of the
+        main tables (counted once)."""
+        if self._data_info is None:
+            tables = ("blocks", "transactions", "token_transfers", "tokens")
+            with self.browse:
+                row = self.browse_runner.con.execute(
+                    "SELECT " + ", ".join(f"(SELECT count(*) FROM main.{t})" for t in tables)
+                ).fetchone()
+            window = self.engine.linker.resources.data_window
+            self._data_info = {
+                "id": self.settings.data.id,
+                "period": vi_period(window),
+                "start": window.start.isoformat(),
+                "end": window.end.isoformat(),  # exclusive
+                "rows": dict(zip(tables, row, strict=True)),
+            }
+        return self._data_info
 
     def _acquire(self, reason: str) -> None:
         if not self.gpu.acquire(blocking=False):

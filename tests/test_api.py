@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 import warnings
@@ -23,7 +24,7 @@ from eth_nl2sql.api.pipeline import Engine  # noqa: E402
 from eth_nl2sql.api.service import Busy, Service, Settings  # noqa: E402
 from eth_nl2sql.linking.linker import EntityLinker  # noqa: E402
 from eth_nl2sql.linking.resources import load_resources  # noqa: E402
-from eth_nl2sql.sql.execution import SqlRunner  # noqa: E402
+from eth_nl2sql.sql.execution import Execution, SqlRunner  # noqa: E402
 from eth_nl2sql.sql.generation import ClientError  # noqa: E402
 from eth_nl2sql.sql.prompt import PromptBuilder, load_schema  # noqa: E402
 
@@ -56,6 +57,14 @@ def test_preview_shortens_address_lists() -> None:
     preview = serialize.preview_sql(sql, addresses)
     assert "… +2)" in preview and "('0xabc')" in preview and "(NULL)" in preview
     assert serialize.preview_sql(None, addresses) is None
+
+
+def test_execution_carries_the_full_sql() -> None:
+    addresses = {"E1": [f"0x{i:040x}" for i in range(5)], "E2": []}
+    out = serialize.execution(Execution(sql="x IN {E1} OR z IN {E2}"), addresses, max_rows=10)
+    full = "(" + ", ".join(f"'{a}'" for a in addresses["E1"]) + ")"
+    assert out["sql_full"] == f"x IN {full} OR z IN (NULL)"
+    assert "… +2)" in out["sql_preview"]
 
 
 # ---- models ---------------------------------------------------------------------------
@@ -172,13 +181,14 @@ def test_the_prefix_is_computed_once_then_restored(stub: str, tmp_path: Path) ->
     assert [p for p, _ in StubServer.requests][-2:] == ["/completion", "/slots/0?action=save"]
     assert StubServer.requests[-2][1]["prompt"] == [6, 8]
     assert manager.cached_prefix(model) is None  # the server writes the KV file, the stub not
-    (manager.slot_dir / "prefix-3b-lora.bin").write_bytes(b"kv")
+    name = f"prefix-3b-lora-{hashlib.sha256(prompts.read_bytes()).hexdigest()[:12]}.bin"
+    (manager.slot_dir / name).write_bytes(b"kv")
     assert manager.cached_prefix(model) == [6, 8]
 
     StubServer.requests.clear()
     manager._load_prefix(model, client)
     assert manager.prefix_source == "restored"
-    assert StubServer.requests == [("/slots/0?action=restore", {"filename": "prefix-3b-lora.bin"})]
+    assert StubServer.requests == [("/slots/0?action=restore", {"filename": name})]
     prompts.write_text(prompts.read_text() + "\n")  # another prompt file: computed again
     assert manager.cached_prefix(model) is None
 
@@ -286,23 +296,47 @@ def test_no_model_call_when_the_pipeline_abstains(engine: Engine, question: str,
     assert [e for e, _ in events] == ["linking", "prompt", "answer", "timing"]
 
 
-def test_serve_keeps_the_rule_of_the_september_runs(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The page and check-serve replay the September runs, whose class members were ranked by
-    calls in all the data (docs/multi-month-plan.md D3)."""
+def test_serve_takes_the_rule_of_the_runs_it_replays(monkeypatch: pytest.MonkeyPatch) -> None:
+    """--data picks the database with its question set and frozen runs, and the class-rank
+    rule those runs were made with (docs/multi-month-plan.md D3): the question's time range on
+    the two months (M5), all the data on September (phase 1, phase 2)."""
     from eth_nl2sql import cli
 
-    seen: list[str] = []
+    seen: list[Settings] = []
 
     def load(settings: Settings) -> Service:
-        seen.append(settings.class_rank)
+        seen.append(settings)
         raise SystemExit(0)
 
     monkeypatch.setattr(Service, "load", staticmethod(load))
-    for argv in (["check-serve"], ["check-serve", "--class-rank", "question"]):
+    for argv in (["check-serve"], ["check-serve", "--data", "2026-09"]):
         with pytest.raises(SystemExit):
             cli.main(argv)
-    assert seen == ["data", "question"]
-    assert Settings().class_rank == "data"
+    two, september = seen
+    assert (two.data.id, two.class_rank) == ("2026-09_2026-10", "question")
+    assert two.db == Path("data/db/ethereum_2026-09_2026-10.duckdb")
+    assert two.prefix_prompts == Path("data/prompts-multi/dev.predictions.prompts.jsonl")
+    assert (september.data.id, september.class_rank, september.db) == (
+        "2026-09", "data", Path("data/db/ethereum.duckdb"))  # fmt: skip
+    assert Settings().data.id == "2026-09_2026-10"
+
+
+def test_two_month_runs_are_flat(tmp_path: Path) -> None:
+    models = {m.id: m for m in registry(tmp_path, tmp_path / "multi", runs_by_phase=False)}
+    assert models["1.5b-lora"].run_file("test") == tmp_path / "multi" / (
+        "test.predictions.prompts.qwen2.5-coder-1.5b-instruct-q4_k_m.1.5b-e2.jsonl"
+    )
+
+
+def test_vietnamese_period() -> None:
+    from datetime import date
+
+    from eth_nl2sql.api.data import vi_period
+    from eth_nl2sql.ingest.bigquery import Window
+
+    assert vi_period(Window.month("2026-09")) == "tháng 9/2026"
+    assert vi_period(Window(date(2026, 9, 1), date(2026, 11, 1))) == "tháng 9–10/2026"
+    assert vi_period(Window(date(2026, 12, 1), date(2027, 2, 1))) == "tháng 12/2026–1/2027"
 
 
 def test_normalized_questions_match() -> None:
@@ -371,7 +405,12 @@ def test_ask_streams_server_sent_events(service: Service) -> None:
             events = sse_events("".join(r.iter_text()))
         assert [e for e, _ in events][0] == "start" and events[-1][0] == "done"
         assert dict(events)["gold"]["correct"] is True
-        assert http.get("/api/status").json()["busy"] is None  # the GPU is free again
+        status = http.get("/api/status").json()
+        assert status["busy"] is None  # the GPU is free again
+        data = status["data"]  # the tiny month of conftest
+        assert data["period"].startswith("tháng ") and set(data["rows"]) == {
+            "blocks", "transactions", "token_transfers", "tokens"}  # fmt: skip
+        assert all(isinstance(n, int) and n > 0 for n in data["rows"].values())
 
 
 def test_another_model_loads_first(service: Service) -> None:

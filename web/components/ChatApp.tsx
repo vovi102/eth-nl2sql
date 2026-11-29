@@ -183,6 +183,7 @@ export function ChatApp() {
     <div className="flex h-dvh overflow-hidden">
       <Sidebar
         active="chat"
+        data={status?.data}
         conversations={[...conversations].sort((a, b) => b.updatedAt - a.updatedAt)}
         currentId={currentId}
         open={sidebarOpen}
@@ -242,7 +243,7 @@ export function ChatApp() {
                 />
               ))
             ) : (
-              <EmptyState samples={samples} onPick={(q) => send(q)} />
+              <EmptyState samples={samples} data={status?.data} onPick={(q) => send(q)} />
             )}
           </div>
         </div>

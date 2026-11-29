@@ -17,7 +17,7 @@ const code = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "eth-nl2sql",
-  description: "Hỏi dữ liệu Ethereum tháng 9/2026 bằng tiếng Việt hoặc tiếng Anh",
+  description: "Hỏi dữ liệu Ethereum bằng tiếng Việt hoặc tiếng Anh",
 };
 
 export const viewport: Viewport = {

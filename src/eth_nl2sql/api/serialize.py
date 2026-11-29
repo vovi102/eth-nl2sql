@@ -6,6 +6,7 @@ import math
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
+from eth_nl2sql.linking.linker import substitute_placeholders
 from eth_nl2sql.sql.execution import Execution
 
 # JavaScript numbers are exact up to 2^53; a token amount has up to 78 digits.
@@ -62,6 +63,7 @@ def execution(run: Execution, addresses: dict[str, list[str]], max_rows: int) ->
         "error": run.error,
         "sql": run.sql,
         "sql_preview": preview_sql(run.sql, addresses),
+        "sql_full": None if run.sql is None else substitute_placeholders(run.sql, addresses),
         "columns": list(run.columns),
         "rows": [[cell(v) for v in row] for row in run.rows[:max_rows]],
         "row_count": len(run.rows),

@@ -68,31 +68,51 @@ export function CopyButton({ text, label = "Sao chép" }: { text: string; label?
 
 export function SqlBlock({
   sql,
+  fullSql,
   title,
+  fullTitle,
   actions,
   maxHeight = "20rem",
   wrap = true,
 }: {
   sql: string;
+  /** The unshortened text: copied instead of `sql`, and shown on "Mở rộng". */
+  fullSql?: string | null;
   title?: React.ReactNode;
+  fullTitle?: React.ReactNode;
   actions?: React.ReactNode;
   maxHeight?: string;
   wrap?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const expandable = !!fullSql && fullSql !== sql;
+  const shown = expandable && expanded ? fullSql : sql;
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-code">
       <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-1.5">
-        <span className="text-xs font-medium text-muted">{title ?? "SQL"}</span>
+        <span className="text-xs font-medium text-muted">
+          {expandable && expanded ? (fullTitle ?? title ?? "SQL") : (title ?? "SQL")}
+        </span>
         <div className="flex items-center gap-1">
           {actions}
-          <CopyButton text={sql} />
+          {expandable && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="rounded-md px-1.5 py-1 text-xs text-muted hover:bg-surface-3 hover:text-text"
+              aria-expanded={expanded}
+            >
+              {expanded ? "Thu gọn" : "Mở rộng"}
+            </button>
+          )}
+          <CopyButton text={fullSql || sql} label={expandable ? "Sao chép SQL đầy đủ" : "Sao chép"} />
         </div>
       </div>
       <pre
         className={`scroll-thin overflow-auto px-3 py-2.5 font-mono text-[12.5px] leading-relaxed ${wrap ? "whitespace-pre-wrap break-words" : ""}`}
-        style={{ maxHeight }}
+        style={{ maxHeight: expandable && expanded ? "32rem" : maxHeight }}
       >
-        <code>{highlight(sql)}</code>
+        <code>{highlight(shown)}</code>
       </pre>
     </div>
   );
