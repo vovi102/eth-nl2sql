@@ -42,11 +42,15 @@ class GoldError(RuntimeError):
 
 
 def expected_decision(gold: dict) -> str:
-    """unsupported wins over nil, as in PromptBuilder._abstain."""
+    """As prompt.abstain decides: unsupported wins over nil; a time range with no day of the
+    data cannot be answered either. ("Nothing recognized" is the linker's own failure, never
+    the right answer of a gold record.)"""
     if gold["unsupported"]:
         return "unsupported"
     if any(m["type"] == "nil" for m in gold["mentions"]):
         return "nil"
+    if "time_outside_data:all" in gold.get("warnings", []):
+        return "unsupported"
     return "sql"
 
 

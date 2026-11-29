@@ -11,6 +11,7 @@ from conftest import ALICE, ROUTER, TOKEN, with_second_dex
 
 from eth_nl2sql.linking.linker import EntityLinker
 from eth_nl2sql.linking.resources import load_resources
+from eth_nl2sql.sql.evaluation import expected_decision
 from eth_nl2sql.sql.prompt import PromptBuilder, PromptOptions, load_schema
 
 REAL_DB = Path(__file__).parent.parent / "data/db/ethereum.duckdb"
@@ -143,14 +144,11 @@ def test_class_evidence_says_how_members_were_ranked(
 
 
 def test_prompt_names_the_months_of_the_data(builder: PromptBuilder) -> None:
-    prompt = builder.build(builder.linker.link("Swapper nhận bao nhiêu ETH trong tháng 10?"))
+    prompt = builder.build(builder.linker.link("Swapper nhận bao nhiêu ETH ngày 2/9?"))
     system = prompt["messages"][0]["content"]
     assert system.startswith(
         "You write one DuckDB SQL query that answers a question about Ethereum mainnet data of "
         "September 2026.\nRules:"
-    )
-    assert user_part(prompt, "Evidence").splitlines()[-1] == (
-        "-- Warning: the data holds September 2026 only; this time range has no rows."
     )
     # a period that crosses into a month the data lacks
     builder.period = "September–October 2026"
@@ -158,6 +156,55 @@ def test_prompt_names_the_months_of_the_data(builder: PromptBuilder) -> None:
     assert user_part(builder.build(record), "Evidence").splitlines()[-1] == (
         "-- No time range: use all rows (the data holds September–October 2026 only)."
     )
+
+
+@pytest.mark.parametrize(
+    ("question", "answer"),
+    [
+        ("Swapper nhận bao nhiêu ETH trong tháng 10?",
+         "The data holds September 2026 only; this time range has no rows."),
+        ("Swapper nhận bao nhiêu ETH trong năm 2024?",
+         "The data holds September 2026 only; this time range has no rows."),
+        ("Hôm nay thời tiết thế nào?",
+         "Nothing in the question was recognized: no name, property or time."),
+    ],
+)  # fmt: skip
+def test_what_the_data_cannot_hold_abstains(
+    builder: PromptBuilder, question: str, answer: str
+) -> None:
+    record = builder.linker.link(question)
+    assert builder.build(record) == {
+        "question_id": None, "question": question, "decision": "unsupported", "answer": answer,
+    }  # fmt: skip
+    # a gold record never expects "nothing recognized": that is the linker failing
+    assert expected_decision(record) == ("sql" if answer.startswith("Nothing") else "unsupported")
+    # a time range partly in the data is still answered, with a warning
+    partly = builder.build(builder.linker.link("Swapper nhận bao nhiêu ETH từ 2/9 đến 4/9?"))
+    assert partly["decision"] == "sql"
+
+
+def test_block_questions_use_the_timestamp_column(builder: PromptBuilder) -> None:
+    record = builder.linker.link("Mỗi ngày từ 1/9 đến 2/9 có bao nhiêu block?")
+    assert user_part(builder.build(record), "Evidence").splitlines() == [
+        "-- Table: blocks",
+        '-- "Mỗi ngày": CAST(timestamp AS DATE)',
+        '-- "bao nhiêu block": COUNT(*)',
+        "-- \"từ 1/9 đến 2/9\": timestamp >= TIMESTAMP '2026-09-01 00:00:00' "
+        "AND timestamp < TIMESTAMP '2026-09-03 00:00:00'",
+    ]
+    # a day of other tables keeps block_timestamp
+    record = builder.linker.link("Swapper nhận bao nhiêu ETH mỗi ngày?")
+    assert '-- "mỗi ngày": CAST(block_timestamp AS DATE)' in user_part(
+        builder.build(record), "Evidence"
+    )
+    # no table, or transactions, but the question is about blocks and names nothing
+    for question, column in [
+        ("Block nào lớn nhất ngày 2/9?", "timestamp"),
+        ("Khối lượng ETH Swapper nhận ngày 2/9?", "block_timestamp"),  # volume, not blocks
+        ("Swapper nhận bao nhiêu ETH ngày 2/9 trong các block?", "block_timestamp"),  # a name
+    ]:
+        last = user_part(builder.build(builder.linker.link(question)), "Evidence").splitlines()[-1]
+        assert last.startswith(f'-- "ngày 2/9": {column} >= ')
 
 
 # ---- the real database --------------------------------------------------------------------

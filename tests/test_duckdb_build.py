@@ -92,12 +92,16 @@ def test_link_holds_only_reviewed_rows(db: Path) -> None:
     ]
     assert query(db, "SELECT sense_id, table_name FROM link.property_senses") == [
         ("balance", []),
+        ("block_count", ["blocks"]),
+        ("day", ["transactions", "token_transfers"]),
         ("eth_amount", ["transactions"]),
         ("received_by", ["transactions", "token_transfers"]),
         ("token_amount", ["token_transfers"]),
     ]
     assert query(db, "SELECT phrase_norm, sense_id FROM link.property_phrases") == [
+        ("bao nhieu block", "block_count"),
         ("bao nhieu eth", "eth_amount"),
+        ("moi ngay", "day"),
         ("nhan", "received_by"),
         ("so du", "balance"),
     ]

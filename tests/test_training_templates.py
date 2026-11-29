@@ -172,7 +172,9 @@ def test_the_linker_reads_every_train_surface_as_marked(real_phrases) -> None:
                     if targets(linked) != targets(gold):
                         errors.append(f"mentions {targets(linked)} != {targets(gold)}")
                     prompt = builder.build(linked)
-                    if prompt["decision"] != "sql":
+                    # the fixture holds a few days of September: a later week has no rows
+                    outside = "time_outside_data:all" in linked["warnings"]
+                    if prompt["decision"] != "sql" and not outside:
                         errors.append(f"decision {prompt['decision']}")
                     elif "{E}" in "\n".join(builder.evidence(linked)):
                         errors.append("evidence keeps a bare {E}")
