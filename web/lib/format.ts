@@ -62,6 +62,11 @@ export function formatCount(n: number): string {
   return groupDigits(String(n));
 }
 
+/** 215.033, or 56,9 triệu from a million up. */
+export function formatRows(n: number): string {
+  return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(".", ",")} triệu` : formatCount(n);
+}
+
 export function formatDateTime(iso: string): string {
   return iso.replace("T", " ").replace(/:00$/, "");
 }

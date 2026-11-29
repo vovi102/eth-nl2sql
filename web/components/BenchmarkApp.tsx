@@ -258,7 +258,7 @@ export function BenchmarkApp() {
 
   return (
     <div className="flex h-dvh overflow-hidden">
-      <Sidebar active="benchmark" open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar active="benchmark" data={status?.data} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between gap-2 border-b border-border px-2 py-2 sm:px-4">
           <div className="flex items-center gap-2">

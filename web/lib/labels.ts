@@ -40,7 +40,7 @@ export const DECISIONS: Record<string, { title: string; body: string }> = {
   },
   unsupported: {
     title: "Dữ liệu không trả lời được câu này",
-    body: "Câu hỏi cần thông tin nằm ngoài các bảng của tháng 9/2026 (ví dụ số dư ví, giao dịch nội bộ), nên hệ thống từ chối trả lời.",
+    body: "Câu hỏi cần thông tin nằm ngoài các bảng dữ liệu (ví dụ số dư ví, giao dịch nội bộ), nên hệ thống từ chối trả lời.",
   },
   skipped: {
     title: "Prompt dài hơn ngữ cảnh của model",

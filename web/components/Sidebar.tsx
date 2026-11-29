@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { Conversation } from "@/lib/types";
+import type { Conversation, DataInfo } from "@/lib/types";
 import { ChatIcon, DatabaseIcon, PlusIcon, TableIcon, TrashIcon, XIcon } from "./icons";
 
-export function Brand() {
+export function Brand({ data }: { data?: DataInfo | null }) {
   return (
     <div className="flex items-center gap-2.5">
       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-text">
@@ -12,7 +12,7 @@ export function Brand() {
       </div>
       <div className="leading-tight">
         <div className="text-[15px] font-semibold">eth-nl2sql</div>
-        <div className="text-[11px] text-muted">Ethereum · tháng 9/2026</div>
+        <div className="text-[11px] text-muted">Ethereum{data ? ` · ${data.period}` : ""}</div>
       </div>
     </div>
   );
@@ -20,6 +20,7 @@ export function Brand() {
 
 export function Sidebar({
   active,
+  data,
   conversations,
   currentId,
   open,
@@ -29,6 +30,7 @@ export function Sidebar({
   onDelete,
 }: {
   active: "chat" | "benchmark";
+  data?: DataInfo | null;
   conversations?: Conversation[];
   currentId?: string | null;
   open: boolean;
@@ -53,7 +55,7 @@ export function Sidebar({
         className={`fixed inset-y-0 left-0 z-50 flex w-[272px] flex-col border-r border-border bg-surface transition-transform md:static md:z-auto md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-3">
-          <Brand />
+          <Brand data={data} />
           <button type="button" onClick={onClose} className="rounded-md p-1.5 text-muted hover:bg-surface-2 md:hidden">
             <XIcon size={16} />
           </button>

@@ -202,11 +202,17 @@ class LlamaManager:
             "adapter": _file_id(model.adapter) if model.phase == 2 else None,
             "binary": _file_id(self.binary),
             "flags": list(SERVER_FLAGS),
-            "prompts_sha256": hashlib.sha256(self.prefix_prompts.read_bytes()).hexdigest(),
+            "prompts_sha256": self._prompts_sha256(),
         }
 
+    def _prompts_sha256(self) -> str:
+        return hashlib.sha256(self.prefix_prompts.read_bytes()).hexdigest()
+
     def _cache_paths(self, model: ModelConfig) -> tuple[Path, str]:
-        return self.slot_dir / f"prefix-{model.id}.json", f"prefix-{model.id}.bin"
+        """One file per model and prompt file: the prefix of the September data and that of
+        the two months (api/data.py) are kept side by side."""
+        stem = f"prefix-{model.id}-{self._prompts_sha256()[:12]}"
+        return self.slot_dir / f"{stem}.json", f"{stem}.bin"
 
     def cached_prefix(self, model: ModelConfig) -> list[int] | None:
         """The prefix tokens when a valid saved KV of them exists, else None."""

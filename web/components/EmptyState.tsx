@@ -1,12 +1,16 @@
-import type { ExampleSummary } from "@/lib/types";
+import { formatRows } from "@/lib/format";
+import type { DataInfo, ExampleSummary } from "@/lib/types";
 import { ChevronRightIcon, CpuIcon, DatabaseIcon, FileIcon, LinkIcon } from "./icons";
 
-const FACTS = [
-  ["215.033", "block"],
-  ["56,9 triệu", "giao dịch"],
-  ["103,6 triệu", "token transfer"],
-  ["95.473", "token"],
-];
+function facts(data: DataInfo): [string, string][] {
+  const r = data.rows;
+  return [
+    [formatRows(r.blocks), "block"],
+    [formatRows(r.transactions), "giao dịch"],
+    [formatRows(r.token_transfers), "token transfer"],
+    [formatRows(r.tokens), "token"],
+  ];
+}
 
 const STEPS = [
   { icon: <LinkIcon size={15} />, title: "Entity linking", text: "tên → địa chỉ, thuộc tính, thời gian" },
@@ -30,17 +34,25 @@ function pick(samples: ExampleSummary[], n: number): ExampleSummary[] {
   return out;
 }
 
-export function EmptyState({ samples, onPick }: { samples: ExampleSummary[]; onPick: (q: string) => void }) {
+export function EmptyState({
+  samples,
+  data,
+  onPick,
+}: {
+  samples: ExampleSummary[];
+  data?: DataInfo | null;
+  onPick: (q: string) => void;
+}) {
   const chosen = pick(samples, 6);
   return (
     <div className="mx-auto max-w-2xl pt-6 sm:pt-12">
       <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Hỏi dữ liệu Ethereum bằng ngôn ngữ tự nhiên</h1>
       <p className="mt-2 text-[15px] text-muted">
-        Tiếng Việt hoặc tiếng Anh. Hệ thống dịch câu hỏi thành SQL và chạy trên toàn bộ dữ liệu tháng 9/2026 của
-        Ethereum mainnet.
+        Tiếng Việt hoặc tiếng Anh. Hệ thống dịch câu hỏi thành SQL và chạy trên toàn bộ dữ liệu
+        {data ? ` ${data.period}` : ""} của Ethereum mainnet.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        {FACTS.map(([n, label]) => (
+        {(data ? facts(data) : []).map(([n, label]) => (
           <span key={label} className="rounded-full border border-border bg-surface px-3 py-1 text-xs">
             <span className="font-semibold tabular-nums">{n}</span> <span className="text-muted">{label}</span>
           </span>

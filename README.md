@@ -456,7 +456,8 @@ duyệt lại các lần chạy đã chốt, đúng/sai theo EX của từng c�
 
 ```bash
 cd web && npm ci && npm run build && cd ..   # một lần: web/out
-uv run eth-nl2sql serve                      # mở http://127.0.0.1:8000
+uv run eth-nl2sql serve                      # mở http://127.0.0.1:8000 (dữ liệu 2 tháng)
+uv run eth-nl2sql serve --data 2026-09       # dữ liệu tháng 9 và các lần chạy phase 1, phase 2
 uv run eth-nl2sql serve --no-llama           # không dùng GPU: chỉ trang Benchmark
 uv run eth-nl2sql serve --allow-test         # thêm tập test vào trang Benchmark
 uv run eth-nl2sql check-serve 20             # câu trả lời live có trùng lần chạy đã chốt?
@@ -486,10 +487,18 @@ uv run eth-nl2sql check-serve 20             # câu trả lời live có trùng 
   - `check-serve N` hỏi lại N câu dev rải đều với cả 4 cấu hình, rồi so prompt, câu trả lời của
     từng lần thử và SQL với lần chạy đã chốt.
   - Một câu gõ trùng nguyên văn một câu benchmark được chấm luôn so với gold.
-  - Thành viên class được xếp theo số lời gọi trên toàn bộ dữ liệu (`--class-rank data`, mặc
-    định của `serve` và `check-serve`), là quy tắc của các lần chạy tháng 9 mà trang chiếu lại.
-  - Trang chạy trên database tháng 9 (`--db` mặc định). Với database 2 tháng thì chưa kiểm tra:
-    chữ trên trang vẫn ghi tháng 9/2026, và prefix cố định vẫn tính từ prompt dev tháng 9.
+- **Dữ liệu (`--data`).** Mỗi lựa chọn gồm database, bộ câu hỏi và các lần chạy đã chốt trên nó,
+  file prompt để tính prefix cố định và quy tắc xếp hạng class của các lần chạy đó
+  (`src/eth_nl2sql/api/data.py`). Nhờ vậy trang không chấm câu hỏi của database này bằng gold
+  của database kia.
+
+  | `--data` | Database | Bộ câu hỏi, lần chạy | Prompt (prefix) | Xếp hạng class |
+  |---|---|---|---|---|
+  | `2026-09_2026-10` (mặc định) | `ethereum_2026-09_2026-10.duckdb` | `data/benchmark-multi`, `data/predictions/multi` (M5) | `data/prompts-multi` | theo khoảng thời gian của câu hỏi (`question`) |
+  | `2026-09` | `ethereum.duckdb` | `data/benchmark`, `data/predictions/phase{1,2}` | `data/prompts` | theo toàn bộ dữ liệu (`data`) |
+
+  - Khoảng tháng và số dòng trên trang lấy từ `/api/status` (`data`), không ghi cứng.
+  - Prefix KV đã lưu có khóa gồm cả file prompt, nên mỗi lựa chọn có prefix riêng.
 - **Phát triển frontend.** Chạy `uv run eth-nl2sql serve`, rồi trong `web/`:
   `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000 npm run dev` (cổng 3000).
 

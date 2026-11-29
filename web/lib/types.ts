@@ -38,6 +38,16 @@ export interface Status {
   splits: string[];
   default_model: string;
   warming: { model: string; done: number; total: number } | null;
+  data: DataInfo;
+}
+
+/** The data the server runs on: the months ("tháng 9–10/2026") and the rows of main tables. */
+export interface DataInfo {
+  id: string;
+  period: string;
+  start: string;
+  end: string; // exclusive
+  rows: { blocks: number; transactions: number; token_transfers: number; tokens: number };
 }
 
 export type Span = [number, number];

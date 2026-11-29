@@ -402,10 +402,11 @@ def _default_llama_bin() -> Path:
 
 
 def _serve_settings(args: argparse.Namespace):
+    from eth_nl2sql.api.data import DATASETS
     from eth_nl2sql.api.service import Settings
 
     return Settings(
-        db=args.db,
+        data=DATASETS[args.data],
         knowledge_base_dir=args.knowledge_base_dir,
         memory_limit=args.memory_limit,
         llama=not getattr(args, "no_llama", False),
@@ -413,7 +414,6 @@ def _serve_settings(args: argparse.Namespace):
         llama_port=args.llama_port,
         default_model=getattr(args, "model", "3b-lora"),
         allow_test=getattr(args, "allow_test", False),
-        class_rank=args.class_rank,
     )
 
 
@@ -695,16 +695,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("n", type=int, nargs="?", default=20, help="dev questions, evenly spaced")
     for name in ("serve", "check-serve"):
         p = sub.choices[name]
-        p.add_argument("--db", type=Path, default=DEFAULT_DB)
+        p.add_argument(
+            "--data", choices=("2026-09_2026-10", "2026-09"), default="2026-09_2026-10",
+            help="database with its question set and frozen runs (api/data.py): the two months "
+            "(default; class members ranked in the question's time range) or September "
+            "(the phase-1/phase-2 runs; ranked in all the data)",
+        )  # fmt: skip
         p.add_argument("--knowledge-base-dir", type=Path, default=DEFAULT_KNOWLEDGE_BASE_DIR)
         p.add_argument("--memory-limit", default="4GB")
         p.add_argument("--llama-bin", type=Path, default=_default_llama_bin())
         p.add_argument("--llama-port", type=int, default=8080)
-        p.add_argument(
-            "--class-rank", choices=CLASS_RANKS, default="data",
-            help="calls that rank the members of a class: those of all the data (default, the "
-            "rule of the September runs the page replays), or those of the question's time range",
-        )  # fmt: skip
 
     for name, (_, help_text) in BUILDERS.items():
         sub.add_parser(name, help=help_text, add_help=False)  # listed only; dispatched above

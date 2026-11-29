@@ -32,6 +32,7 @@ class ModelConfig:
     base: Path
     adapter: Path
     predictions_dir: Path
+    runs_by_phase: bool = True  # <predictions>/phase<n>/<split>/ (September), else flat
 
     @property
     def label(self) -> str:
@@ -51,7 +52,9 @@ class ModelConfig:
 
     def run_file(self, split: str) -> Path:
         """The frozen run of the default pipeline on `split` (no ablation)."""
-        folder = self.predictions_dir / f"phase{self.phase}" / split
+        folder = self.predictions_dir
+        if self.runs_by_phase:
+            folder = folder / f"phase{self.phase}" / split
         return folder / f"{split}.predictions.prompts.{self.run_tag}.jsonl"
 
     def report_file(self, split: str) -> Path:
@@ -89,9 +92,13 @@ class ModelConfig:
 
 
 def registry(
-    models_dir: Path = MODELS_DIR, predictions_dir: Path = paths.PREDICTIONS_DIR
+    models_dir: Path = MODELS_DIR,
+    predictions_dir: Path = paths.PREDICTIONS_DIR,
+    *,
+    runs_by_phase: bool = True,
 ) -> list[ModelConfig]:
-    """3B + LoRA first: the best model on test (EX 0.814) is the default of the page."""
+    """3B + LoRA first: the best model on test (EX 0.814 on September, 0.808 on the two
+    months) is the default of the page."""
     out = []
     for size, (base, adapter) in BASES.items():
         for phase in (2, 1):
@@ -103,6 +110,7 @@ def registry(
                     base=models_dir / f"{base}.gguf",
                     adapter=models_dir / "lora" / f"{size}-run" / "gguf" / f"{adapter}.gguf",
                     predictions_dir=predictions_dir,
+                    runs_by_phase=runs_by_phase,
                 )
             )
     return out
