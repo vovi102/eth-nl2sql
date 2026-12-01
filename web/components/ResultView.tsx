@@ -1,6 +1,11 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { inferChart } from "@/lib/chart";
 import { formatCell, formatCount, formatSeconds, isAddress, isHash, isNumeric, shortHex } from "@/lib/format";
 import { ERROR_KINDS } from "@/lib/labels";
 import type { Cell, ExecutionResult } from "@/lib/types";
+import { ChartView } from "./ChartView";
 import { AlertIcon } from "./icons";
 import { CopyButton } from "./SqlBlock";
 
@@ -36,8 +41,10 @@ export function ErrorCallout({ kind, message }: { kind: string | null; message: 
 }
 
 export function ResultView({ result, compact = false }: { result: ExecutionResult; compact?: boolean }) {
-  if (!result.ok) return <ErrorCallout kind={result.error_kind} message={result.error} />;
   const { columns, rows } = result;
+  const chart = useMemo(() => (result.ok && !compact ? inferChart(columns, rows) : null), [result.ok, compact, columns, rows]);
+  const [view, setView] = useState<"chart" | "table">("chart");
+  if (!result.ok) return <ErrorCallout kind={result.error_kind} message={result.error} />;
   const meta = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
       <span>
@@ -76,9 +83,8 @@ export function ResultView({ result, compact = false }: { result: ExecutionResul
   }
 
   const numeric = columns.map((_, j) => rows.every((r) => r[j] === null || isNumeric(r[j])));
-  return (
-    <div className="space-y-2">
-      <div className={`scroll-thin overflow-auto rounded-lg border border-border bg-surface ${compact ? "max-h-64" : "max-h-96"}`}>
+  const table = (
+    <div className={`scroll-thin overflow-auto rounded-lg border border-border bg-surface ${compact ? "max-h-64" : "max-h-96"}`}>
         <table className="w-full border-collapse text-[13px]">
           <thead className="sticky top-0 z-10 bg-surface-2">
             <tr>
@@ -109,7 +115,33 @@ export function ResultView({ result, compact = false }: { result: ExecutionResul
             ))}
           </tbody>
         </table>
+    </div>
+  );
+
+  if (!chart) {
+    return (
+      <div className="space-y-2">
+        {table}
+        {meta}
       </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <div className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5 text-xs" role="tablist" aria-label="Cách xem kết quả">
+        {(["chart", "table"] as const).map((v) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`rounded-md px-2.5 py-1 font-medium ${view === v ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text"}`}
+          >
+            {v === "chart" ? "Biểu đồ" : "Bảng"}
+          </button>
+        ))}
+      </div>
+      {view === "chart" ? <ChartView spec={chart} columns={columns} rows={rows} /> : table}
       {meta}
     </div>
   );
