@@ -40,6 +40,17 @@
   --sql-number: #c2410c;
   --sql-placeholder: #2563eb;
   --sql-comment: #9a9aa5;
+
+  /* chart series: the 8 categorical slots, in this fixed order (checked for colour blindness
+     against --surface in both themes); a single series uses --accent */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
 }
 
 :root[data-theme="dark"] {
@@ -78,6 +89,15 @@
   --sql-number: #fdba74;
   --sql-placeholder: #93c5fd;
   --sql-comment: #6f6f7c;
+
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
 }
 
 @theme inline {
