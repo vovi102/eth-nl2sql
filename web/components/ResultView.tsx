@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { inferChart } from "@/lib/chart";
+import { CHART_LABELS, inferChart, type ChartKind } from "@/lib/chart";
 import { formatCell, formatCount, formatSeconds, isAddress, isHash, isNumeric, shortHex } from "@/lib/format";
 import { ERROR_KINDS } from "@/lib/labels";
 import type { Cell, ExecutionResult } from "@/lib/types";
-import { ChartView } from "./ChartView";
+import { ChartView } from "./chart/ChartView";
 import { AlertIcon } from "./icons";
 import { CopyButton } from "./SqlBlock";
 
@@ -43,7 +43,7 @@ export function ErrorCallout({ kind, message }: { kind: string | null; message: 
 export function ResultView({ result, compact = false }: { result: ExecutionResult; compact?: boolean }) {
   const { columns, rows } = result;
   const chart = useMemo(() => (result.ok && !compact ? inferChart(columns, rows) : null), [result.ok, compact, columns, rows]);
-  const [view, setView] = useState<"chart" | "table">("chart");
+  const [picked, setPicked] = useState<ChartKind | "table" | null>(null);
   if (!result.ok) return <ErrorCallout kind={result.error_kind} message={result.error} />;
   const meta = (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -126,22 +126,25 @@ export function ResultView({ result, compact = false }: { result: ExecutionResul
       </div>
     );
   }
+  // The charts that fit this result, the first by default, then the table.
+  const views: (ChartKind | "table")[] = [...chart.kinds, "table"];
+  const view = picked !== null && views.includes(picked) ? picked : views[0];
   return (
     <div className="space-y-2">
-      <div className="inline-flex rounded-lg border border-border bg-surface-2 p-0.5 text-xs" role="tablist" aria-label="Cách xem kết quả">
-        {(["chart", "table"] as const).map((v) => (
+      <div className="inline-flex flex-wrap rounded-lg border border-border bg-surface-2 p-0.5 text-xs" role="tablist" aria-label="Cách xem kết quả">
+        {views.map((v) => (
           <button
             key={v}
             role="tab"
             aria-selected={view === v}
-            onClick={() => setView(v)}
+            onClick={() => setPicked(v)}
             className={`rounded-md px-2.5 py-1 font-medium ${view === v ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text"}`}
           >
-            {v === "chart" ? "Biểu đồ" : "Bảng"}
+            {v === "table" ? "Bảng" : CHART_LABELS[v]}
           </button>
         ))}
       </div>
-      {view === "chart" ? <ChartView spec={chart} columns={columns} rows={rows} /> : table}
+      {view === "table" ? table : <ChartView spec={chart} kind={view} columns={columns} rows={rows} rowCount={result.row_count} />}
       {meta}
     </div>
   );
