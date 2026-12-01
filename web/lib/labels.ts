@@ -40,7 +40,7 @@ export const DECISIONS: Record<string, { title: string; body: string }> = {
   },
   unsupported: {
     title: "Dữ liệu không trả lời được câu này",
-    body: "Câu hỏi cần thông tin nằm ngoài các bảng dữ liệu (ví dụ số dư ví, giao dịch nội bộ), nên hệ thống từ chối trả lời.",
+    body: "Câu hỏi cần thông tin nằm ngoài các bảng dữ liệu (ví dụ số dư ví, giá USD, giao dịch nội bộ), nên hệ thống từ chối trả lời.",
   },
   skipped: {
     title: "Prompt dài hơn ngữ cảnh của model",
@@ -55,3 +55,26 @@ export const EXPECTED: Record<string, string> = {
 };
 
 export const LANGS: Record<string, string> = { vi: "Tiếng Việt", en: "English" };
+
+/** Why the pipeline abstained, from the builder's answer (sql/prompt.py: abstain). */
+export function abstainBody(decision: string, answer: string): string | undefined {
+  if (decision === "unsupported" && answer.endsWith("this time range has no rows."))
+    return "Khoảng thời gian được hỏi nằm ngoài dữ liệu, nên hệ thống từ chối thay vì trả lời 0.";
+  if (decision === "unsupported" && answer.startsWith("Nothing in the question was recognized"))
+    return "Linker không nhận ra tên, đại lượng hay thời gian nào trong câu, nên hệ thống không đoán.";
+  return DECISIONS[decision]?.body;
+}
+
+/** A linking warning in Vietnamese. */
+export function warningText(w: string): string {
+  if (w.startsWith("open_address_set:"))
+    return `Tập địa chỉ của ${w.split(":")[1]} là tập mở: kết quả là cận dưới.`;
+  if (w === "time_outside_data:part")
+    return "Một phần khoảng thời gian nằm ngoài dữ liệu: phần đó không có dòng nào.";
+  if (w === "time_outside_data:all") return "Khoảng thời gian nằm hoàn toàn ngoài dữ liệu.";
+  return w;
+}
+
+/** No property sense was linked: the model guesses what is asked. */
+export const NO_PROPERTY_WARNING =
+  "Linker không nhận ra câu hỏi hỏi về đại lượng nào (số giao dịch, lượng ETH, phí…): model tự đoán, kết quả có thể không đúng ý.";

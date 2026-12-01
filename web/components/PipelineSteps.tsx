@@ -1,5 +1,5 @@
 import { formatCount, formatDateTime, formatSeconds, shortHex } from "@/lib/format";
-import { DECISIONS, ERROR_KINDS, EX_KINDS, MENTION_TYPES } from "@/lib/labels";
+import { DECISIONS, ERROR_KINDS, EX_KINDS, MENTION_TYPES, NO_PROPERTY_WARNING, warningText } from "@/lib/labels";
 import type { Answer, GoldCheck, Linking, ModelInfo, PromptInfo } from "@/lib/types";
 import { CheckIcon, Spinner, XIcon } from "./icons";
 import { Legend, LinkedQuestion } from "./LinkedQuestion";
@@ -183,11 +183,12 @@ function LinkingDetails({ linking }: { linking: Linking }) {
       </div>
       {linking.warnings.map((w) => (
         <p key={w} className="text-xs text-warn">
-          {w.startsWith("open_address_set:")
-            ? `Tập địa chỉ của ${w.split(":")[1]} là tập mở: kết quả là cận dưới.`
-            : w}
+          {warningText(w)}
         </p>
       ))}
+      {linking.properties.length === 0 && linking.unsupported.length === 0 && (
+        <p className="text-xs text-warn">{NO_PROPERTY_WARNING}</p>
+      )}
     </>
   );
 }

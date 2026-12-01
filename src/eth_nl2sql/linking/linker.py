@@ -119,6 +119,13 @@ TX_HASH_RE = re.compile(r"(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64}(?![0-9a-zA-Z])")
 BLOCK_RE = re.compile(r"(?<!\w)(?:block|khoi)\s+(?:so\s+)?#?\s*(\d{1,9})(?!\w)")
 LONG_NUMBER_RE = re.compile(r"(?<![\w.,])\d{7,9}(?![\w.,])")  # a bare block number
 VI_LETTERS = set("ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ")
+# Any letter with a Vietnamese tone or vowel mark: "tốn", "Giờ", "vừa", "Xóa".
+VI_MARKED = VI_LETTERS | set("àáãèéìíòóõùúý")
+# Right before an addressed name, these make it the receiver: "sent the most transactions to
+# Aave", "gửi nhiều ETH nhất tới Binance" (a "from"/"từ" before another name keeps sent_by).
+TO_WORDS = {"to", "into", "toi", "den", "vao"}
+FROM_WORDS = {"from", "tu"}
+ADDRESSED = {"entity", "address", "class", "literal_address"}  # mentions with addresses
 VI_MARKERS = {
     "bao", "nhieu", "cua", "trong", "ngay", "thang", "tuan", "nhan", "gui", "cac", "nhung",
     "duoc", "nao", "giao", "dich", "luot", "chuyen", "nhat", "lon", "bang", "khong",
@@ -202,6 +209,12 @@ def _upper_evidence(text: str) -> bool:
     return any(c.isupper() for c in text) and not any(c.islower() for c in text)
 
 
+def _vietnamese_word(text: str) -> bool:
+    """A word written with Vietnamese marks and not in capitals ("tốn", "Giờ", "vừa"): a word of
+    the sentence, never a token symbol or an unknown name (symbols and names are unmarked)."""
+    return any(c in VI_MARKED for c in text.lower()) and not _upper_evidence(text)
+
+
 class EntityLinker:
     """Holds the resources and the indexes built from them; `link` is cheap per question."""
 
@@ -281,6 +294,8 @@ class EntityLinker:
         """A target named by common words only needs case evidence ("SEND", "Curve", "USD Coin")."""
         if target.type == "class":
             return True
+        if target.type == "token" and end - start == 1 and _vietnamese_word(words[start].text):
+            return False  # "tốn" is not TON, "Giờ" not Gio
         if all(w.norm in HINT_WORDS for w in words[start:end]):
             return False  # type words are not looked up ("công ty", "đồng")
         if not all(w.norm in STOPWORDS for w in words[start:end]):
@@ -562,7 +577,7 @@ class EntityLinker:
             w = words[k]
             if not free[k] or k in covered or w.norm in STOPWORDS or w.norm in HINT_WORDS:
                 return False
-            if w.norm.isdigit():
+            if w.norm.isdigit() or _vietnamese_word(w.text):
                 return False
             if any(c.isupper() for c in w.text) or not w.norm.isascii():
                 return True
@@ -690,6 +705,8 @@ class EntityLinker:
                     break
         if unsupported:  # nothing will be answered, so no convention applies
             return properties, unsupported
+        if "sent_by" in seen and "received_by" not in seen and "received_by" in res.senses:
+            properties = self._sent_to(words, properties, mentions)
         implicit = []
         if (
             linked
@@ -704,6 +721,20 @@ class EntityLinker:
             if sid in res.senses:
                 properties.append({"sense_id": sid, "span": None, "text": None, "implicit": True})
         return properties, unsupported
+
+    @staticmethod
+    def _sent_to(words: list[Word], properties: list[dict], mentions: list[dict]) -> list[dict]:
+        """sent_by -> received_by when "to"/"tới" stands right before the only addressed name
+        and no "from"/"từ" before any: "sent the most transactions to Aave" is Aave receiving."""
+        before = {}
+        for k, w in enumerate(words):
+            before[w.start] = words[k - 1].norm if k else ""
+        addressed = [m for m in mentions if m["type"] in ADDRESSED]
+        preceding = {before.get(m["span"][0], "") for m in addressed}
+        if not addressed or preceding & FROM_WORDS or not preceding <= TO_WORDS:
+            return properties
+        return [p | {"sense_id": "received_by"} if p["sense_id"] == "sent_by" else p
+                for p in properties]  # fmt: skip
 
     def _outside_data(self, time: dict) -> str | None:
         """'all' when the time range holds no day of the data, 'part' when only some, else None."""

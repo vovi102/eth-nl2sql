@@ -145,3 +145,16 @@ lượt chuyển,luot chuyen,vi,transfer_count,approved,Người dùng duyệt 2
 transfers,transfers,en,transfer_count,approved,Người dùng duyệt 2026-11-01. [Claude] Đề xuất 2026-11-01 (bộ linking): 'How many USDT transfers…': token chen giữa nên không khớp 'number of transfers'
 lượt chuyển NFT,luot chuyen nft,vi,nft_transfer_count,approved,Người dùng duyệt 2026-11-01. [Claude] Đề xuất 2026-11-01 (bộ linking): để 'lượt chuyển NFT' không rơi vào transfer_count khi thêm 'lượt chuyển'
 callers of,callers of,en,contract_called,approved,"Người dùng duyệt 2026-11-01. [Claude] Đề xuất 2026-11-01 (bộ linking): gold dev dùng 'callers of X' (q00018, q00026: entity_fees_paid); 'called' đã có"
+xài,xai,vi,contract_called,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): 'đã xài Lido' = gọi Lido
+sử dụng,su dung,vi,contract_called,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): 'đã sử dụng Uniswap' = gọi Uniswap
+bao nhiêu ether,bao nhieu ether,vi,eth_amount,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'bao nhiêu ETH'
+lượng ether,luong ether,vi,eth_amount,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'lượng ETH'
+how much ether,how much ether,en,eth_amount,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'how much ETH'
+tiền gas,tien gas,vi,tx_fee,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'phí gas'
+từng ngày,tung ngay,vi,day,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): 'theo từng ngày'
+each day,each day,en,day,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'per day'
+từng giờ,tung gio,vi,hour,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): 'theo từng giờ'
+giá ETH,gia eth,vi,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): giá ETH theo USD: dữ liệu không có giá
+bao nhiêu USD,bao nhieu usd,vi,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'bao nhiêu đô'
+ETH price,eth price,en,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): dữ liệu không có giá
+price of ETH,price of eth,en,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): dữ liệu không có giá

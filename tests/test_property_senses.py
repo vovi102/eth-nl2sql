@@ -17,6 +17,8 @@ def test_check_accepts_the_fixture(property_senses_dir: Path) -> None:
         "eth_amount",
         "received_by",
         "token_amount",
+        "day",
+        "block_count",
         "balance",
     }
     assert "kích thước" not in {p["phrase"] for p in use.phrases}  # its sense is pending
@@ -52,4 +54,5 @@ def test_reload_refuses_an_expression_that_does_not_bind(
         load_knowledge_base(db, knowledge_base_dir, d)
     # The link schema loaded by the build is left as it was.
     with duckdb.connect(str(db), read_only=True) as con:
-        assert con.execute("SELECT count(*) FROM link.property_senses").fetchone() == (4,)
+        approved = len(SENSES) - 1  # all but the pending draft
+        assert con.execute("SELECT count(*) FROM link.property_senses").fetchone() == (approved,)

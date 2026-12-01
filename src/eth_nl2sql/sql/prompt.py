@@ -9,10 +9,13 @@ The input is a record in the format of linking-labels.md, from the linker or fro
 
 A record with an unsupported sense or a NIL mention gets no prompt: the pipeline answers that
 the data cannot tell, or that it does not know the name (linking-labels.md §5, example 7).
+Nor does a record whose time range holds no day of the data, or one where nothing at all was
+recognized (no name, property or time): the data cannot answer either (`abstain`).
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -22,9 +25,31 @@ import duckdb
 from eth_nl2sql.ingest.bigquery import MONTH_NAMES
 from eth_nl2sql.ingest.bigquery_schema import SOURCE_TABLES
 from eth_nl2sql.linking.linker import EntityLinker, substitute_placeholders
+from eth_nl2sql.linking.time_expr import fold
 
 SCHEMA_MODES = ("full", "linked")
 ADDRESS_MENTIONS = ("entity", "address", "class", "literal_address")
+TIME_COLUMN = {"blocks": "timestamp"}  # every other table: block_timestamp
+# "block", "khối" (not "khối lượng", volume) in a question whose evidence names no table
+BLOCK_WORD = re.compile(r"(?<!\w)(?:blocks?|khoi(?!\s+luong))(?!\w)")
+
+
+def abstain(record: dict, period: str = "") -> tuple[str, str] | None:
+    """(decision, answer) of a linking record the data cannot answer, else None: an unsupported
+    sense, then a NIL name, then a time range outside the data, then nothing recognized."""
+    if record["unsupported"]:
+        senses = ", ".join(u["sense_id"] for u in record["unsupported"])
+        return "unsupported", f"The data cannot answer this ({senses})."
+    nil = [m["text"] for m in record["mentions"] if m["type"] == "nil"]
+    if nil:
+        return "nil", f"Unknown name: {', '.join(nil)}."
+    if "time_outside_data:all" in record["warnings"]:
+        held = f"The data holds {period} only; " if period else ""
+        return "unsupported", f"{held}this time range has no rows."
+    if not record["mentions"] and not record["properties"] and not record["time"]:
+        return "unsupported", "Nothing in the question was recognized: no name, property or time."
+    return None
+
 
 SYSTEM_PROMPT_TEMPLATE = """\
 You write one DuckDB SQL query that answers a question about Ethereum mainnet data of \
@@ -130,9 +155,9 @@ class PromptBuilder:
         options = options or PromptOptions()
         out = {"question_id": record.get("question_id"), "question": record["question"]}
         if options.evidence:
-            abstain = self._abstain(record)
-            if abstain:
-                return out | {"decision": abstain[0], "answer": abstain[1]}
+            abstained = abstain(record, self.period)
+            if abstained:
+                return out | {"decision": abstained[0], "answer": abstained[1]}
 
         tables = self._tables(record, options)
         system = system_prompt(self.period)
@@ -157,17 +182,19 @@ class PromptBuilder:
 
     # ---- B6: tables ------------------------------------------------------------------
 
-    def _sense_tables(self, record: dict) -> list[set[str]]:
+    def _sense_tables(self, record: dict, *, skip_any: bool = False) -> list[set[str]]:
         senses = self.linker.resources.senses
         return [
             set(senses[p["sense_id"]]["table_name"])
             for p in record["properties"]
             if senses.get(p["sense_id"], {}).get("table_name")
+            and not (skip_any and senses[p["sense_id"]]["applies_to"] == "any")
         ]
 
     def main_table(self, record: dict) -> str | None:
-        """The one table every linked sense can use: token_transfers for "users of USDT"."""
-        sets = self._sense_tables(record)
+        """The one table every linked sense can use: token_transfers for "users of USDT".
+        A sense of any table ("mỗi ngày") follows the others: blocks for "block mỗi ngày"."""
+        sets = self._sense_tables(record, skip_any=True) or self._sense_tables(record)
         common = set.intersection(*sets) if sets else set()
         return next(iter(common)) if len(common) == 1 else None
 
@@ -182,14 +209,15 @@ class PromptBuilder:
     # ---- B7: evidence ----------------------------------------------------------------
 
     @staticmethod
-    def _abstain(record: dict) -> tuple[str, str] | None:
-        if record["unsupported"]:
-            senses = ", ".join(u["sense_id"] for u in record["unsupported"])
-            return "unsupported", f"The data cannot answer this ({senses})."
-        nil = [m["text"] for m in record["mentions"] if m["type"] == "nil"]
-        if nil:
-            return "nil", f"Unknown name: {', '.join(nil)}."
-        return None
+    def _about_blocks(record: dict, main: str | None) -> bool:
+        """A question that says "block" and names no address or token, with no sense of another
+        table than transactions ("Block nào có nhiều giao dịch nhất", "mỗi block chứa bao nhiêu
+        giao dịch"): the model reads the blocks table, so its time is on `timestamp`."""
+        return (
+            main in (None, "transactions")
+            and not any(m["type"] != "nil" for m in record["mentions"])
+            and BLOCK_WORD.search(fold(record["question"])) is not None
+        )
 
     def evidence(self, record: dict) -> list[str]:
         """The lines of the evidence block (proposed-method.md §5), with placeholders."""
@@ -210,6 +238,8 @@ class PromptBuilder:
             sense = res.senses[p["sense_id"]]
             target = tokens if sense["applies_to"] in ("token", "nft") else addressed
             expression = _bind(sense["expression"], target[0] if target else None, decimals)
+            if main in TIME_COLUMN:  # "mỗi ngày" of blocks: CAST(timestamp AS DATE)
+                expression = expression.replace("block_timestamp", TIME_COLUMN[main])
             notes = []
             if sense["kind"] == "measure" and sense["unit"]:
                 notes.append(f"unit: {UNITS_EN.get(sense['unit'], sense['unit'])}")
@@ -223,7 +253,9 @@ class PromptBuilder:
             else:
                 lines.append(f'-- "{p["text"]}": {expression}')
 
-        column = "timestamp" if main == "blocks" else "block_timestamp"
+        column = TIME_COLUMN.get(main, "block_timestamp")
+        if self._about_blocks(record, main):
+            column = TIME_COLUMN["blocks"]
         time = record["time"]
         if time:
             start, end = (time[k].replace("T", " ") for k in ("start", "end"))
@@ -238,10 +270,6 @@ class PromptBuilder:
                 lines.append(
                     "-- Warning: only the known addresses of this entity are listed; "
                     "the answer is a lower bound."
-                )
-            elif w == "time_outside_data:all":
-                lines.append(
-                    f"-- Warning: the data holds {self.period} only; this time range has no rows."
                 )
             elif w == "time_outside_data:part":
                 lines.append(

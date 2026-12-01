@@ -327,6 +327,10 @@ SENSES = [
     {"sense_id": "token_amount", "kind": "measure", "applies_to": "token",
      "table_name": "token_transfers",
      "expression": "CAST(value AS DECIMAL(38,0)) / 1e{decimals}"},
+    {"sense_id": "day", "kind": "dimension", "applies_to": "any",
+     "table_name": "transactions|token_transfers", "expression": "CAST(block_timestamp AS DATE)"},
+    {"sense_id": "block_count", "kind": "aggregate", "applies_to": "block",
+     "table_name": "blocks", "expression": "COUNT(*)"},
     {"sense_id": "balance", "kind": "unsupported", "applies_to": "address"},
     {"sense_id": "draft", "kind": "measure", "table_name": "blocks", "expression": "size",
      "status": "pending"},
@@ -334,6 +338,8 @@ SENSES = [
 PHRASES = [
     ("bao nhiêu ETH", "eth_amount"),
     ("nhận", "received_by"),
+    ("mỗi ngày", "day"),
+    ("bao nhiêu block", "block_count"),
     ("số dư", "balance"),
     ("kích thước", "draft"),  # sense not approved: not loaded
 ]

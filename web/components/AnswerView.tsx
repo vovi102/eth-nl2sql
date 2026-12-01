@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatSeconds } from "@/lib/format";
-import { DECISIONS, EX_KINDS } from "@/lib/labels";
+import { abstainBody, DECISIONS, EX_KINDS, NO_PROPERTY_WARNING } from "@/lib/labels";
 import type { Answer, ModelInfo, Turn } from "@/lib/types";
 import {
   AlertIcon,
@@ -144,7 +144,7 @@ function AnswerBody({ answer, models }: { answer: Answer; models: Record<string,
             <InfoIcon size={16} className="text-accent" />
             {DECISIONS[a.abstain.decision]?.title ?? a.abstain.decision}
           </div>
-          <p className="mt-1 text-sm text-muted">{DECISIONS[a.abstain.decision]?.body}</p>
+          <p className="mt-1 text-sm text-muted">{abstainBody(a.abstain.decision, a.abstain.answer)}</p>
           <p className="mt-2 font-mono text-xs text-faint">{a.abstain.answer}</p>
         </div>
       )}
@@ -165,6 +165,11 @@ function AnswerBody({ answer, models }: { answer: Answer; models: Record<string,
 
       {a.sql && <SqlBlock sql={a.sql} title={`SQL do ${models[a.model]?.label ?? a.model} sinh`} />}
 
+      {a.result && a.linking && a.linking.properties.length === 0 && (
+        <div className="flex items-center gap-2 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn">
+          <AlertIcon size={14} /> {NO_PROPERTY_WARNING}
+        </div>
+      )}
       {a.result && a.result.ok && (
         <>
           {a.result.final_error_kind === "missing_placeholder" && (
