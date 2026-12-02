@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
-from conftest import ALICE, ROUTER, TOKEN, with_second_dex
+from conftest import ALICE, BOB, FAKE, OTHER, ROUTER, TOKEN, with_second_dex
 
 from eth_nl2sql.linking.linker import EntityLinker
 from eth_nl2sql.linking.resources import load_resources
@@ -205,6 +205,103 @@ def test_block_questions_use_the_timestamp_column(builder: PromptBuilder) -> Non
     ]:
         last = user_part(builder.build(builder.linker.link(question)), "Evidence").splitlines()[-1]
         assert last.startswith(f'-- "ngày 2/9": {column} >= ')
+
+
+def test_several_tokens_share_one_placeholder(builder: PromptBuilder) -> None:
+    """ "Tether USD và Fake Coin": {E3} stands for both (the model drops the parentheses of an
+    OR), one row per token, and each token's own {E1} only for decimals that differ."""
+    res = builder.linker.resources
+    res.tokens[FAKE] = res.tokens[TOKEN] | {
+        "address": FAKE,
+        "symbol": "FAKE",
+        "name": "Fake Coin",
+        "decimals": 18,
+    }
+    res.senses["of_token"] = {
+        "sense_id": "of_token",
+        "kind": "filter",
+        "applies_to": "token",
+        "table_name": ["token_transfers"],
+        "expression": "token_address IN {E}",
+        "unit": None,
+        "evidence_hint": None,
+    }
+    record = token_record()
+    record["mentions"] = [
+        {"span": [6, 10], "text": "USDT", "type": "token", "target": TOKEN, "placeholder": "E1"},
+        {"span": [14, 18], "text": "FAKE", "type": "token", "target": FAKE, "placeholder": "E2"},
+    ]
+    record["properties"] = [
+        {"sense_id": "token_amount", "span": [0, 5], "text": "Lượng", "implicit": False},
+        {"sense_id": "of_token", "span": None, "text": None, "implicit": True},
+    ]  # fmt: skip
+    assert builder.linker.placeholder_addresses(record) == {
+        "E1": [TOKEN], "E2": [FAKE], "E3": sorted([TOKEN, FAKE]),
+    }  # fmt: skip
+    assert builder.evidence(record)[1:6] == [
+        '-- "USDT": {E1} = the contract of the token Tether USD (USDT), decimals 6, part of {E3}',
+        '-- "FAKE": {E2} = the contract of the token Fake Coin (FAKE), decimals 18, part of {E3}',
+        '-- "Lượng": CAST(value AS DECIMAL(38,0)) / '
+        "(CASE WHEN token_address IN {E1} THEN 1e6 WHEN token_address IN {E2} THEN 1e18 END)",
+        "-- (implied: only transfers of that token) token_address IN {E3}",
+        "-- Several tokens: SELECT token_address and GROUP BY token_address too, one row per token",
+    ]
+    res.tokens[FAKE]["decimals"] = 6  # the same decimals: one number, no {E1} to use
+    lines = builder.evidence(record)
+    assert lines[1] == (
+        '-- "USDT": the contract of the token Tether USD (USDT), decimals 6, part of {E3}'
+    )
+    assert lines[3] == '-- "Lượng": CAST(value AS DECIMAL(38,0)) / 1e6'
+    assert not re.search(r"\{E[12]\}", "\n".join(lines))
+
+
+def test_several_addresses_are_all_bound(builder: PromptBuilder) -> None:
+    record = token_record()
+    record["mentions"] = [
+        {"span": [0, 42], "text": ALICE, "type": "literal_address", "target": ALICE},
+        {"span": [46, 88], "text": BOB, "type": "literal_address", "target": BOB},
+    ]
+    record["properties"] = [
+        {"sense_id": "received_by", "span": [89, 93], "text": "nhận", "implicit": False},
+    ]  # fmt: skip
+    assert builder.evidence(record)[2] == (
+        f"-- \"nhận\": to_address IN ('{ALICE}', '{BOB}') (from_address is the sender)"
+    )
+    # two entities: {E3} stands for the addresses of both
+    with_second_dex(builder.linker)
+    record["mentions"] = [
+        {"span": [0, 7], "text": "Swapper", "type": "entity", "target": "swapper",
+         "placeholder": "E1"},
+        {"span": [11, 16], "text": "Other", "type": "entity", "target": "other",
+         "placeholder": "E2"},
+    ]  # fmt: skip
+    assert builder.linker.placeholder_addresses(record)["E3"] == sorted([ROUTER, OTHER])
+    lines = builder.evidence(record)
+    assert lines[0] == '-- "Swapper": all 1 addresses of Swapper (protocol; dex), part of {E3}'
+    assert '-- "nhận": to_address IN {E3} (from_address is the sender)' in lines
+
+
+@pytest.mark.parametrize(
+    ("question", "line"),
+    [
+        ("5 ví nhận nhiều ETH nhất ngày 1/9?",
+         '-- "nhận": no address is named: one row per to_address, GROUP BY to_address'),
+        ("Which wallets nhận the most ETH?",
+         '-- "nhận": no address is named: one row per to_address, GROUP BY to_address'),
+        ("Ví nhận bao nhiêu ETH ngày 1/9?",
+         '-- "nhận": no address is named: no filter on to_address'),
+        ("Ví nhận ít nhất 1 ETH ngày 1/9?",  # a lower bound, not a ranking
+         '-- "nhận": no address is named: no filter on to_address'),
+    ],
+)  # fmt: skip
+def test_an_address_filter_without_an_address(
+    builder: PromptBuilder, question: str, line: str
+) -> None:
+    """No {E} is left for the model to copy: a ranking groups by the column, else no filter."""
+    record = builder.linker.link(question)
+    assert not record["mentions"]
+    evidence = user_part(builder.build(record), "Evidence")
+    assert line in evidence.splitlines() and "{E}" not in evidence
 
 
 # ---- the real database --------------------------------------------------------------------

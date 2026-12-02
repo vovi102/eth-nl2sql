@@ -158,3 +158,9 @@ giá ETH,gia eth,vi,usd_value,approved,Người dùng duyệt 2026-11-29. [Claud
 bao nhiêu USD,bao nhieu usd,vi,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): như 'bao nhiêu đô'
 ETH price,eth price,en,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): dữ liệu không có giá
 price of ETH,price of eth,en,usd_value,approved,Người dùng duyệt 2026-11-29. [Claude] Đề xuất 2026-11-29 (bộ câu hỏi lạ): dữ liệu không có giá
+chuyển nhiều ETH,chuyen nhieu eth,vi,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): '100 giao dịch chuyển nhiều ETH nhất'; không thêm 'nhiều ETH' vì 2 câu test có 'chuyển đi nhiều ETH nhất'
+chuyển nhiều ether,chuyen nhieu ether,vi,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): như 'chuyển nhiều ETH'
+ETH nhiều nhất,eth nhieu nhat,vi,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): 'ví nào gửi ETH nhiều nhất'
+ether nhiều nhất,ether nhieu nhat,vi,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): như 'ETH nhiều nhất'
+most ETH,most eth,en,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): 'which wallet sent the most ETH'
+most ether,most ether,en,eth_amount,approved,Người dùng duyệt 2026-12-02. [Claude] Đề xuất 2026-12-02 (evidence cho chart): như 'most ETH'
