@@ -810,7 +810,28 @@ class EntityLinker:
                 out[name] = sorted({a for _, addresses in members for a in addresses})
             else:
                 out[name] = [m["target"]]
+        for name, members in merged_placeholders(record).items():
+            out[name] = sorted({a for member in members for a in out[member]})
         return out
+
+
+MERGED_TYPES = (("token",), ("entity", "address", "class"))
+
+
+def merged_placeholders(record: dict) -> dict[str, list[str]]:
+    """{E3: [E1, E2]}: one more placeholder for all the tokens, and one for all the entities,
+    addresses and classes, of a question that names several ("Tether USD và USD Coin"). The
+    evidence filters on it (token_address IN {E3}): the model copies `col IN {E1}` well, but
+    drops the parentheses of an OR of two. Numbered after the placeholders of the mentions."""
+    mentions = [m for m in record["mentions"] if m.get("placeholder")]
+    following = max((int(m["placeholder"][1:]) for m in mentions), default=0) + 1
+    out: dict[str, list[str]] = {}
+    for types in MERGED_TYPES:
+        group = list(dict.fromkeys(m["placeholder"] for m in mentions if m["type"] in types))
+        if len(group) > 1:
+            out[f"E{following}"] = group
+            following += 1
+    return out
 
 
 def _assign_placeholders(mentions: list[dict]) -> None:

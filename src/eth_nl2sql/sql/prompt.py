@@ -24,7 +24,7 @@ import duckdb
 
 from eth_nl2sql.ingest.bigquery import MONTH_NAMES
 from eth_nl2sql.ingest.bigquery_schema import SOURCE_TABLES
-from eth_nl2sql.linking.linker import EntityLinker, substitute_placeholders
+from eth_nl2sql.linking.linker import EntityLinker, merged_placeholders, substitute_placeholders
 from eth_nl2sql.linking.time_expr import fold
 
 SCHEMA_MODES = ("full", "linked")
@@ -32,6 +32,14 @@ ADDRESS_MENTIONS = ("entity", "address", "class", "literal_address")
 TIME_COLUMN = {"blocks": "timestamp"}  # every other table: block_timestamp
 # "block", "khối" (not "khối lượng", volume) in a question whose evidence names no table
 BLOCK_WORD = re.compile(r"(?<!\w)(?:blocks?|khoi(?!\s+luong))(?!\w)")
+# A ranking in a folded question: "nhiều giao dịch nhất", "lớn nhất", "top 10", "the most".
+# Not "ít nhất" or "at least": mostly a lower bound ("ít nhất 5 giao dịch").
+RANKING = re.compile(
+    r"(?<!\w)(?:(?:nhieu|lon|cao|nho|thap)(?:\s+\S+){0,3}\s+nhat|top|most|fewest|largest"
+    r"|highest|lowest|smallest|biggest)(?!\w)"
+)
+# A filter sense with one address column, for a question that names no address.
+ONE_COLUMN_FILTER = re.compile(r"(\w+) IN \{E\}")
 
 
 def abstain(record: dict, period: str = "") -> tuple[str, str] | None:
@@ -224,20 +232,46 @@ class PromptBuilder:
         res = self.linker.resources
         main = self.main_table(record)
         lines = [f"-- Table: {main}"] if main else []
+        addressed = _distinct([m for m in record["mentions"] if m["type"] in ADDRESS_MENTIONS])
+        tokens = _distinct([m for m in record["mentions"] if m["type"] == "token"])
+        decimals = res.tokens[tokens[0]["target"]]["decimals"] if tokens else None
+        # "Tether USD và USD Coin": {E3} stands for both, and the evidence filters on it. Each
+        # token keeps its own {E1} only for a CASE on decimals that differ (_decimals_each).
+        part_of = {e: name for name, group in merged_placeholders(record).items() for e in group}
+        own = set()
+        if len({res.tokens[m["target"]]["decimals"] for m in tokens}) > 1 and any(
+            "{decimals}" in (res.senses[p["sense_id"]]["expression"] or "")
+            for p in record["properties"]
+        ):
+            own = {m["placeholder"] for m in tokens}
         seen = set()
         for m in record["mentions"]:
             key = m.get("placeholder") or m["target"]
             if m["type"] != "nil" and key not in seen:
                 seen.add(key)
-                lines.append(f'-- "{m["text"]}": {self._describe(m, record)}')
+                described = self._describe(m, record)
+                if key in part_of:  # no {E1} of its own, which the query would have to use
+                    if key not in own:
+                        described = described.removeprefix(f"{{{key}}} = ")
+                    described += f", part of {{{part_of[key]}}}"
+                lines.append(f'-- "{m["text"]}": {described}')
 
-        addressed = [m for m in record["mentions"] if m["type"] in ADDRESS_MENTIONS]
-        tokens = [m for m in record["mentions"] if m["type"] == "token"]
-        decimals = res.tokens[tokens[0]["target"]]["decimals"] if tokens else None
+        ranking = RANKING.search(fold(record["question"])) is not None
         for p in record["properties"]:
             sense = res.senses[p["sense_id"]]
             target = tokens if sense["applies_to"] in ("token", "nft") else addressed
-            expression = _bind(sense["expression"], target[0] if target else None, decimals)
+            expression = sense["expression"]
+            if "{E}" in expression and not target:
+                # "20 ví gửi nhiều giao dịch nhất": no address to filter on.
+                lines.append(f'-- "{p["text"]}": {_unbound(expression, ranking)}')
+                continue
+            several = len(target) > 1 and "{E}" in expression
+            if several:  # "Tether USD và USD Coin": any of them
+                expression = _bind_many(expression, target, part_of)
+            else:
+                if len(tokens) > 1 and "{decimals}" in expression:
+                    expression = _decimals_each(expression, tokens, res.tokens)
+                expression = _bind(expression, target[0] if target else None, decimals)
             if main in TIME_COLUMN:  # "mỗi ngày" of blocks: CAST(timestamp AS DATE)
                 expression = expression.replace("block_timestamp", TIME_COLUMN[main])
             notes = []
@@ -245,6 +279,8 @@ class PromptBuilder:
                 notes.append(f"unit: {UNITS_EN.get(sense['unit'], sense['unit'])}")
             if sense.get("evidence_hint"):
                 notes.append(sense["evidence_hint"])
+            if several and " OR " in expression:
+                notes.append("keep the parentheses")
             if notes:
                 expression += f" ({'; '.join(notes)})"
             if p["implicit"]:
@@ -252,6 +288,11 @@ class PromptBuilder:
                 lines.append(f"-- (implied: {said}) {expression}")
             else:
                 lines.append(f'-- "{p["text"]}": {expression}')
+        if len(tokens) > 1 and any(p["sense_id"] == "of_token" for p in record["properties"]):
+            lines.append(
+                "-- Several tokens: SELECT token_address and GROUP BY token_address too, "
+                "one row per token"
+            )
 
         column = TIME_COLUMN.get(main, "block_timestamp")
         if self._about_blocks(record, main):
@@ -325,6 +366,58 @@ class PromptBuilder:
             f"{ph} = the {n} addresses of the top {m['top_n']} members of the class "
             f'"{c["name_en"]}" {self._ranked_by(window)} ({why}): {names}'
         )
+
+
+def _distinct(mentions: list[dict]) -> list[dict]:
+    """One mention per placeholder (or target), in question order."""
+    seen, out = set(), []
+    for m in mentions:
+        key = m.get("placeholder") or m["target"]
+        if key not in seen:
+            seen.add(key)
+            out.append(m)
+    return out
+
+
+def _unbound(expression: str, ranking: bool) -> str:
+    """The evidence of an address filter when the question names no address: a ranking groups
+    by the column ("ví nào gửi nhiều nhất": one row per from_address), else there is no filter."""
+    one = ONE_COLUMN_FILTER.fullmatch(expression)
+    if one and ranking:
+        return f"no address is named: one row per {one[1]}, GROUP BY {one[1]}"
+    columns = sorted(set(ONE_COLUMN_FILTER.findall(expression)))
+    return f"no address is named: no filter on {' or '.join(columns)}"
+
+
+def _bind_many(expression: str, mentions: list[dict], part_of: dict[str, str]) -> str:
+    """A filter on several mentions: the merged placeholder of the named ones (IN {E3}) and one
+    list of the typed addresses (IN ('0x…', '0x…')), joined with OR only when both occur.
+    Neither IN ({E1}, {E2}), which the model writes IN {E1}, {E2} (PLACEHOLDER_RULE says {E1}
+    brings its own parentheses), nor an OR per mention, whose parentheses it drops."""
+    parts = []
+    named = list(dict.fromkeys(part_of.get(m["placeholder"], m["placeholder"])
+                               for m in mentions if m.get("placeholder")))  # fmt: skip
+    if named:
+        parts.append(_bind(expression, {"type": "merged", "placeholder": named[0]}, None))
+    typed = [m for m in mentions if m["type"] == "literal_address"]
+    if len(typed) == 1:
+        parts.append(_bind(expression, typed[0], None))
+    elif typed:
+        items = ", ".join(f"'{m['target']}'" for m in typed)
+        parts.append(expression.replace("IN {E}", f"IN ({items})"))
+    return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+
+
+def _decimals_each(expression: str, mentions: list[dict], tokens: dict[str, dict]) -> str:
+    """The decimals of several tokens: one number when they agree, else a CASE on the token."""
+    places = {tokens[m["target"]]["decimals"] for m in mentions}
+    if len(places) == 1:
+        return expression.replace("{decimals}", str(places.pop()))
+    cases = " ".join(
+        f"WHEN token_address IN {{{m['placeholder']}}} THEN 1e{tokens[m['target']]['decimals']}"
+        for m in mentions
+    )
+    return expression.replace("1e{decimals}", f"(CASE {cases} END)")
 
 
 def _bind(expression: str, mention: dict | None, decimals: int | None) -> str:
