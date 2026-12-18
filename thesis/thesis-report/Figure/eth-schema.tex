@@ -1,0 +1,49 @@
+% Nguồn của Hình fig:eth-schema (Chương 2, mục 2.1): sáu bảng của lược đồ main với vài cột chính và
+% các quan hệ. Nét liền: ba quan hệ mà build-db kiểm khi nạp (eth-nl2sql/src/eth_nl2sql/build_duckdb.py,
+% FOREIGN_KEYS và phép kiểm token_transfers.transaction_hash -> transactions.hash theo từng ngày).
+% Nét đứt: phép nối theo địa chỉ dùng khi truy vấn, không được kiểm. Tên cột lấy từ các file Parquet
+% trong eth-nl2sql/data/raw/2026-09/ (69 cột; hình chỉ ghi một phần).
+% Biên dịch riêng:  cd thesis-report/Figure && pdflatex eth-schema.tex
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\begin{document}
+\begin{tikzpicture}[
+    tbl/.style={draw, rounded corners=1.5pt, align=left, inner sep=2.5pt, text width=25mm,
+                font=\scriptsize\ttfamily},
+    key/.style={-{Stealth[length=2mm]}, semithick},
+    adr/.style={densely dashed, semithick},
+    lab/.style={font=\scriptsize\ttfamily, align=center, inner sep=1pt},
+  ]
+  \node[tbl] (blocks) at (0,0) {{\normalfont\small\textbf{blocks}}\\
+    number\\ timestamp\\ miner\\ gas\_used\\ base\_fee\_per\_gas};
+  \node[tbl, right=27mm of blocks.north east, anchor=north west] (tx) {{\normalfont\small\textbf{transactions}}\\
+    hash\\ block\_number\\ from\_address\\ to\_address\\ value {\normalfont (wei)}\\ gas\_price\\ receipt\_gas\_used\\ receipt\_status\\ block\_timestamp};
+  \node[tbl, right=27mm of tx.north east, anchor=north west] (tt) {{\normalfont\small\textbf{token\_transfers}}\\
+    transaction\_hash\\ log\_index\\ token\_address\\ from\_address\\ to\_address\\ value {\normalfont (chuỗi số)}\\ block\_number};
+  \node[tbl, below=15mm of blocks.south west, anchor=north west] (contracts) {{\normalfont\small\textbf{contracts}}\\
+    address\\ is\_erc20\\ is\_erc721\\ block\_number};
+  \node[tbl, anchor=north west] (tokens) at (tx.west |- contracts.north) {{\normalfont\small\textbf{tokens}}\\
+    address\\ symbol\\ name\\ decimals\\ total\_supply};
+  \node[tbl, anchor=north west] (amended) at (tt.west |- contracts.north) {{\normalfont\small\textbf{amended\_tokens}}\\
+    address\\ symbol\\ name\\ decimals};
+
+  % Ba quan hệ được kiểm khi nạp
+  \coordinate (row) at ($(blocks.north)+(0,-9mm)$);
+  \draw[key] (tx.west |- row) -- node[lab, above] {block\_number} (blocks.east |- row);
+  \draw[key] (tt.west |- row) -- node[lab, above] {transaction\_hash} (tx.east |- row);
+  \draw[key] (tt.north) -- ++(0,4mm) -| node[lab, above, pos=0.25] {block\_number} (blocks.north);
+
+  % Nối theo địa chỉ, không kiểm
+  \draw[adr] (tt.south) -- node[lab, right=1pt] {token\_address} (amended.north);
+  \draw[adr] (tt.south west) -- node[lab, above left=0pt and 1pt, pos=0.55] {token\_\\address} (tokens.north east);
+  \draw[adr] (tx.south west) -- node[lab, above left=0pt and 1pt, pos=0.55] {to\_\\address} (contracts.north east);
+
+  % Chú giải
+  \node[font=\scriptsize, anchor=north west] (leg) at ($(contracts.west |- tokens.south)+(0,-2mm)$)
+    {\tikz\draw[key] (0,0) -- (6mm,0); quan hệ được kiểm khi nạp (0 dòng treo)\qquad
+     \tikz\draw[adr] (0,0) -- (6mm,0); nối theo địa chỉ khi truy vấn, không được kiểm};
+\end{tikzpicture}
+\end{document}

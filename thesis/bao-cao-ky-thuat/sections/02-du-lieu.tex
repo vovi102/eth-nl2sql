@@ -1,0 +1,92 @@
+\section{Dữ liệu}
+\label{sec:du-lieu}
+
+\subsection{Cơ sở dữ liệu DuckDB \lv{mục 4.1, 4.5}}
+
+\begin{itemize}
+  \item \textbf{Nguồn:} \code{bigquery-public-data.crypto\_ethereum}, trích trọn tháng 9/2026 theo UTC thành 64
+        file Parquet, đọc qua BigQuery Storage Read API vì sandbox giới hạn lưu trữ 10~GB. Lượng dữ liệu quét bị
+        tính phí là 106,0~GB.
+  \item \textbf{Sáu trong mười một bảng:} \code{blocks}, \code{transactions}, \code{token\_transfers},
+        \code{contracts}, \code{tokens} (lấy từ \code{tokens\_latest}), \code{amended\_tokens}. Tháng 9 có
+        161.234.233 dòng; riêng \code{token\_transfers} có 103,6 triệu dòng, gấp khoảng 1,8 lần số giao dịch.
+  \item \textbf{Năm bảng bị bỏ và lý do:}
+        \begin{itemize}
+          \item \code{tokens} gốc trùng với \code{tokens\_latest}.
+          \item \code{logs} là dữ liệu hex thô, phải giải mã theo từng contract.
+          \item \code{traces} (lời gọi nội bộ) vượt ngân sách quét.
+          \item \code{balances} và \code{token\_supply\_latest} chỉ có giá trị hiện tại, sai cho câu hỏi về
+                tháng 9.
+        \end{itemize}
+  \item \textbf{Ba lược đồ trong một file DuckDB:} \code{main} (6 bảng, tên cột như BigQuery), \code{link} (KB),
+        \code{meta} (mô tả 69 cột). Cột \code{token\_transfers.value} giữ kiểu chuỗi vì số nguyên 256 bit dài
+        tới 78 chữ số.
+  \item \textbf{Hai tháng:} trích thêm tháng 10 (66 file, 121,9~GB), nạp thành file riêng 347.805.562 dòng,
+        22,4~GB, mất 25 phút 53 giây. Bảng có thời gian được nối; \code{contracts} lấy hợp không trùng;
+        \code{tokens} giữ bản mới nhất. Có thêm kiểm tra số block liên tục giữa hai tháng.
+\end{itemize}
+
+Trước khi thay file cơ sở dữ liệu, sáu kiểm tra phải qua:
+
+\begin{enumerate}
+  \item SHA-256 của mọi file Parquet.
+  \item \textbf{553 giá trị tổng hợp} tính trên BigQuery phải khớp đúng trên DuckDB.
+  \item Dấu vân tay mỗi bảng: không giá trị nào bị đổi, mất hay nhân đôi.
+  \item Không có dòng treo giữa các bảng.
+  \item Mọi cột có mô tả.
+  \item Mọi biểu thức SQL trong từ điển nghĩa phải qua \code{EXPLAIN}.
+\end{enumerate}
+
+\subsection{Cơ sở tri thức \lv{mục 4.2}}
+
+\textbf{Nguồn nhãn duy nhất là eth-labels}, bộ nhãn cào từ Etherscan (giấy phép MIT, ghim bản 10/7/2026).
+Nguồn này đáng tin về nội dung nhưng yếu về độ phủ:
+
+\begin{itemize}
+  \item 98,4\% symbol khớp BigQuery (trên 7.567 token).
+  \item Chỉ 5.870 trong 86.924 địa chỉ có nhãn có hoạt động trong tháng 9.
+  \item Trường \code{nameTag} đáng tin, còn slug thì không: 5.000 ví ``Binance Dep'' nằm dưới slug
+        \code{bilaxy}. Vì vậy thực thể được xác định theo tiền tố \code{nameTag}.
+\end{itemize}
+
+\textbf{Phân biệt token thật và token giả} bằng số ví gọi trực tiếp contract. USDT thật có 3.380.088 ví gọi;
+token giả mang symbol USDT nhiều nhất chỉ có 53. Số lượt chuyển không phân biệt được hai loại, còn token giả
+hầu như không ai gọi.
+
+\textbf{Quy trình duyệt.} Bốn file CSV với bốn trạng thái \code{auto}, \code{pending}, \code{approved},
+\code{rejected}. Lớp và thực thể chỉ được nạp khi đã \code{approved}. Địa chỉ và bí danh ở trạng thái
+\code{auto} hoặc \code{approved} được nạp khi đích của chúng đã nạp. Bốn đợt duyệt cho
+$90 + 53 + 26 = 169$ thực thể.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Quy mô cơ sở tri thức \lv{Bảng 4.3}}
+\label{tab:kb}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{3.6cm}L}
+\toprule
+Thành phần & Số lượng & Ghi chú \\
+\midrule
+Thực thể đã duyệt & 169 / 1.080 ứng viên (15,6\%) & Chỉ duyệt thực thể hoạt động cao và thành viên các lớp sẽ
+hỏi \\
+Thực thể tập đóng / tập mở & 125 / 44 & 32 thực thể tập mở là sàn giao dịch \\
+Lớp & 21 & Chỉ gồm thành viên không gây tranh cãi (Arbitrum thuộc \code{layer-2}, không thuộc \code{bridge}) \\
+Địa chỉ & 43.717 & Sinh tự động từ nguồn nhãn, không duyệt từng địa chỉ \\
+Bí danh & 47.535 & Sinh tự động từ nguồn nhãn \\
+Nghĩa thuộc tính & 36 & 12 đại lượng, 12 điều kiện lọc, 6 phép đếm, 3 chiều nhóm, 3 không hỗ trợ \\
+Cụm từ chỉ thuộc tính & 165 & 86 tiếng Việt, 76 tiếng Anh, 3 dùng chung \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ba điểm thiết kế đáng chú ý:
+
+\begin{itemize}
+  \item \textbf{Thực thể con} trỏ tới thực thể cha (Uniswap V2, V3, V4 là con của Uniswap); hỏi cha thì tính cả
+        con.
+  \item \textbf{Lớp gán ở mức thực thể} bởi người duyệt, nên nhãn tự động không ghi đè quyết định duyệt. Ví dụ
+        MetaMask không thuộc \code{dex} dù router của nó mang nhãn \code{dex} trong nguồn.
+  \item \textbf{Mỗi nghĩa thuộc tính} có loại, đối tượng, bảng, biểu thức SQL (chứa \code{\{E\}},
+        \code{\{decimals\}}), đơn vị và gợi ý. Ví dụ ``interacted with'' ánh xạ tới
+        \code{to\_address IN \{E\}} trên bảng \code{transactions}.
+\end{itemize}

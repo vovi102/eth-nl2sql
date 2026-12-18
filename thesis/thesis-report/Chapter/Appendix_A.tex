@@ -1,0 +1,594 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+% File này do thesis-report/phan-tich/phu_luc_a.py sinh ra từ code và dữ liệu của eth-nl2sql; không sửa tay.
+
+Phụ lục này liệt kê đầy đủ các mẫu câu hỏi được nhắc ở mục~\ref{sec:benchmark-templates} và mục~\ref{sec:train-data}: 40 mẫu của bộ đánh giá và 30 mẫu chỉ dùng để huấn luyện. Danh mục được sinh tự động từ mã nguồn của danh mục mẫu và từ dữ liệu đã sinh, nên khớp với bộ đánh giá và dữ liệu huấn luyện mà Chương~\ref{chap:data} và Chương~\ref{chap:results} dùng.
+
+\section{Mẫu câu hỏi của bộ đánh giá}
+\label{sec:app-benchmark-templates}
+
+Mỗi bảng dưới đây ứng với một nhóm A--H của Bảng~\ref{tab:benchmark-groups}, và ghi cho mỗi mẫu: mã mẫu, tập chứa mẫu, một câu tiếng Việt và một câu tiếng Anh lấy nguyên văn từ bộ đánh giá. Khung \gls{SQL} chuẩn của mỗi nhóm nằm trong một hình riêng, theo cùng thứ tự nhóm. Trong khung, \texttt{\{target\}} và \texttt{\{token\}} là các chỗ trống mang địa chỉ, được đánh thành ký hiệu giữ chỗ \texttt{\{E1\}}, \texttt{\{E2\}} theo thứ tự xuất hiện trong câu; bộ sinh điền \texttt{<time>} hay \texttt{<time on blocks>} là điều kiện thời gian trên bảng của câu truy vấn hay trên bảng \texttt{blocks} (không có khi câu hỏi không nói thời gian), \texttt{1e<decimals>} là hệ số chia của token, \texttt{'<0x address>'} là địa chỉ gõ sẵn trong câu hỏi. Dòng chú thích phía trên mỗi khung ghi nghĩa thuộc tính: không dấu là nói rõ ở mọi câu, \texttt{+} là ngầm ở mọi câu, \texttt{(+)} là lúc nói rõ lúc ngầm, \texttt{unsupported:} là nghĩa không hỗ trợ. Bốn mẫu nhóm E có hai biến thể, cho đích là thực thể hay địa chỉ và cho đích là token, mỗi biến thể có dòng và khung riêng.
+
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{entity\_\allowbreak{}eth\_\allowbreak{}received} & kiểm tra & địa chỉ đốt nhận bao nhiêu ETH trong nửa đầu tháng 9? & What was the total ETH amount received by 1inch v5 in September? \\
+\hline
+\texttt{entity\_\allowbreak{}call\_\allowbreak{}count} & kiểm tra & Có bao nhiêu giao dịch gọi Cross-Chain Transfer Protocol từ 10/9 đến 15/9? & What is the number of transactions that interacted with Uniswap V2? \\
+\hline
+\texttt{entity\_\allowbreak{}distinct\_\allowbreak{}callers} & phát triển & Có bao nhiêu địa chỉ gửi khác nhau đã gọi Mantle? & How many unique senders called 0x Protocol? \\
+\hline
+\texttt{entity\_\allowbreak{}failed\_\allowbreak{}calls} & kiểm tra & Số giao dịch lỗi khi gọi Tokenlon từ 13/9 đến 18/9 là bao nhiêu? & How many reverted transactions called Rizzolver in September? \\
+\hline
+\texttt{entity\_\allowbreak{}fees\_\allowbreak{}paid} & phát triển & Tổng phí gas của các giao dịch gọi Ethena Labs trong tuần cuối tháng 9 là bao nhiêu? & How much gas fee was paid by transactions that called Scroll from September 18 to 21? \\
+\hline
+\texttt{entity\_\allowbreak{}daily\_\allowbreak{}calls} & kiểm tra & Thống kê số giao dịch tương tác với Chainlink theo ngày trong tháng 9. & What was the daily number of transactions that called Sky in the last week of September? \\
+\hline
+\texttt{entity\_\allowbreak{}top\_\allowbreak{}callers} & phát triển & Liệt kê 5 ví gọi Metis Andromeda nhiều nhất trong tháng 9 kèm số giao dịch. & Which 5 addresses called Mayan Swift the most on September 4? Give their transaction count. \\
+\hline
+\texttt{entity\_\allowbreak{}token\_\allowbreak{}received} & kiểm tra & Lượng PAXG mà Pax Gold nhận là bao nhiêu? & How much USDC did Odos receive? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm A (thực thể có tập địa chỉ đóng)}
+\label{tab:app-entity}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- entity_eth_received: eth_amount, received_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 1 AND <time>
+
+-- entity_call_count: contract_called, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+
+-- entity_distinct_callers: contract_called, distinct_senders
+SELECT COUNT(DISTINCT from_address) AS sender_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+
+-- entity_failed_calls: contract_called, tx_count, tx_failed
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 0 AND <time>
+
+-- entity_fees_paid: contract_called, tx_fee
+SELECT SUM(CAST(receipt_gas_used AS DECIMAL(38,0)) *
+  receipt_effective_gas_price) / 1e18 AS fee_eth
+FROM transactions
+WHERE to_address IN {target} AND <time>
+
+-- entity_daily_calls: contract_called, day, tx_count
+SELECT CAST(block_timestamp AS DATE) AS day, COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+GROUP BY CAST(block_timestamp AS DATE)
+ORDER BY day ASC NULLS LAST
+
+-- entity_top_callers: contract_called, tx_count
+SELECT from_address, COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+GROUP BY from_address
+ORDER BY tx_count DESC NULLS LAST, from_address ASC NULLS LAST
+LIMIT 5
+
+-- entity_token_received: +of_token, received_by, token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND to_address IN {target} AND <time>
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm A (thực thể có tập địa chỉ đóng)}
+\label{fig:app-sql-entity}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{address\_\allowbreak{}eth\_\allowbreak{}received} & kiểm tra & Contract Uniswap V2: Router 2 nhận bao nhiêu ETH từ 4/9 đến 10/9? & What ETH amount was sent to Chainlink: CCIP Router on September 27? \\
+\hline
+\texttt{address\_\allowbreak{}eth\_\allowbreak{}sent} & phát triển & Ví CoinSpot 19 đã gửi đi bao nhiêu ETH trong tháng 9? & What ETH amount was sent from Cobo: Custody 1 in the first half of September? \\
+\hline
+\texttt{address\_\allowbreak{}tx\_\allowbreak{}sent\_\allowbreak{}count} & kiểm tra & Số giao dịch gửi từ ví Bitbank 3 là bao nhiêu? & What is the number of transactions sent from Pimlico: ERC-4337 Bundler 23 on September 24? \\
+\hline
+\texttt{address\_\allowbreak{}token\_\allowbreak{}received} & phát triển & Ví Bitkub: Hot Wallet 4 nhận bao nhiêu Lido DAO Token từ 19/9 đến 23/9? & How much USDT did Bitget: Swap 1 receive in the first half of September? \\
+\hline
+\texttt{address\_\allowbreak{}largest\_\allowbreak{}eth\_\allowbreak{}sent} & kiểm tra & Giao dịch nào chuyển đi nhiều ETH nhất từ ví KuCoin 16 trong tuần cuối tháng 9? & What was the largest ETH amount that CoinSpot 4 sent in one transaction on September 23? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm B (ví hoặc contract có tên)}
+\label{tab:app-address}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- address_eth_received: eth_amount, received_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 1 AND <time>
+
+-- address_eth_sent: eth_amount, sent_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_sent
+FROM transactions
+WHERE from_address IN {target} AND receipt_status = 1 AND <time>
+
+-- address_tx_sent_count: sent_by, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE from_address IN {target} AND <time>
+
+-- address_token_received: +of_token, received_by, token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND to_address IN {target} AND <time>
+
+-- address_largest_eth_sent: eth_amount, sent_by, +tx_success
+SELECT hash, value / 1e18 AS eth
+FROM transactions
+WHERE from_address IN {target} AND receipt_status = 1 AND <time>
+ORDER BY value DESC NULLS LAST, hash ASC NULLS LAST
+LIMIT 1
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm B (ví hoặc contract có tên)}
+\label{fig:app-sql-address}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{token\_\allowbreak{}transfer\_\allowbreak{}count} & kiểm tra & Có bao nhiêu lượt chuyển SEND ngày 17/9? & How many transfers of Centrifuge happened from September 22 to 25? \\
+\hline
+\texttt{token\_\allowbreak{}amount\_\allowbreak{}total} & kiểm tra & Giá trị chuyển của AVA trong tuần đầu tháng 9 là bao nhiêu? & What total amount of Paxos Gold was transferred? \\
+\hline
+\texttt{token\_\allowbreak{}distinct\_\allowbreak{}senders} & phát triển & Có bao nhiêu địa chỉ gửi khác nhau chuyển COTI Token? & How many active addresses moved Livepeer Token on September 14? \\
+\hline
+\texttt{token\_\allowbreak{}top\_\allowbreak{}receivers} & kiểm tra & 5 địa chỉ nào nhận lượng FTX Token lớn nhất ngày 11/9? & List the 5 addresses that received the most XAUt in the second week of September, with the amount. \\
+\hline
+\texttt{token\_\allowbreak{}largest\_\allowbreak{}transfer} & kiểm tra & Lượt chuyển Tether USD lớn nhất từ 19/9 đến 24/9 chuyển bao nhiêu lượng token? & Which Falcon Finance transfer had the largest amount from September 5 to 10? \\
+\hline
+\texttt{token\_\allowbreak{}daily\_\allowbreak{}transfers} & phát triển & Thống kê số lượt chuyển Pepe theo ngày trong tuần cuối tháng 9. & What was the daily number of transfers of Mantle from September 14 to 20? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm C (token)}
+\label{tab:app-token}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- token_transfer_count: (+)of_token, transfer_count
+SELECT COUNT(*) AS transfer_count
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+
+-- token_amount_total: +of_token, token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+
+-- token_distinct_senders: distinct_senders, +of_token
+SELECT COUNT(DISTINCT from_address) AS sender_count
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+
+-- token_top_receivers: +of_token, received_by, token_amount
+SELECT to_address, SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS
+  amount
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+GROUP BY to_address
+ORDER BY amount DESC NULLS LAST, to_address ASC NULLS LAST
+LIMIT 5
+
+-- token_largest_transfer: +of_token, token_amount
+SELECT transaction_hash, log_index, CAST(value AS DECIMAL(38,0)) /
+  1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+ORDER BY CAST(value AS DECIMAL(38,0)) DESC NULLS LAST, transaction_hash
+  ASC NULLS LAST, log_index ASC NULLS LAST
+LIMIT 1
+
+-- token_daily_transfers: day, +of_token, transfer_count
+SELECT CAST(block_timestamp AS DATE) AS day, COUNT(*) AS transfer_count
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+GROUP BY CAST(block_timestamp AS DATE)
+ORDER BY day ASC NULLS LAST
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm C (token)}
+\label{fig:app-sql-token}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{class\_\allowbreak{}eth\_\allowbreak{}received} & phát triển & Tổng lượng ETH các L2 lớn nhận trong tuần thứ 3 tháng 9 là bao nhiêu? & How much ETH did the top 4 lending protocols receive in September? \\
+\hline
+\texttt{class\_\allowbreak{}call\_\allowbreak{}count} & kiểm tra & Có bao nhiêu giao dịch gọi các DEX aggregator lớn trong tuần thứ 2 tháng 9? & How many transactions called the top 2 DEX aggregators from September 10 to 16? \\
+\hline
+\texttt{class\_\allowbreak{}distinct\_\allowbreak{}callers} & kiểm tra & Số người dùng đã tương tác với 4 giao thức cho vay lớn nhất trong tuần cuối tháng 9 là bao nhiêu? & How many unique senders interacted with the major lending protocols in the last week of September? \\
+\hline
+\texttt{class\_\allowbreak{}token\_\allowbreak{}received} & phát triển & Các giao thức cho vay lớn nhận bao nhiêu Non-Playable Coin? & What amount of Uniswap was received by the major L2s in the last week of September? \\
+\hline
+\texttt{class\_\allowbreak{}top\_\allowbreak{}contracts} & kiểm tra & 5 contract nào của 4 giao thức cho vay lớn nhất được gọi nhiều nhất từ 14/9 đến 19/9, xếp theo số giao dịch? & Which 5 contracts of the major DEXs were called the most? Rank by transaction count. \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm D (tham chiếu theo lớp)}
+\label{tab:app-class}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- class_eth_received: eth_amount, received_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 1 AND <time>
+
+-- class_call_count: contract_called, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+
+-- class_distinct_callers: contract_called, distinct_senders
+SELECT COUNT(DISTINCT from_address) AS sender_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+
+-- class_token_received: +of_token, received_by, token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND to_address IN {target} AND <time>
+
+-- class_top_contracts: contract_called, tx_count
+SELECT to_address, COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+GROUP BY to_address
+ORDER BY tx_count DESC NULLS LAST, to_address ASC NULLS LAST
+LIMIT 5
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm D (tham chiếu theo lớp)}
+\label{fig:app-sql-class}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{ambiguous\_\allowbreak{}volume} (biến thể 1) & kiểm tra & Khối lượng chảy vào Base chain là bao nhiêu? & What was the volume sent to PancakeSwap V3 in the last week of September? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}volume} (biến thể 2) & kiểm tra & Khối lượng PEPE được chuyển trong tuần cuối tháng 9 là bao nhiêu? & What was the volume of Alchemy transferred in the second week of September? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (biến thể 1) & phát triển & Tổng giá trị contract 1inch: Aggregation Router V6 nhận được là bao nhiêu? & What total value did Velora v5: Augustus Swapper receive in the first half of September? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (biến thể 2) & phát triển & Tổng giá trị USD Coin mà ví Shakepay 9 nhận là bao nhiêu? & What total value of stETH did ether.fi: Deposit Adapter receive? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}times} (biến thể 1) & kiểm tra & Số lượt 1inch v5 được gọi trong nửa đầu tháng 9 là bao nhiêu? & How many times was USDT0 called in the third week of September? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}times} (biến thể 2) & kiểm tra & Số lượt LINK được chuyển trong nửa đầu tháng 9 là bao nhiêu? & How many times was Tether Gold transferred on September 11? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}users} (biến thể 1) & kiểm tra & Số người dùng của OP Mainnet trong tuần thứ 3 tháng 9 là bao nhiêu? & How many users did Uniswap Permit2 have? \\
+\hline
+\texttt{ambiguous\_\allowbreak{}users} (biến thể 2) & kiểm tra & Số người dùng của GoMining Token trong nửa đầu tháng 9 là bao nhiêu? & How many users did COMP have in the last week of September? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm E (thuộc tính nhập nhằng)}
+\label{tab:app-ambiguous}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- ambiguous_volume (variant 1): eth_amount, received_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 1 AND <time>
+-- ambiguous_volume (variant 2): +of_token, token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+
+-- ambiguous_value_received (variant 1): eth_amount, received_by,
+--   +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {target} AND receipt_status = 1 AND <time>
+-- ambiguous_value_received (variant 2): +of_token, received_by,
+--   token_amount
+SELECT SUM(CAST(value AS DECIMAL(38,0))) / 1e<decimals> AS amount
+FROM token_transfers
+WHERE token_address IN {token} AND to_address IN {target} AND <time>
+
+-- ambiguous_times (variant 1): contract_called, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+-- ambiguous_times (variant 2): +of_token, transfer_count
+SELECT COUNT(*) AS transfer_count
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+
+-- ambiguous_users (variant 1): distinct_senders
+SELECT COUNT(DISTINCT from_address) AS sender_count
+FROM transactions
+WHERE to_address IN {target} AND <time>
+-- ambiguous_users (variant 2): distinct_senders, +of_token
+SELECT COUNT(DISTINCT from_address) AS sender_count
+FROM token_transfers
+WHERE token_address IN {token} AND <time>
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm E (thuộc tính nhập nhằng)}
+\label{fig:app-sql-ambiguous}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{literal\_\allowbreak{}eth\_\allowbreak{}received} & kiểm tra & Địa chỉ \nolinkurl{0x4c82d1fbfe28c977cbb58d8c7ff8fcf9f70a2cca} nhận bao nhiêu ETH trong tháng 9? & How much ETH did \nolinkurl{0xb300000b72deaeb607a12d5f54773d1c19c7028d} receive in the first half of September? \\
+\hline
+\texttt{literal\_\allowbreak{}tx\_\allowbreak{}sent\_\allowbreak{}count} & phát triển & \nolinkurl{0x847984d4468b0d277b3e4baa12012763bc9270a6} đã gửi bao nhiêu giao dịch? & How many transactions did \nolinkurl{0xdaa526086787d9debe1d7f3ffdb1fe50cf8687f4} send? \\
+\hline
+\texttt{daily\_\allowbreak{}avg\_\allowbreak{}gas\_\allowbreak{}price} & kiểm tra & Thống kê giá gas trung bình theo ngày trong tuần thứ 2 tháng 9. & Show the daily average gas price from September 12 to 16. \\
+\hline
+\texttt{blob\_\allowbreak{}tx\_\allowbreak{}count} & kiểm tra & Có bao nhiêu giao dịch loại EIP-4844 trong nửa đầu tháng 9? & What is the number of transactions of type EIP-4844 in the third week of September? \\
+\hline
+\texttt{contract\_\allowbreak{}creation\_\allowbreak{}count} & kiểm tra & Số giao dịch triển khai contract thành công trong nửa đầu tháng 9 là bao nhiêu? & What is the number of transactions that deploy contract code and were successful from September 15 to 17? \\
+\hline
+\texttt{top\_\allowbreak{}block\_\allowbreak{}producers} & phát triển & 5 fee recipient nào có số block nhiều nhất ngày 30/9? & List the top 5 validators by number of blocks on September 5. \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm F (không có tên riêng hoặc có địa chỉ gõ sẵn)}
+\label{tab:app-plain}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- literal_eth_received: eth_amount, received_by, +tx_success
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address = '<0x address>' AND receipt_status = 1 AND <time>
+
+-- literal_tx_sent_count: sent_by, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE from_address = '<0x address>' AND <time>
+
+-- daily_avg_gas_price: day, gas_price_paid
+SELECT CAST(block_timestamp AS DATE) AS day,
+  AVG(receipt_effective_gas_price) / 1e9 AS avg_gwei
+FROM transactions
+WHERE <time>
+GROUP BY CAST(block_timestamp AS DATE)
+ORDER BY day ASC NULLS LAST
+
+-- blob_tx_count: tx_blob, tx_count
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE transaction_type = 3 AND <time>
+
+-- contract_creation_count: contract_creation, tx_count, tx_success
+SELECT COUNT(*) AS tx_count
+FROM transactions
+WHERE to_address IS NULL AND receipt_status = 1 AND <time>
+
+-- top_block_producers: block_count, block_producer
+SELECT miner, COUNT(*) AS block_count
+FROM blocks
+WHERE <time on blocks>
+GROUP BY miner
+ORDER BY block_count DESC NULLS LAST, miner ASC NULLS LAST
+LIMIT 5
+\end{lstlisting}
+\caption{Khung SQL chuẩn và nghĩa thuộc tính của các mẫu nhóm F (không có tên riêng hoặc có địa chỉ gõ sẵn)}
+\label{fig:app-sql-plain}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{nil\_\allowbreak{}eth\_\allowbreak{}received} & kiểm tra & Bitpanda nhận bao nhiêu ETH trong tuần cuối tháng 9? & How much ETH did Kinesis Money receive? \\
+\hline
+\texttt{nil\_\allowbreak{}call\_\allowbreak{}count} & phát triển & Có bao nhiêu giao dịch gọi Zaif từ 17/9 đến 21/9? & How many transactions called Independent Reserve in the first half of September? \\
+\hline
+\texttt{nil\_\allowbreak{}token\_\allowbreak{}transfer\_\allowbreak{}count} & kiểm tra & Có bao nhiêu lượt chuyển token SOLVQ ngày 16/9? & What is the number of transfers of the ZQRT token? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm G (câu NIL)}
+\label{tab:app-nil}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- nil_eth_received: eth_amount, received_by
+-- no SQL: the expected answer is NIL
+
+-- nil_call_count: contract_called, tx_count
+-- no SQL: the expected answer is NIL
+
+-- nil_token_transfer_count: transfer_count
+-- no SQL: the expected answer is NIL
+\end{lstlisting}
+\caption{Nghĩa thuộc tính và đáp án đúng của các mẫu nhóm G (câu NIL)}
+\label{fig:app-sql-nil}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{4.3cm}|}
+\hline
+\textbf{Mẫu} & \textbf{Tập} & \textbf{Câu tiếng Việt} & \textbf{Câu tiếng Anh} \\
+\hline\hline
+\texttt{unsupported\_\allowbreak{}balance} & kiểm tra & Ví CoinSpot 21 còn số dư bao nhiêu ETH? & What is the balance of Pimlico: ERC-4337 Bundler 1? \\
+\hline
+\texttt{unsupported\_\allowbreak{}usd\_\allowbreak{}value} & kiểm tra & MakerDAO nhận bao nhiêu ETH tính theo giá trị USD ngày 16/9? & What USD value did Livepeer receive on September 3? \\
+\hline
+\texttt{unsupported\_\allowbreak{}internal\_\allowbreak{}eth} & phát triển & Across Protocol đã chuyển đi bao nhiêu ETH qua giao dịch nội bộ ngày 5/9? & How much ETH did Lighter pay out through internal transactions in the last week of September? \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi nhóm H (câu không hỗ trợ)}
+\label{tab:app-unsupported}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{lstlisting}[basicstyle=\scriptsize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true, postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space}]
+-- unsupported_balance: unsupported: balance
+-- no SQL: the expected answer is unsupported
+
+-- unsupported_usd_value: eth_amount, received_by, unsupported: usd_value
+-- no SQL: the expected answer is unsupported
+
+-- unsupported_internal_eth: eth_amount, sent_by,
+--   unsupported: internal_eth
+-- no SQL: the expected answer is unsupported
+\end{lstlisting}
+\caption{Nghĩa thuộc tính và đáp án đúng của các mẫu nhóm H (câu không hỗ trợ)}
+\label{fig:app-sql-unsupported}
+\end{figure}
+
+Các Bảng \ref{tab:app-entity}, \ref{tab:app-address}, \ref{tab:app-token}, \ref{tab:app-class}, \ref{tab:app-ambiguous}, \ref{tab:app-plain}, \ref{tab:app-nil}, \ref{tab:app-unsupported} liệt kê 40 mẫu theo nhóm, và các Hình \ref{fig:app-sql-entity}, \ref{fig:app-sql-address}, \ref{fig:app-sql-token}, \ref{fig:app-sql-class}, \ref{fig:app-sql-ambiguous}, \ref{fig:app-sql-plain}, \ref{fig:app-sql-nil}, \ref{fig:app-sql-unsupported} cho khung \gls{SQL} tương ứng. Nhóm G và H không có khung \gls{SQL}, vì đáp án đúng là quyết định \gls{NIL} hoặc không hỗ trợ.
+
+Không khung nào lọc theo tên hay symbol hay cần phép nối, vì bộ liên kết đã đổi mọi tên riêng thành tập địa chỉ. Nhóm A, B và D chủ yếu lọc \texttt{transactions} theo \texttt{\{target\}} và chỉ khác ở loại đích; nhóm C lọc \nolinkurl{token_transfers} theo \texttt{\{token\}}; ở nhóm E, biến thể 1 truy vấn \texttt{transactions} còn biến thể 2 truy vấn \nolinkurl{token_transfers}, nên cùng chữ ``khối lượng'' cho hai câu \gls{SQL} khác nhau tuỳ loại đích (mục~\ref{sec:benchmark-templates}).
+
+
+\clearpage
+\section{Mẫu câu hỏi chỉ dùng để huấn luyện}
+\label{sec:app-train-templates}
+
+Bảng~\ref{tab:app-train-1} và Bảng~\ref{tab:app-train-2} liệt kê 30 mẫu chỉ dùng để huấn luyện theo nhóm, mỗi mẫu kèm một câu tiếng Việt lấy từ dữ liệu huấn luyện và các mẫu của bộ đánh giá gần nó theo định nghĩa ở mục~\ref{sec:train-templates}, cùng tập (PT: tập phát triển, KT: tập kiểm tra) và loại quan hệ gần. Mẫu không có quan hệ gần nào để trống cột cuối.
+
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{5.0cm}|}
+\hline
+\textbf{Mẫu huấn luyện} & \textbf{Nhóm} & \textbf{Câu tiếng Việt} & \textbf{Mẫu gần trong bộ đánh giá} \\
+\hline\hline
+\texttt{entity\_\allowbreak{}avg\_\allowbreak{}gas\_\allowbreak{}price} & A & Giá gas trung bình của các giao dịch gọi Mayan Finance trong tuần đầu tháng 9 là bao nhiêu? &  \\
+\hline
+\texttt{entity\_\allowbreak{}gas\_\allowbreak{}used} & A & Tổng gas tiêu thụ của các giao dịch gọi 1inch v5 ngày 12/9 là bao nhiêu? &  \\
+\hline
+\texttt{entity\_\allowbreak{}avg\_\allowbreak{}gas\_\allowbreak{}limit} & A & Giới hạn gas trung bình của các giao dịch gọi Privacy Pools là bao nhiêu? &  \\
+\hline
+\texttt{entity\_\allowbreak{}token\_\allowbreak{}sends\_\allowbreak{}count} & A & Token Dai Stablecoin được chuyển từ Frax Finance đi bao nhiêu lượt trong tuần cuối tháng 9? &  \\
+\hline
+\texttt{entity\_\allowbreak{}involving\_\allowbreak{}tx\_\allowbreak{}count} & A & Có bao nhiêu giao dịch liên quan đến Ethena Labs từ 7/9 đến 12/9? &  \\
+\hline
+\texttt{entity\_\allowbreak{}token\_\allowbreak{}recipients} & A & Có bao nhiêu địa chỉ nhận token Dai Stablecoin được chuyển từ Compound Finance ngày 10/9? &  \\
+\hline
+\texttt{entity\_\allowbreak{}top\_\allowbreak{}tokens\_\allowbreak{}received} & A & Liệt kê 5 token mà Pancake nhận nhiều nhất từ 21/9 đến 26/9 theo số lượt chuyển. &  \\
+\hline
+\texttt{address\_\allowbreak{}daily\_\allowbreak{}eth\_\allowbreak{}received} & B & Contract Uniswap: Universal Router nhận bao nhiêu ETH vào mỗi ngày trong tháng 9? & \texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (PT, theo ngày/giờ); \texttt{class\_\allowbreak{}eth\_\allowbreak{}received} (PT, theo ngày/giờ); \texttt{address\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ); \texttt{ambiguous\_\allowbreak{}volume} (KT, theo ngày/giờ); \texttt{entity\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ); \texttt{literal\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ) \\
+\hline
+\texttt{address\_\allowbreak{}fees\_\allowbreak{}spent} & B & Ví Wintermute 4 đã trả tổng bao nhiêu phí giao dịch cho các giao dịch gửi đi trong tuần đầu tháng 9? & \texttt{entity\_\allowbreak{}fees\_\allowbreak{}paid} (PT, đổi chiều) \\
+\hline
+\texttt{address\_\allowbreak{}token\_\allowbreak{}sent} & B & Tính tổng lượng USD Coin mà ví Deribit 9 đã chuyển đi trong tuần cuối tháng 9. & \texttt{address\_\allowbreak{}token\_\allowbreak{}received} (PT, đổi chiều); \texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (PT, đổi chiều); \texttt{class\_\allowbreak{}token\_\allowbreak{}received} (PT, đổi chiều); \texttt{entity\_\allowbreak{}token\_\allowbreak{}received} (KT, đổi chiều) \\
+\hline
+\texttt{address\_\allowbreak{}failed\_\allowbreak{}send\_\allowbreak{}fees} & B & Ví CoinSpot 8 đã mất bao nhiêu phí gas cho các giao dịch gửi đi bị lỗi trong tuần thứ 2 tháng 9? &  \\
+\hline
+\texttt{token\_\allowbreak{}daily\_\allowbreak{}amount} & C & Thống kê tổng lượng Alchemy được chuyển theo ngày trong tuần cuối tháng 9. & \texttt{ambiguous\_\allowbreak{}volume} (KT, theo ngày/giờ); \texttt{token\_\allowbreak{}amount\_\allowbreak{}total} (KT, theo ngày/giờ) \\
+\hline
+\texttt{token\_\allowbreak{}transfers\_\allowbreak{}to\_\allowbreak{}address} & C & Pepe được gửi tới ví Paxos 4 bao nhiêu lượt trong tuần thứ 4 tháng 9? &  \\
+\hline
+\texttt{token\_\allowbreak{}involving\_\allowbreak{}transfers} & C & Có bao nhiêu lượt chuyển Tether USD liên quan đến ví Paxos 4 trong tuần thứ 4 tháng 9? &  \\
+\hline
+\texttt{token\_\allowbreak{}daily\_\allowbreak{}receivers} & C & Mỗi ngày trong nửa đầu tháng 9 có bao nhiêu địa chỉ nhận token APE? &  \\
+\hline
+\texttt{token\_\allowbreak{}distinct\_\allowbreak{}receivers} & C & Có bao nhiêu địa chỉ nhận token GRT khác nhau trong tháng 9? & \texttt{token\_\allowbreak{}distinct\_\allowbreak{}senders} (PT, đổi chiều); \texttt{ambiguous\_\allowbreak{}users} (KT, đổi chiều) \\
+\hline
+\texttt{class\_\allowbreak{}daily\_\allowbreak{}callers} & D & Số địa chỉ gửi khác nhau gọi 3 giao thức cho vay lớn nhất mỗi ngày trong tuần thứ 3 tháng 9? & \texttt{entity\_\allowbreak{}distinct\_\allowbreak{}callers} (PT, theo ngày/giờ); \texttt{class\_\allowbreak{}distinct\_\allowbreak{}callers} (KT, theo ngày/giờ) \\
+\hline
+\texttt{class\_\allowbreak{}avg\_\allowbreak{}gas\_\allowbreak{}price} & D & Giá gas trung bình khi gọi các DEX lớn là bao nhiêu? &  \\
+\hline
+\texttt{class\_\allowbreak{}token\_\allowbreak{}recipients} & D & Số địa chỉ nhận token Illuvium chuyển từ các bridge lớn trong tuần thứ 3 tháng 9 là bao nhiêu? &  \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi chỉ dùng để huấn luyện (1/2)}
+\label{tab:app-train-1}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{5.0cm}|}
+\hline
+\textbf{Mẫu huấn luyện} & \textbf{Nhóm} & \textbf{Câu tiếng Việt} & \textbf{Mẫu gần trong bộ đánh giá} \\
+\hline\hline
+\texttt{class\_\allowbreak{}gas\_\allowbreak{}used} & D & Tổng lượng gas dùng của các giao dịch gọi các giao thức cho vay lớn ngày 24/9 là bao nhiêu? &  \\
+\hline
+\texttt{ambiguous\_\allowbreak{}daily\_\allowbreak{}volume} & E & Thống kê khối lượng mà 0x nhận theo ngày từ 19/9 đến 24/9. & \texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (PT, theo ngày/giờ); \texttt{class\_\allowbreak{}eth\_\allowbreak{}received} (PT, theo ngày/giờ); \texttt{address\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ); \texttt{ambiguous\_\allowbreak{}volume} (KT, theo ngày/giờ); \texttt{entity\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ); \texttt{literal\_\allowbreak{}eth\_\allowbreak{}received} (KT, theo ngày/giờ); \texttt{token\_\allowbreak{}amount\_\allowbreak{}total} (KT, theo ngày/giờ) \\
+\hline
+\texttt{ambiguous\_\allowbreak{}hourly\_\allowbreak{}times} & E & Liệt kê số lượt Uni V2 được gọi theo giờ ngày 14/9. & \texttt{token\_\allowbreak{}daily\_\allowbreak{}transfers} (PT, đổi mức thời gian); \texttt{ambiguous\_\allowbreak{}times} (KT, theo ngày/giờ); \texttt{class\_\allowbreak{}call\_\allowbreak{}count} (KT, theo ngày/giờ); \texttt{entity\_\allowbreak{}call\_\allowbreak{}count} (KT, theo ngày/giờ); \texttt{entity\_\allowbreak{}daily\_\allowbreak{}calls} (KT, đổi mức thời gian); \texttt{token\_\allowbreak{}transfer\_\allowbreak{}count} (KT, theo ngày/giờ) \\
+\hline
+\texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}sent} & E & Tổng giá trị mà địa chỉ \nolinkurl{0x18dd3c14e34c1bc379f7538068c59160d9f68e25} đã gửi đi trong tháng 9 là bao nhiêu? & \texttt{address\_\allowbreak{}eth\_\allowbreak{}sent} (PT, đổi loại cụm đề cập); \texttt{address\_\allowbreak{}token\_\allowbreak{}received} (PT, đổi chiều); \texttt{ambiguous\_\allowbreak{}value\_\allowbreak{}received} (PT, đổi chiều); \texttt{class\_\allowbreak{}eth\_\allowbreak{}received} (PT, đổi chiều); \texttt{class\_\allowbreak{}token\_\allowbreak{}received} (PT, đổi chiều); \texttt{address\_\allowbreak{}eth\_\allowbreak{}received} (KT, đổi chiều); \texttt{ambiguous\_\allowbreak{}volume} (KT, đổi chiều); \texttt{entity\_\allowbreak{}eth\_\allowbreak{}received} (KT, đổi chiều); \texttt{entity\_\allowbreak{}token\_\allowbreak{}received} (KT, đổi chiều); \texttt{literal\_\allowbreak{}eth\_\allowbreak{}received} (KT, đổi chiều) \\
+\hline
+\texttt{ambiguous\_\allowbreak{}daily\_\allowbreak{}users} & E & Thống kê số người dùng của token Pendle theo ngày từ 5/9 đến 10/9. & \texttt{token\_\allowbreak{}distinct\_\allowbreak{}senders} (PT, theo ngày/giờ); \texttt{ambiguous\_\allowbreak{}users} (KT, theo ngày/giờ) \\
+\hline
+\texttt{hourly\_\allowbreak{}tx\_\allowbreak{}count} & F & Thống kê số giao dịch trên toàn mạng theo giờ ngày 4/9. &  \\
+\hline
+\texttt{eip1559\_\allowbreak{}avg\_\allowbreak{}priority\_\allowbreak{}fee} & F & Phí ưu tiên trung bình của giao dịch EIP-1559 trong tuần thứ 2 tháng 9 là bao nhiêu? &  \\
+\hline
+\texttt{literal\_\allowbreak{}fees\_\allowbreak{}spent} & F & Địa chỉ \nolinkurl{0x9696f59e4d72e237be84ffd425dcad154bf96976} đã trả tổng bao nhiêu phí giao dịch cho các giao dịch gửi đi trong nửa đầu tháng 9? & \texttt{entity\_\allowbreak{}fees\_\allowbreak{}paid} (PT, đổi chiều) \\
+\hline
+\texttt{avg\_\allowbreak{}base\_\allowbreak{}fee} & F & Phí cơ sở trung bình trong nửa đầu tháng 9 là bao nhiêu gwei? &  \\
+\hline
+\texttt{top\_\allowbreak{}blocks\_\allowbreak{}by\_\allowbreak{}tx\_\allowbreak{}count} & F & 5 block nào có số giao dịch trong block nhiều nhất từ 15/9 đến 21/9? &  \\
+\hline
+\texttt{total\_\allowbreak{}blob\_\allowbreak{}fee} & F & Tổng phí blob ngày 3/9 là bao nhiêu? &  \\
+\hline
+\end{tabular}
+\caption{Mẫu câu hỏi chỉ dùng để huấn luyện (2/2)}
+\label{tab:app-train-2}
+\end{table}
+
+\end{document}

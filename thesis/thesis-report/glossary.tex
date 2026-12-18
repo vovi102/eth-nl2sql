@@ -1,0 +1,163 @@
+%\makeglossaries
+\makenoidxglossaries
+
+% Quy ước thuật ngữ (chốt 2026-11-11): Việt hoá, ghi tiếng Anh trong ngoặc ở lần xuất hiện đầu.
+%   entity / schema / value linking -> liên kết thực thể / lược đồ / giá trị
+%   placeholder -> ký hiệu giữ chỗ            evidence -> khối gợi ý
+%   mention -> cụm đề cập                     alias -> bí danh
+%   template -> mẫu câu hỏi                   benchmark -> bộ đánh giá
+%   property, sense -> thuộc tính, nghĩa thuộc tính
+%   knowledge base -> cơ sở tri thức (KB)     fine-tune -> tinh chỉnh
+%   phase 1/2 -> giai đoạn 1/2                dev / test -> tập phát triển / tập kiểm tra
+%   gold SQL -> SQL chuẩn                     oracle linking -> liên kết chuẩn (oracle)
+%   ablation -> thí nghiệm bỏ thành phần      near / far template -> mẫu gần / mẫu xa
+%   held-out entities -> thực thể giữ riêng
+%   checkpoint -> điểm lưu                    adapter -> bộ điều hợp
+%   quantization -> lượng tử hoá
+%   Giữ nguyên: prompt, token, LoRA, SQL, Text-to-SQL, NIL.
+
+% Danh mục thuật ngữ và từ viết tắt
+\newglossaryentry{CEX}{
+    type=\acronymtype,
+    name={CEX},
+    description={Sàn giao dịch tập trung (Centralized Exchange)},
+    first={sàn giao dịch tập trung (CEX)}
+}
+\newglossaryentry{CSDL}{
+    type=\acronymtype,
+    name={CSDL},
+    description={Cơ sở dữ liệu},
+    first={cơ sở dữ liệu (CSDL)}
+}
+\newglossaryentry{CSV}{
+    type=\acronymtype,
+    name={CSV},
+    description={Định dạng tệp văn bản lưu bảng, các giá trị phân tách bằng dấu phẩy (Comma-Separated Values)},
+    first={CSV (Comma-Separated Values)}
+}
+\newglossaryentry{DEX}{
+    type=\acronymtype,
+    name={DEX},
+    description={Sàn giao dịch phi tập trung (Decentralized Exchange)},
+    first={sàn giao dịch phi tập trung (DEX)}
+}
+\newglossaryentry{EM}{
+    type=\acronymtype,
+    name={EM},
+    description={Độ khớp chính xác của câu SQL (Exact Match)},
+    first={độ khớp chính xác (Exact Match, EM)}
+}
+\newglossaryentry{EOA}{
+    type=\acronymtype,
+    name={EOA},
+    description={Tài khoản ngoài, do khoá riêng điều khiển (Externally Owned Account)},
+    first={tài khoản ngoài (Externally Owned Account, EOA)}
+}
+\newglossaryentry{ERC20}{
+    type=\acronymtype,
+    name={ERC-20},
+    description={Chuẩn token có thể thay thế trên Ethereum (Ethereum Request for Comments 20)},
+    first={chuẩn token ERC-20}
+}
+\newglossaryentry{EX}{
+    type=\acronymtype,
+    name={EX},
+    description={Độ chính xác thực thi (Execution Accuracy)},
+    first={độ chính xác thực thi (Execution Accuracy, EX)}
+}
+\newglossaryentry{GGUF}{
+    type=\acronymtype,
+    name={GGUF},
+    description={Định dạng tệp lưu mô hình, kể cả mô hình đã lượng tử hoá, dùng bởi llama.cpp},
+    first={định dạng GGUF}
+}
+\newglossaryentry{GPU}{
+    type=\acronymtype,
+    name={GPU},
+    description={Bộ xử lý đồ hoạ (Graphics Processing Unit)},
+    first={bộ xử lý đồ hoạ (GPU)}
+}
+\newglossaryentry{KB}{
+    type=\acronymtype,
+    name={KB},
+    description={Cơ sở tri thức (Knowledge Base)},
+    first={cơ sở tri thức (Knowledge Base, KB)}
+}
+\newglossaryentry{LLM}{
+    type=\acronymtype,
+    name={LLM},
+    description={Mô hình ngôn ngữ lớn (Large Language Model)},
+    first={mô hình ngôn ngữ lớn (Large Language Model, LLM)}
+}
+\newglossaryentry{LoRA}{
+    type=\acronymtype,
+    name={LoRA},
+    description={Tinh chỉnh bằng ma trận hạng thấp (Low-Rank Adaptation)},
+    first={LoRA (Low-Rank Adaptation)}
+}
+\newglossaryentry{NFC}{
+    type=\acronymtype,
+    name={NFC},
+    description={Dạng chuẩn hoá Unicode C: phân rã chính tắc rồi hợp chính tắc (Normalization Form C)},
+    first={dạng chuẩn hoá Unicode NFC}
+}
+\newglossaryentry{LSH}{
+    type=\acronymtype,
+    name={LSH},
+    description={Băm nhạy cục bộ (Locality-Sensitive Hashing)},
+    first={băm nhạy cục bộ (Locality-Sensitive Hashing, LSH)}
+}
+\newglossaryentry{NFKC}{
+    type=\acronymtype,
+    name={NFKC},
+    description={Dạng chuẩn hoá Unicode KC: phân rã tương thích rồi hợp chính tắc (Normalization Form KC)},
+    first={dạng chuẩn hoá Unicode NFKC}
+}
+\newglossaryentry{NIL}{
+    type=\acronymtype,
+    name={NIL},
+    description={Cụm đề cập không ứng với thực thể nào trong cơ sở tri thức},
+    first={NIL}
+}
+\newglossaryentry{NL2SQL}{
+    type=\acronymtype,
+    name={NL2SQL},
+    description={Chuyển câu hỏi ngôn ngữ tự nhiên thành SQL (Natural Language to SQL), còn gọi là Text-to-SQL},
+    first={NL2SQL (Natural Language to SQL)}
+}
+\newglossaryentry{PEFT}{
+    type=\acronymtype,
+    name={PEFT},
+    description={Tinh chỉnh hiệu quả tham số (Parameter-Efficient Fine-Tuning)},
+    first={tinh chỉnh hiệu quả tham số (Parameter-Efficient Fine-Tuning, PEFT)}
+}
+\newglossaryentry{SFT}{
+    type=\acronymtype,
+    name={SFT},
+    description={Tinh chỉnh có giám sát (Supervised Fine-Tuning)},
+    first={tinh chỉnh có giám sát (Supervised Fine-Tuning, SFT)}
+}
+\newglossaryentry{SHA256}{
+    type=\acronymtype,
+    name={SHA-256},
+    description={Hàm băm mật mã thuộc họ SHA-2, cho giá trị băm 256 bit (Secure Hash Algorithm 256)},
+    first={hàm băm SHA-256}
+}
+\newglossaryentry{SQL}{
+    type=\acronymtype,
+    name={SQL},
+    description={Ngôn ngữ truy vấn có cấu trúc (Structured Query Language)},
+    first={SQL}
+}
+\newglossaryentry{UTC}{
+    type=\acronymtype,
+    name={UTC},
+    description={Giờ phối hợp quốc tế (Coordinated Universal Time)},
+    first={giờ UTC}
+}
+\newglossaryentry{VRAM}{
+    type=\acronymtype,
+    name={VRAM},
+    description={Bộ nhớ của GPU (Video Random Access Memory)},
+    first={bộ nhớ GPU (VRAM)}
+}

@@ -1,0 +1,122 @@
+{
+ "uint256_max_digits": 78,
+ "3b_base_params": 3085938688,
+ "3b_fp16_bytes": 6171877376,
+ "3b_fp16_GB": 6.17,
+ "gguf_sizes_readme": [
+  [
+   "qwen2.5-coder-3b-instruct-q4_k_m.gguf",
+   "2,10 GB"
+  ],
+  [
+   "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+   "1,12 GB"
+  ]
+ ],
+ "gguf_file_bytes": {
+  "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf": 1117320768,
+  "qwen2.5-coder-3b-instruct-q4_k_m.gguf": 2104932800
+ },
+ "3b_q4km_bits_per_param": 5.46,
+ "3b_fp16_over_q4km": 2.93,
+ "1.5b_base_params": 1543714304,
+ "1.5b_q4km_bits_per_param": 5.79,
+ "1.5b_fp16_over_q4km": 2.76,
+ "foreign_key_violations": {
+  "transactions.block_number -> blocks.number": 0,
+  "token_transfers.block_number -> blocks.number": 0,
+  "token_transfers.transaction_hash -> transactions.hash": 0
+ },
+ "tables": [
+  "amended_tokens",
+  "blocks",
+  "contracts",
+  "token_transfers",
+  "tokens",
+  "transactions"
+ ],
+ "parquet_columns": {
+  "blocks": [
+   "number",
+   "hash",
+   "parent_hash",
+   "timestamp",
+   "miner",
+   "size",
+   "gas_limit",
+   "gas_used",
+   "transaction_count",
+   "base_fee_per_gas",
+   "blob_gas_used",
+   "excess_blob_gas"
+  ],
+  "transactions": [
+   "hash",
+   "nonce",
+   "transaction_index",
+   "from_address",
+   "to_address",
+   "value",
+   "gas",
+   "gas_price",
+   "max_fee_per_gas",
+   "max_priority_fee_per_gas",
+   "transaction_type",
+   "receipt_status",
+   "receipt_gas_used",
+   "receipt_cumulative_gas_used",
+   "receipt_effective_gas_price",
+   "receipt_contract_address",
+   "max_fee_per_blob_gas",
+   "receipt_blob_gas_price",
+   "receipt_blob_gas_used",
+   "blob_count",
+   "block_number",
+   "block_timestamp"
+  ],
+  "token_transfers": [
+   "transaction_hash",
+   "log_index",
+   "token_address",
+   "from_address",
+   "to_address",
+   "value",
+   "block_number",
+   "block_timestamp"
+  ],
+  "contracts": [
+   "address",
+   "is_erc20",
+   "is_erc721",
+   "block_number",
+   "block_timestamp"
+  ],
+  "tokens": [
+   "address",
+   "symbol",
+   "name",
+   "decimals",
+   "decimals_int",
+   "total_supply",
+   "token_standard",
+   "token_standards",
+   "protocols",
+   "is_erc20",
+   "is_erc721",
+   "is_erc1155",
+   "implementation_address",
+   "proxy_standard",
+   "creator_address",
+   "creation_transaction_hash",
+   "block_number",
+   "block_timestamp"
+  ],
+  "amended_tokens": [
+   "address",
+   "symbol",
+   "name",
+   "decimals"
+  ]
+ },
+ "parquet_columns_total": 69
+}

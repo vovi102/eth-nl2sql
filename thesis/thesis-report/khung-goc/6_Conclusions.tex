@@ -1,0 +1,15 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (dự kiến 2--3 trang). Một câu mở đầu: chương tổng kết đồ án và đề xuất hướng phát triển.}
+
+\section{Kết luận}
+\label{sec:conclusion}
+\khung{\textbf{Nội dung.} Nhắc lại bài toán và các đóng góp (i)--(iv) ở mục~\ref{sec:contributions}, cùng kết quả chính bằng số. Những vấn đề còn tồn đọng: tinh chỉnh không cải thiện các mẫu xa; bộ liên kết đọc sai từ viết hoa đầu câu; SQL chuẩn của hai mẫu ``lớn nhất'' có lỗi; sàn có tập địa chỉ mở chưa hỏi được theo cả thực thể; chỉ có một tháng dữ liệu và 6 bảng.}
+
+\section{Hướng phát triển trong tương lai}
+\label{sec:future}
+\khung{\textbf{Nội dung.} (i) Gom cụm ví nạp tiền của sàn bằng heuristic trên dữ liệu BigQuery, dùng 19.029 ví nạp tiền Bitget có nhãn (tên ``Bitget Dep'') làm tập kiểm chứng. (ii) Bổ sung vào dữ liệu huấn luyện các khung SQL còn thiếu (top-k theo người nhận, ``lớn nhất''). (iii) Sửa bộ liên kết cho từ viết hoa đầu câu; thử embedding đa ngữ. (iv) Thu thập câu hỏi thật của người dùng. (v) Mở rộng sang \texttt{logs}, \texttt{traces} và nhiều tháng dữ liệu; chuyển SQL sinh ra sang phương ngữ BigQuery để chạy trực tiếp trên BigQuery (hiện SQL theo phương ngữ DuckDB, bảng \texttt{tokens} ứng với \nolinkurl{tokens_latest}).\newline
+\textbf{Tư liệu.} linking-method.md \S~2; proposed-method.md \S~8.}
+
+\end{document}

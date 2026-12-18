@@ -1,0 +1,12 @@
+{
+ "benchmark_templates": 40,
+ "train_templates": 30,
+ "train_tables": 2,
+ "near_pairs_by_kind": {
+  "dimension": 23,
+  "direction": 17,
+  "grain": 2,
+  "mention": 1
+ },
+ "train_templates_with_near": 11
+}

@@ -1,0 +1,96 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath, amssymb}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, fit, calc}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{parskip}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage[unicode, hidelinks]{hyperref}
+
+\setstretch{1.12}
+\setlist{itemsep=2pt, topsep=3pt, parsep=0pt}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+
+% Mã và tên định danh trong câu chữ (gạch dưới viết là \_)
+\newcommand{\code}[1]{{\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}}}
+\setlength{\emergencystretch}{2em}
+% Tham chiếu tới mục, bảng của quyển luận văn
+\newcommand{\lv}[1]{\textit{(luận văn, #1)}}
+
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codecomment}{gray}{0.40}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, breakatwhitespace=false,
+  postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+  columns=fullflexible, keepspaces=true, upquote=true,
+  xleftmargin=4pt, xrightmargin=4pt, aboveskip=6pt, belowskip=6pt,
+  showstringspaces=false
+}
+\lstdefinestyle{sqlstyle}{
+  language=SQL, morekeywords={TIMESTAMP, DISTINCT},
+  keywordstyle=\bfseries, commentstyle=\color{codecomment}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Báo cáo kỹ thuật đồ án}
+\fancyhead[R]{\small Text-to-SQL song ngữ trên dữ liệu Ethereum}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Báo cáo kỹ thuật\par}
+  \vspace{4pt}
+  {\large\bfseries Hệ thống hỏi đáp Text-to-SQL song ngữ Việt--Anh\\ trên dữ liệu Ethereum\par}
+  \vspace{10pt}
+  \begin{tabular}{@{}ll@{}}
+    Đề tài đã đăng ký: & Phân tích dữ liệu Blockchain và ứng dụng \\
+    Ngày: & 12/12/2026 \\
+  \end{tabular}
+\end{center}
+
+\noindent\textbf{Tài liệu kèm theo:} báo cáo luận văn 111 trang (6 chương, 3 phụ lục, 43 tài liệu tham khảo);
+mã nguồn công khai tại \url{https://github.com/vovi102/eth-nl2sql}. Các chú thích dạng
+\lv{mục 3.4} trỏ tới mục và bảng của quyển luận văn.
+
+\vspace{4pt}
+\hrule
+\vspace{2pt}
+{\small\tableofcontents}
+\vspace{2pt}
+\hrule
+
+\input{sections/00-tom-tat}
+\input{sections/01-bai-toan}
+\input{sections/02-du-lieu}
+\input{sections/03-phuong-phap}
+\input{sections/04-danh-gia}
+\input{sections/05-ket-qua}
+\input{sections/06-sau-22-11}
+\input{sections/07-ket-luan}
+
+\end{document}

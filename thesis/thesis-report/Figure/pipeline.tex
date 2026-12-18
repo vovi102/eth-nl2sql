@@ -1,0 +1,68 @@
+% Nguồn của Hình fig:pipeline (Chương 3, mục 3.1): các bước B1--B8, tài nguyên dùng ở từng
+% bước, chỗ gọi mô hình, và khác biệt giữa giai đoạn 1 và giai đoạn 2.
+% Biên dịch riêng, không nằm trong bản build của main.tex:
+%   cd thesis-report/Figure && pdflatex pipeline.tex
+% Kết quả: Figure/pipeline.pdf, được chèn bằng \includegraphics.
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    stp/.style={draw, rounded corners=2pt, align=center, text width=58mm, minimum height=8mm, inner sep=2.5pt},
+    data/.style={draw, align=center, text width=58mm, minimum height=8mm, inner sep=2.5pt, fill=black!4},
+    model/.style={stp, fill=black!14, minimum height=11mm},
+    res/.style={draw, align=left, text width=37mm, inner sep=2.5pt, fill=black!6, font=\footnotesize},
+    note/.style={draw, rounded corners=2pt, align=center, text width=29mm, inner sep=2.5pt, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.2mm]}, semithick},
+    use/.style={-{Stealth[length=1.8mm]}, densely dashed},
+    brace/.style={decorate, decoration={brace, amplitude=4pt, mirror}, semithick},
+  ]
+  % Cột giữa: các bước, theo thứ tự xử lý một câu hỏi.
+  \node[data]  (q)   at (0,0)       {Câu hỏi tiếng Việt hoặc tiếng Anh};
+  \node[stp]  (b1)  at (0,-12mm)   {\textbf{B1}\ \ Chuẩn hoá câu hỏi};
+  \node[stp]  (b2)  at (0,-25mm)   {\textbf{B2}\ \ Phát hiện cụm đề cập, sinh ứng viên};
+  \node[stp]  (b3)  at (0,-38mm)   {\textbf{B3}\ \ Phân giải thực thể, quyết định NIL};
+  \node[stp]  (b4)  at (0,-51mm)   {\textbf{B4}\ \ Mở rộng tham chiếu theo lớp};
+  \node[stp]  (b5)  at (0,-64mm)   {\textbf{B5}\ \ Xác định nghĩa thuộc tính};
+  \node[data]  (rec) at (0,-77mm)   {Bản ghi liên kết: cụm đề cập, đích,\\ký hiệu giữ chỗ, nghĩa, thời gian};
+  \node[stp]  (b6)  at (0,-91mm)   {\textbf{B6}\ \ Chọn lược đồ};
+  \node[stp]  (b7)  at (0,-104mm)  {\textbf{B7}\ \ Dựng prompt: lược đồ, khối gợi ý\\có ký hiệu giữ chỗ, câu hỏi};
+  \node[model] (llm) at (0,-119mm)  {\textbf{Mô hình sinh SQL}\\Qwen2.5-Coder 1,5B hoặc 3B,\\GGUF Q4\_K\_M trên llama.cpp};
+  \node[stp]  (b8)  at (0,-135mm)  {\textbf{B8}\ \ Tách và kiểm tra SQL, thay ký hiệu\\giữ chỗ bằng địa chỉ, thực thi};
+  \node[data]  (out) at (0,-148mm)  {Kết quả truy vấn};
+
+  \foreach \a/\b in {q/b1, b1/b2, b2/b3, b3/b4, b4/b5, b5/rec, b6/b7, b7/llm, llm/b8, b8/out}
+    \draw[arr] (\a) -- (\b);
+  \draw[arr] (rec) -- node[right, font=\footnotesize] {cần sinh SQL} (b6);
+
+  % Cột phải: tài nguyên dùng ở từng bước (lược đồ link nếu không ghi khác).
+  \node[font=\footnotesize, align=center] at (58mm,-13.5mm) {\textbf{Tài nguyên trong DuckDB}\\(lược đồ \texttt{link} nếu không ghi khác)};
+  \node[res] (r2) at (58mm,-25mm)  {\texttt{entity\_aliases}; symbol,\\tên trong \texttt{token\_stats}};
+  \node[res] (r3) at (58mm,-38mm)  {\texttt{entities}, \texttt{token\_stats},\\\texttt{entity\_addresses};\\lượt gọi tháng 9 (\texttt{main})};
+  \node[res] (r4) at (58mm,-51mm)  {\texttt{entities}, \texttt{token\_stats};\\lượt gọi tháng 9 (\texttt{main})};
+  \node[res] (r5) at (58mm,-64mm)  {\texttt{property\_phrases},\\\texttt{property\_senses}};
+  \node[res] (r6) at (58mm,-91mm)  {\texttt{property\_senses}: bảng\\mà mỗi nghĩa dùng};
+  \node[res] (r7) at (58mm,-104mm) {\texttt{meta.columns}; biểu thức\\SQL của nghĩa thuộc tính};
+  \node[res] (r8) at (58mm,-135mm) {Lược đồ \texttt{main} (6 bảng),\\kết nối chỉ đọc};
+  \foreach \r/\s in {r2/b2, r3/b3, r4/b4, r5/b5, r6/b6, r7/b7, r8/b8}
+    \draw[use] (\r.west) -- (\s.east);
+
+  % Giai đoạn 2 chỉ thêm bộ điều hợp vào đúng file mô hình của giai đoạn 1.
+  \node[res, draw, densely dashed, fill=white, align=center, font=\footnotesize] (lora) at (58mm,-119mm)
+    {\textbf{Bộ điều hợp LoRA}\\chỉ có ở giai đoạn 2;\\prompt, runtime, B8\\giữ nguyên};
+  \draw[use] (lora.west) -- (llm.east);
+
+  % Cột trái: nhánh không gọi mô hình, vòng hỏi lại, và nhóm bước.
+  \node[note] (abst) at (-52mm,-77mm) {NIL hoặc không hỗ trợ:\\trả lời ngay,\\không gọi mô hình};
+  \draw[arr] (rec.west) -- (abst.east);
+  \draw[arr] (b8.west) -- ++(-5mm,0) |- node[pos=0.25, left, align=right, font=\footnotesize]
+    {lỗi hoặc thiếu ký hiệu\\giữ chỗ: hỏi lại\\tối đa một lần} ($(llm.west)+(0,-2mm)$);
+  \draw[brace] ($(b1.north west)+(-2mm,0)$) -- node[left=6pt, align=right, font=\footnotesize]
+    {Bộ liên kết,\\không dùng mô hình} ($(b5.south west)+(-2mm,0)$);
+  \draw[brace] ($(b6.north west)+(-2mm,0)$) -- node[left=6pt, align=right, font=\footnotesize]
+    {Dựng prompt} ($(b7.south west)+(-2mm,0)$);
+\end{tikzpicture}
+\end{document}

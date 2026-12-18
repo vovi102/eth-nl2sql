@@ -1,0 +1,49 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (dự kiến khoảng 12 trang). Nối từ Chương~\ref{chap:method}: phương pháp cần dữ liệu và tài nguyên liên kết. Chương trình bày bốn khối dữ liệu: (i) cơ sở dữ liệu Ethereum tháng 9/2026, (ii) cơ sở tri thức đã duyệt, (iii) bộ đánh giá song ngữ, (iv) dữ liệu huấn luyện cho giai đoạn 2.}
+
+\section{Cơ sở dữ liệu Ethereum tháng 9/2026}
+\label{sec:database}
+\khung{\textbf{Nội dung.} Trích xuất trọn tháng 9/2026 (UTC) từ \nolinkurl{bigquery-public-data.crypto_ethereum} sang Parquet: dự án BigQuery sandbox, đọc qua Storage Read API, 106~GB bị tính phí. Dùng 6/11 bảng; lý do bỏ \texttt{logs}, \texttt{traces}, \texttt{balances}, \nolinkurl{token_supply_latest} và bản thô \texttt{tokens}. Nạp vào DuckDB với ba lược đồ \texttt{main}, \texttt{link}, \texttt{meta}; \texttt{main} giữ tên và kiểu như BigQuery (\nolinkurl{token_transfers.value} là chuỗi vì dài tới 78 chữ số). Bốn bước kiểm chứng: SHA256 của từng file; parity, tức các aggregate tính lại phải bằng giá trị BigQuery; không mất mát (fingerprint của từng bảng bằng của file Parquet); không có dòng treo giữa các bảng. Các loại câu hỏi không trả lời được (số dư, ETH qua giao dịch nội bộ, sự kiện khác Transfer, ngoài tháng 9) là cơ sở cho nhóm câu không hỗ trợ của bộ đánh giá.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:db-tables}, số dòng: blocks 215.033; transactions 56.880.856; token\_transfers 103.638.134; contracts 309.264; tokens 95.473; amended\_tokens 95.473.\newline
+\textbf{Tư liệu.} README.md (Dữ liệu tháng 2026-09, Database DuckDB); data-scope.md.\newline
+\textbf{TLTK.} Tài liệu bộ dữ liệu của Ethereum ETL~\cite{medvedev2024ethereumetl} (chỉ cho lược đồ các bảng; số 11 bảng và \nolinkurl{amended_tokens} là quan sát trực tiếp); DuckDB~\cite{raasveldt2019duckdb} (đồ án dùng bản 2.0.0).}
+
+\section{Xây dựng và duyệt cơ sở tri thức}
+\label{sec:kb-build}
+\khung{\textbf{Nội dung.} Tên địa chỉ lấy từ eth-labels (dữ liệu nhãn của Etherscan, đã ghim commit); mọi thông tin khác lấy từ BigQuery. Đánh giá nguồn: nội dung tin được (symbol khớp bảng \texttt{tokens} ở 98,4\%), độ phủ yếu (5.870/86.924 địa chỉ hoạt động trong tháng 9); \texttt{nameTag} đáng tin, slug thì không. Năm quy tắc nhận một địa chỉ có nhãn; phân biệt token thật và giả bằng số ví gọi trực tiếp contract. Quy trình duyệt: mỗi dòng có trạng thái auto, pending, approved hoặc rejected; công cụ \texttt{draft-entities} và \texttt{check-entities}; 4 đợt duyệt (đợt 1--2: 90 thực thể, đợt 3: 53, đợt 4: 26). Đề xuất do Claude soạn luôn để pending cho người duyệt quyết định; cần nêu trong phần khai báo dùng công cụ AI nếu trường yêu cầu. Kết quả: 169/1.080 thực thể được duyệt, 21 lớp, 43.717 địa chỉ, 47.533 bí danh, 95.473 token có thống kê; 36 nghĩa thuộc tính và 115 cụm từ.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:kb-stats}; có thể thêm Hình \texttt{fig:kb-flow}: eth-labels $\rightarrow$ bản nháp $\rightarrow$ duyệt $\rightarrow$ lược đồ \texttt{link}.\newline
+\textbf{Tư liệu.} linking-method.md \S~3--6; benchmark.md \S~7; proposed-method.md \S~2, \S~8.\newline
+\textbf{TLTK.} Label cloud của Etherscan~\cite{etherscan2026labelcloud}, nguồn gốc của dữ liệu nhãn nên bắt buộc trích (linking-method.md \S~3); repo eth-labels ở commit \texttt{3446e22d}~\cite{botsford2026ethlabels}.}
+
+\section{Bộ đánh giá song ngữ}
+\label{sec:benchmark}
+\khung{\textbf{Mục đích.} Trình bày bộ đánh giá dùng ở Chương~\ref{chap:results}.\newline
+\textbf{Tư liệu.} benchmark.md; linking-labels.md.}
+
+\subsection{Nguyên tắc chọn câu hỏi và danh mục mẫu câu hỏi}
+\label{sec:benchmark-templates}
+\khung{\textbf{Nội dung.} Câu hỏi chỉ nhắc tới thực thể có tập địa chỉ đóng, ví hoặc contract có tên riêng, token, và các lớp mà mọi thành viên có tập đóng (dex, dex-aggregator, bridge, lending, layer-2). Không có câu ``tổng theo cả sàn'', vì đáp án chắc chắn thấp hơn thực tế. 8 nhóm A--H, 40 mẫu, mỗi mẫu 2--3 cách diễn đạt cho mỗi ngôn ngữ; 505 câu (VI 260, EN 245), trong đó 24 câu NIL và 24 câu không hỗ trợ. Cách điền chỗ trống: bí danh rút ngẫu nhiên; ưu tiên token có symbol trùng nhiều; địa chỉ gõ sẵn không có trong cơ sở tri thức.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:benchmark-groups}: nhóm, số mẫu, số câu, đặc thù được kiểm tra (nhiều địa chỉ 137, bí danh 154, lớp 70, thuộc tính nhập nhằng 60 câu); danh mục đầy đủ ở Phụ lục~\ref{app:templates}.\newline
+\textbf{Tư liệu.} benchmark.md \S~1, \S~3--5, \S~8.}
+
+\subsection{Quy ước SQL chuẩn và nhãn liên kết}
+\label{sec:benchmark-gold}
+\khung{\textbf{Nội dung.} SQL chuẩn chỉ chạm lược đồ \texttt{main} và viết trong tập con chung của DuckDB và PostgreSQL (SQLGlot parse được bằng cả hai). Thời gian theo UTC, khoảng nửa mở. Lượng ETH chỉ tính giao dịch thành công. Lượng token được cộng chính xác bằng \texttt{DECIMAL(38,0)} rồi chia một lần. Câu trả về nhiều dòng có cột phá hoà và \texttt{NULLS LAST}. Nhãn liên kết chuẩn gồm cụm đề cập (span, loại, đích), nghĩa thuộc tính (kể cả nghĩa ngầm), thời gian, và lý do NIL hoặc không hỗ trợ.\newline
+\textbf{Tư liệu.} benchmark.md \S~2; linking-labels.md \S~1--6.}
+
+\subsection{Chia tập và kiểm chứng}
+\label{sec:benchmark-split}
+\khung{\textbf{Nội dung.} Chia theo mẫu câu hỏi để tránh rò rỉ: tập phát triển 14 mẫu, 177 câu; tập kiểm tra 26 mẫu, 328 câu. Kiểm chứng từng câu: bản ghi đúng định dạng nhãn; SQLGlot parse được bằng hai dialect; chạy trên DuckDB dưới 10 giây với kết quả khác rỗng và khác 0. Hai điều chỉnh phải công bố. Thứ nhất, nhãn khả năng phân biệt (hướng, trạng thái, thời gian) kèm ưu tiên mềm cho câu mà điều kiện giao dịch thành công làm thay đổi đáp án; nhờ đó số câu phân biệt được trên tập kiểm tra tăng từ 13/60 lên 46/60. Đây là thiên lệch chọn mẫu có chủ đích. Thứ hai, các câu hoà ở hạng $k$ của \texttt{LIMIT} bị thay (4 câu ở tập phát triển, 2 câu ở tập kiểm tra).\newline
+\textbf{Tư liệu.} benchmark.md \S~6, \S~8; proposed-method.md \S~7--8.}
+
+\section{Dữ liệu huấn luyện cho tinh chỉnh}
+\label{sec:train-data}
+\khung{\textbf{Nội dung.} 30 mẫu câu hỏi chỉ dùng để huấn luyện; chữ ký của mỗi biến thể (tập nghĩa thuộc tính, loại cụm đề cập, khung SQL) phải khác mọi mẫu của tập phát triển và tập kiểm tra. Mẫu gần là mẫu của tập phát triển hoặc tập kiểm tra có mẫu huấn luyện gần nó theo chữ ký; còn lại là mẫu xa. Sinh 2.000 câu bằng bộ sinh của bộ đánh giá, tỉ lệ VI/EN 1:1, không có câu NIL hay không hỗ trợ; câu hỏi đi qua chính bộ liên kết. Lọc L1 giữ câu mà bộ liên kết cho đúng ký hiệu giữ chỗ và SQL chuẩn, chạy với địa chỉ của bộ liên kết, cho cùng kết quả: còn 1.968 câu (98 câu để theo dõi loss); 32 câu bị loại đều do lỗi thật của bộ liên kết. 20 thực thể giữ riêng không được nêu tên trong bất kỳ prompt huấn luyện nào. Chín kiểm tra rò rỉ R1--R9 chạy tự động; dữ liệu và cấu hình được đóng băng (SHA256) trước khi chạy tập kiểm tra của giai đoạn 1.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:train-stats}: số câu theo nhóm và ngôn ngữ, độ dài 4.277--4.624 token; có thể thêm Bảng \texttt{tab:leakage} liệt kê R1--R9.\newline
+\textbf{Tư liệu.} phase2-plan.md \S~2--3, \S~5.6; proposed-method.md \S~6.}
+
+\khung{\textbf{Kết chương.} Tóm tắt bốn khối dữ liệu và các bước kiểm chứng. Nhắc các điểm có thể ảnh hưởng tính khách quan: ưu tiên mềm khi chọn câu, mẫu huấn luyện được viết sau khi đã thấy tập phát triển. Câu nối sang Chương~\ref{chap:results}.}
+
+\end{document}

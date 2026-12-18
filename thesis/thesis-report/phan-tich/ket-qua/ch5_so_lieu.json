@@ -1,0 +1,6126 @@
+{
+ "near_far_sets": {
+  "dev": {
+   "answerable": 161,
+   "near_q": 123,
+   "far_q": 38,
+   "near_templates": [
+    "address_eth_sent",
+    "address_token_received",
+    "ambiguous_value_received",
+    "class_eth_received",
+    "class_token_received",
+    "entity_distinct_callers",
+    "entity_fees_paid",
+    "token_daily_transfers",
+    "token_distinct_senders"
+   ],
+   "far_templates": [
+    "entity_top_callers",
+    "literal_tx_sent_count",
+    "top_block_producers"
+   ]
+  },
+  "test": {
+   "answerable": 296,
+   "near_q": 180,
+   "far_q": 116,
+   "near_templates": [
+    "address_eth_received",
+    "ambiguous_times",
+    "ambiguous_users",
+    "ambiguous_volume",
+    "class_call_count",
+    "class_distinct_callers",
+    "entity_call_count",
+    "entity_daily_calls",
+    "entity_eth_received",
+    "entity_token_received",
+    "literal_eth_received",
+    "token_amount_total",
+    "token_transfer_count"
+   ],
+   "far_templates": [
+    "address_largest_eth_sent",
+    "address_tx_sent_count",
+    "blob_tx_count",
+    "class_top_contracts",
+    "contract_creation_count",
+    "daily_avg_gas_price",
+    "entity_failed_calls",
+    "token_largest_transfer",
+    "token_top_receivers"
+   ]
+  }
+ },
+ "exposure_counts": {
+  "dev": {
+   "not_held_out": 126,
+   "held_out": 19,
+   "no_named_target": 32
+  },
+  "test": {
+   "not_held_out": 227,
+   "held_out": 37,
+   "no_named_target": 64
+  }
+ },
+ "linking": {
+  "dev": {
+   "questions": 177,
+   "mention_P_R_F1": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mention_tp_pred_gold": [
+    199,
+    199,
+    199
+   ],
+   "acc_at_1": [
+    191,
+    191,
+    1.0
+   ],
+   "recall_at_5": [
+    191,
+    191,
+    1.0
+   ],
+   "nil": [
+    8,
+    8,
+    1.0
+   ],
+   "nil_reason": [
+    8,
+    8,
+    1.0
+   ],
+   "class": [
+    28,
+    28,
+    1.0
+   ],
+   "time": [
+    177,
+    177,
+    1.0
+   ],
+   "unsupported": [
+    177,
+    177,
+    1.0
+   ],
+   "property_P_R_F1": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "property_tp_pred_gold": [
+    432,
+    432,
+    432
+   ],
+   "acc1_by_type": {
+    "address": [
+     41,
+     41
+    ],
+    "class": [
+     28,
+     28
+    ],
+    "entity": [
+     50,
+     50
+    ],
+    "literal_address": [
+     12,
+     12
+    ],
+    "token": [
+     60,
+     60
+    ]
+   }
+  },
+  "test": {
+   "questions": 328,
+   "mention_P_R_F1": [
+    0.9743,
+    0.9902,
+    0.9822
+   ],
+   "mention_tp_pred_gold": [
+    303,
+    311,
+    306
+   ],
+   "acc_at_1": [
+    287,
+    290,
+    0.9897
+   ],
+   "recall_at_5": [
+    289,
+    290,
+    0.9966
+   ],
+   "nil": [
+    16,
+    16,
+    1.0
+   ],
+   "nil_reason": [
+    16,
+    16,
+    1.0
+   ],
+   "class": [
+    42,
+    42,
+    1.0
+   ],
+   "time": [
+    328,
+    328,
+    1.0
+   ],
+   "unsupported": [
+    328,
+    328,
+    1.0
+   ],
+   "property_P_R_F1": [
+    0.9716,
+    0.9625,
+    0.967
+   ],
+   "property_tp_pred_gold": [
+    719,
+    740,
+    747
+   ],
+   "acc1_by_type": {
+    "address": [
+     47,
+     47
+    ],
+    "class": [
+     42,
+     42
+    ],
+    "entity": [
+     101,
+     102
+    ],
+    "literal_address": [
+     12,
+     12
+    ],
+    "token": [
+     85,
+     87
+    ]
+   }
+  }
+ },
+ "linking_errors": {
+  "dev": {
+   "false_positive_mentions": [],
+   "missed_mentions": [],
+   "wrong_target": [],
+   "nil_rank_questions": [],
+   "nil_rank_answerable": [],
+   "sense_mismatch_questions": 0,
+   "sense_mismatch_detail": [],
+   "sense_mismatch_by_template": {},
+   "entity_failed_calls_missing": [],
+   "token_largest_transfer_extra": {}
+  },
+  "test": {
+   "false_positive_mentions": [
+    [
+     "q00321",
+     "token_top_receivers",
+     "Tether Gold",
+     "entity",
+     "type/span khác"
+    ],
+    [
+     "q00368",
+     "class_top_contracts",
+     "Rank",
+     "nil",
+     null
+    ],
+    [
+     "q00370",
+     "class_top_contracts",
+     "Rank",
+     "nil",
+     null
+    ],
+    [
+     "q00372",
+     "class_top_contracts",
+     "Rank",
+     "nil",
+     null
+    ],
+    [
+     "q00376",
+     "class_top_contracts",
+     "Rank",
+     "nil",
+     null
+    ],
+    [
+     "q00378",
+     "class_top_contracts",
+     "Rank",
+     "nil",
+     null
+    ],
+    [
+     "q00385",
+     "ambiguous_volume",
+     "Morpho",
+     "token",
+     "type/span khác"
+    ],
+    [
+     "q00402",
+     "ambiguous_times",
+     "Blur",
+     "entity",
+     "type/span khác"
+    ]
+   ],
+   "missed_mentions": [],
+   "wrong_target": [],
+   "nil_rank_questions": [
+    "q00368",
+    "q00370",
+    "q00372",
+    "q00376",
+    "q00378"
+   ],
+   "nil_rank_answerable": [
+    "q00368",
+    "q00370",
+    "q00372",
+    "q00376",
+    "q00378"
+   ],
+   "sense_mismatch_questions": 37,
+   "sense_mismatch_detail": [
+    [
+     "q00207",
+     "entity_failed_calls",
+     "How many reverted transactions called Rizzolver in September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00209",
+     "entity_failed_calls",
+     "How many reverted transactions called Liquity LUSD in September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00211",
+     "entity_failed_calls",
+     "How many reverted transactions called Liquity in the last week of September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00217",
+     "entity_failed_calls",
+     "How many reverted transactions called Liquity Protocol in September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00219",
+     "entity_failed_calls",
+     "How many reverted transactions called Celer Network in the first half of September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00274",
+     "address_largest_eth_sent",
+     "Giao dịch nào chuyển đi nhiều ETH nhất từ ví KuCoin 16 trong tuần cuối tháng 9?",
+     [
+      "eth_amount",
+      "tx_success"
+     ],
+     []
+    ],
+    [
+     "q00278",
+     "address_largest_eth_sent",
+     "Giao dịch nào chuyển đi nhiều ETH nhất từ ví Bitget 5 trong tuần cuối tháng 9?",
+     [
+      "eth_amount",
+      "tx_success"
+     ],
+     []
+    ],
+    [
+     "q00303",
+     "token_amount_total",
+     "What was the total Pendle transfer volume?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00315",
+     "token_top_receivers",
+     "Liệt kê 5 ví nhận nhiều JASMY nhất từ 12/9 đến 17/9 kèm lượng.",
+     [
+      "token_amount"
+     ],
+     []
+    ],
+    [
+     "q00317",
+     "token_top_receivers",
+     "Liệt kê 5 ví nhận nhiều Gravity nhất từ 22/9 đến 28/9 kèm lượng.",
+     [
+      "token_amount"
+     ],
+     []
+    ],
+    [
+     "q00319",
+     "token_top_receivers",
+     "Liệt kê 5 ví nhận nhiều PYUSD nhất trong tuần thứ 3 tháng 9 kèm lượng.",
+     [
+      "token_amount"
+     ],
+     []
+    ],
+    [
+     "q00321",
+     "token_top_receivers",
+     "Liệt kê 5 ví nhận nhiều Tether Gold nhất trong tháng 9 kèm lượng.",
+     [
+      "of_token",
+      "token_amount"
+     ],
+     []
+    ],
+    [
+     "q00325",
+     "token_top_receivers",
+     "Liệt kê 5 ví nhận nhiều ACH nhất kèm lượng.",
+     [
+      "token_amount"
+     ],
+     []
+    ],
+    [
+     "q00326",
+     "token_largest_transfer",
+     "Lượt chuyển Tether USD lớn nhất từ 19/9 đến 24/9 chuyển bao nhiêu lượng token?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00327",
+     "token_largest_transfer",
+     "Which Falcon Finance transfer had the largest amount from September 5 to 10?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00328",
+     "token_largest_transfer",
+     "Lượt chuyển ANyONe Protocol lớn nhất chuyển bao nhiêu lượng token?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00329",
+     "token_largest_transfer",
+     "Which Tether USD transfer had the largest amount?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00330",
+     "token_largest_transfer",
+     "Lượt chuyển Uniswap có giá trị chuyển lớn nhất là lượt nào?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00331",
+     "token_largest_transfer",
+     "Which MANYU transfer had the largest amount in September?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00332",
+     "token_largest_transfer",
+     "Lượt chuyển BAT lớn nhất trong tháng 9 chuyển bao nhiêu lượng token?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00333",
+     "token_largest_transfer",
+     "What was the largest single XAUt transfer amount in September?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00334",
+     "token_largest_transfer",
+     "Lượt chuyển Quant lớn nhất từ 4/9 đến 6/9 chuyển bao nhiêu lượng token?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00335",
+     "token_largest_transfer",
+     "What was the largest single Paxos Gold transfer amount in the first half of September?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00336",
+     "token_largest_transfer",
+     "Lượt chuyển Tether Gold có giá trị chuyển lớn nhất trong tháng 9 là lượt nào?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00337",
+     "token_largest_transfer",
+     "Which Proton transfer had the largest amount in September?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00338",
+     "token_largest_transfer",
+     "Lượt chuyển GRT lớn nhất trong tháng 9 chuyển bao nhiêu lượng token?",
+     [],
+     [
+      "transfer_count"
+     ]
+    ],
+    [
+     "q00385",
+     "ambiguous_volume",
+     "Khối lượng chảy vào Morpho trong nửa đầu tháng 9 là bao nhiêu?",
+     [
+      "eth_amount",
+      "tx_success"
+     ],
+     [
+      "of_token",
+      "token_amount"
+     ]
+    ],
+    [
+     "q00402",
+     "ambiguous_times",
+     "Số lượt Blur được chuyển trong tuần cuối tháng 9 là bao nhiêu?",
+     [
+      "of_token",
+      "transfer_count"
+     ],
+     [
+      "tx_count"
+     ]
+    ],
+    [
+     "q00453",
+     "blob_tx_count",
+     "How many blob transactions were there from September 2 to 7?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00455",
+     "blob_tx_count",
+     "How many blob transactions were there on September 18?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00457",
+     "blob_tx_count",
+     "How many blob transactions were there on September 27?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00459",
+     "blob_tx_count",
+     "How many blob transactions were there?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00461",
+     "blob_tx_count",
+     "How many blob transactions were there from September 21 to 26?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00465",
+     "contract_creation_count",
+     "How many successful contract creation transactions were there on September 6?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00467",
+     "contract_creation_count",
+     "How many successful contract creation transactions were there from September 11 to 13?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00469",
+     "contract_creation_count",
+     "How many successful contract creation transactions were there in the last week of September?",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00471",
+     "contract_creation_count",
+     "How many successful contract creation transactions were there?",
+     [
+      "tx_count"
+     ],
+     []
+    ]
+   ],
+   "sense_mismatch_by_template": {
+    "token_largest_transfer": 13,
+    "entity_failed_calls": 5,
+    "token_top_receivers": 5,
+    "blob_tx_count": 5,
+    "contract_creation_count": 4,
+    "address_largest_eth_sent": 2,
+    "token_amount_total": 1,
+    "ambiguous_volume": 1,
+    "ambiguous_times": 1
+   },
+   "entity_failed_calls_missing": [
+    [
+     "q00207",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00209",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00211",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00217",
+     [
+      "tx_count"
+     ],
+     []
+    ],
+    [
+     "q00219",
+     [
+      "tx_count"
+     ],
+     []
+    ]
+   ],
+   "token_largest_transfer_extra": {
+    "('transfer_count',)": 13
+   }
+  }
+ },
+ "dev_steps": {
+  "s1_first": {
+   "correct": 129,
+   "n": 177,
+   "ex": 0.729,
+   "placeholder_check": null,
+   "fixed_prefix_tokens": null,
+   "first_missing_placeholder": null,
+   "started": "2026-11-01T23:47:34"
+  },
+  "s2_check": {
+   "correct": 146,
+   "n": 177,
+   "ex": 0.825,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": null,
+   "first_missing_placeholder": 23,
+   "started": "2026-11-02T00:02:40"
+  },
+  "s3_prefix": {
+   "correct": 146,
+   "n": 177,
+   "ex": 0.825,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4195,
+   "first_missing_placeholder": 21,
+   "started": "2026-11-03T00:06:03"
+  },
+  "s4_rule_long": {
+   "correct": 127,
+   "n": 177,
+   "ex": 0.718,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4233,
+   "first_missing_placeholder": 78,
+   "started": "2026-11-02T22:16:52"
+  },
+  "s4_rule_short": {
+   "correct": 138,
+   "n": 177,
+   "ex": 0.78,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4214,
+   "first_missing_placeholder": 70,
+   "started": "2026-11-02T23:29:13"
+  },
+  "s5_hint1": {
+   "correct": 150,
+   "n": 177,
+   "ex": 0.847,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4195,
+   "first_missing_placeholder": 25,
+   "started": "2026-11-03T19:27:49"
+  },
+  "s6_hint2": {
+   "correct": 157,
+   "n": 177,
+   "ex": 0.887,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4195,
+   "first_missing_placeholder": 25,
+   "started": "2026-11-03T19:57:25"
+  },
+  "s7_tiefix": {
+   "correct": 159,
+   "n": 177,
+   "ex": 0.898,
+   "placeholder_check": true,
+   "fixed_prefix_tokens": 4195,
+   "first_missing_placeholder": 26,
+   "started": "2026-11-03T22:47:18"
+  }
+ },
+ "dev_steps_templates": {
+  "s1_first": {
+   "entity_top_callers": [
+    1,
+    14
+   ],
+   "address_token_received": [
+    1,
+    13
+   ],
+   "entity_distinct_callers": [
+    12,
+    14
+   ]
+  },
+  "s2_check": {
+   "entity_top_callers": [
+    1,
+    14
+   ],
+   "address_token_received": [
+    3,
+    13
+   ],
+   "entity_distinct_callers": [
+    14,
+    14
+   ]
+  },
+  "s3_prefix": {
+   "entity_top_callers": [
+    1,
+    14
+   ],
+   "address_token_received": [
+    3,
+    13
+   ],
+   "entity_distinct_callers": [
+    14,
+    14
+   ]
+  },
+  "s4_rule_long": {
+   "entity_top_callers": [
+    6,
+    14
+   ],
+   "address_token_received": [
+    2,
+    13
+   ],
+   "entity_distinct_callers": [
+    10,
+    14
+   ]
+  },
+  "s4_rule_short": {
+   "entity_top_callers": [
+    4,
+    14
+   ],
+   "address_token_received": [
+    2,
+    13
+   ],
+   "entity_distinct_callers": [
+    13,
+    14
+   ]
+  },
+  "s5_hint1": {
+   "entity_top_callers": [
+    2,
+    14
+   ],
+   "address_token_received": [
+    6,
+    13
+   ],
+   "entity_distinct_callers": [
+    13,
+    14
+   ]
+  },
+  "s6_hint2": {
+   "entity_top_callers": [
+    11,
+    14
+   ],
+   "address_token_received": [
+    6,
+    13
+   ],
+   "entity_distinct_callers": [
+    11,
+    14
+   ]
+  },
+  "s7_tiefix": {
+   "entity_top_callers": [
+    13,
+    14
+   ],
+   "address_token_received": [
+    6,
+    13
+   ],
+   "entity_distinct_callers": [
+    11,
+    14
+   ]
+  }
+ },
+ "dev_steps_mcnemar": {
+  "s2_vs_s1": {
+   "better": 17,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 129,
+   "b_correct": 146,
+   "p": 1.52587890625e-05
+  },
+  "s5_vs_s3": {
+   "better": 10,
+   "worse": 6,
+   "n": 177,
+   "a_correct": 146,
+   "b_correct": 150,
+   "p": 0.454498291015625
+  },
+  "s6_vs_s5": {
+   "better": 9,
+   "worse": 2,
+   "n": 177,
+   "a_correct": 150,
+   "b_correct": 157,
+   "p": 0.0654296875
+  },
+  "rule_long_vs_s3": {
+   "better": 10,
+   "worse": 29,
+   "n": 177,
+   "a_correct": 146,
+   "b_correct": 127,
+   "p": 0.0033778479119064286
+  },
+  "rule_short_vs_s3": {
+   "better": 9,
+   "worse": 17,
+   "n": 177,
+   "a_correct": 146,
+   "b_correct": 138,
+   "p": 0.16863754391670227
+  }
+ },
+ "determinism": {
+  "prompt_v1_first_attempt_same_nocheck_vs_check": [
+   155,
+   161
+  ],
+  "fixed_prefix_first_attempt_same_nocheck_vs_check": [
+   161,
+   161
+  ],
+  "recheck_S4_vs_frozen_all_replies": [
+   177,
+   177
+  ],
+  "recheck_S8_vs_S6_all_replies": [
+   177,
+   177
+  ],
+  "scale0_3b_vs_phase1": [
+   177,
+   177
+  ],
+  "scale0_15b_vs_phase1": [
+   177,
+   177
+  ],
+  "quant_q4base_first_vs_p1_nocheck_first": [
+   177,
+   177
+  ],
+  "quant_q4lora_vs_S6": [
+   177,
+   177
+  ]
+ },
+ "cross_run": {
+  "dev default vs oracle": {
+   "same_prompt": 133,
+   "same_prompt_reply_differs": 24,
+   "same_prompt_result_changes": 7,
+   "diff_prompt": 28,
+   "diff_prompt_reply_differs": 14,
+   "diff_prompt_result_changes": 2,
+   "result_changes_total": 9,
+   "started": [
+    "2026-11-03T22:47:18",
+    "2026-11-04T00:21:10"
+   ],
+   "prefix_tokens": [
+    4195,
+    4195
+   ]
+  },
+  "test p1 default vs oracle": {
+   "same_prompt": 201,
+   "same_prompt_reply_differs": 0,
+   "same_prompt_result_changes": 0,
+   "diff_prompt": 90,
+   "diff_prompt_reply_differs": 71,
+   "diff_prompt_result_changes": 8,
+   "result_changes_total": 11,
+   "started": [
+    "2026-11-06T00:39:33",
+    "2026-11-06T01:23:56"
+   ],
+   "prefix_tokens": [
+    4193,
+    4193
+   ]
+  },
+  "test p2 default vs oracle": {
+   "same_prompt": 201,
+   "same_prompt_reply_differs": 0,
+   "same_prompt_result_changes": 0,
+   "diff_prompt": 90,
+   "diff_prompt_reply_differs": 16,
+   "diff_prompt_result_changes": 3,
+   "result_changes_total": 3,
+   "started": [
+    "2026-11-08T22:26:07",
+    "2026-11-08T23:12:14"
+   ],
+   "prefix_tokens": [
+    4193,
+    4193
+   ]
+  }
+ },
+ "run_order": {
+  "dev_3b": [
+   [
+    "2026-11-03T22:47:18",
+    "d_p1_3b",
+    4195
+   ],
+   [
+    "2026-11-03T23:02:07",
+    "d_p1_3b_nocheck",
+    4195
+   ],
+   [
+    "2026-11-03T23:15:15",
+    "d_p1_3b_linked",
+    149
+   ],
+   [
+    "2026-11-03T23:41:22",
+    "d_p1_3b_noev",
+    4152
+   ],
+   [
+    "2026-11-04T00:01:46",
+    "d_p1_3b_literal",
+    4155
+   ],
+   [
+    "2026-11-04T00:21:10",
+    "d_p1_3b_oracle",
+    4195
+   ]
+  ],
+  "test_3b": [
+   [
+    "2026-11-06T00:39:33",
+    "t_p1_3b",
+    4193
+   ],
+   [
+    "2026-11-06T01:02:48",
+    "t_p1_3b_nocheck",
+    4193
+   ],
+   [
+    "2026-11-06T01:23:56",
+    "t_p1_3b_oracle",
+    4193
+   ],
+   [
+    "2026-11-06T01:47:22",
+    "t_p1_3b_linked",
+    149
+   ],
+   [
+    "2026-11-06T02:33:44",
+    "t_p1_3b_noev",
+    4152
+   ],
+   [
+    "2026-11-06T03:08:14",
+    "t_p1_3b_literal",
+    4153
+   ]
+  ]
+ },
+ "p1_test": {
+  "3b": {
+   "test": {
+    "correct": 252,
+    "n": 328,
+    "ex": 0.768,
+    "ans": [
+     220,
+     296,
+     0.743
+    ],
+    "sec_per_sql": 4.67,
+    "asked": 291,
+    "skipped": 0,
+    "repaired": 63,
+    "repair_ran": 43,
+    "kinds": {
+     "correct": 252,
+     "wrong_result": 51,
+     "execution": 13,
+     "abstained": 5,
+     "extra_columns": 4,
+     "parse": 2,
+     "unknown_placeholder": 1
+    },
+    "first_attempt": {
+     "ran": 228,
+     "missing_placeholder": 42,
+     "execution": 17,
+     "parse": 3,
+     "unknown_placeholder": 1
+    },
+    "wall_seconds": 1385.4
+   },
+   "dev": {
+    "correct": 159,
+    "n": 177,
+    "ex": 0.898,
+    "ans": [
+     143,
+     161,
+     0.888
+    ],
+    "sec_per_sql": 4.17,
+    "asked": 161,
+    "skipped": 0,
+    "repaired": 36,
+    "repair_ran": 25,
+    "kinds": {
+     "correct": 159,
+     "wrong_result": 8,
+     "execution": 6,
+     "parse": 2,
+     "not_a_query": 2
+    },
+    "first_attempt": {
+     "ran": 125,
+     "missing_placeholder": 26,
+     "execution": 6,
+     "parse": 2,
+     "not_a_query": 2
+    },
+    "wall_seconds": 790.0
+   }
+  },
+  "nocheck": {
+   "test": {
+    "correct": 218,
+    "n": 328,
+    "ex": 0.665,
+    "ans": [
+     186,
+     296,
+     0.628
+    ],
+    "sec_per_sql": 4.26,
+    "asked": 291,
+    "skipped": 0,
+    "repaired": 21,
+    "repair_ran": 5,
+    "kinds": {
+     "correct": 218,
+     "wrong_result": 85,
+     "execution": 13,
+     "abstained": 5,
+     "extra_columns": 4,
+     "parse": 2,
+     "unknown_placeholder": 1
+    },
+    "first_attempt": {
+     "ran": 270,
+     "execution": 17,
+     "parse": 3,
+     "unknown_placeholder": 1
+    },
+    "wall_seconds": 1257.5
+   },
+   "dev": {
+    "correct": 136,
+    "n": 177,
+    "ex": 0.768,
+    "ans": [
+     120,
+     161,
+     0.745
+    ],
+    "sec_per_sql": 3.74,
+    "asked": 161,
+    "skipped": 0,
+    "repaired": 10,
+    "repair_ran": 0,
+    "kinds": {
+     "correct": 136,
+     "wrong_result": 31,
+     "execution": 6,
+     "parse": 2,
+     "not_a_query": 2
+    },
+    "first_attempt": {
+     "ran": 151,
+     "execution": 6,
+     "parse": 2,
+     "not_a_query": 2
+    },
+    "wall_seconds": 682.7
+   }
+  },
+  "linked": {
+   "test": {
+    "correct": 263,
+    "n": 328,
+    "ex": 0.802,
+    "ans": [
+     231,
+     296,
+     0.78
+    ],
+    "sec_per_sql": 9.66,
+    "asked": 291,
+    "skipped": 0,
+    "repaired": 54,
+    "repair_ran": 39,
+    "kinds": {
+     "correct": 263,
+     "wrong_result": 44,
+     "extra_columns": 6,
+     "abstained": 5,
+     "parse": 4,
+     "execution": 3,
+     "unknown_placeholder": 2,
+     "not_a_query": 1
+    },
+    "first_attempt": {
+     "ran": 237,
+     "missing_placeholder": 39,
+     "execution": 8,
+     "parse": 4,
+     "unknown_placeholder": 2,
+     "not_a_query": 1
+    },
+    "wall_seconds": 2772.7
+   },
+   "dev": {
+    "correct": 160,
+    "n": 177,
+    "ex": 0.904,
+    "ans": [
+     144,
+     161,
+     0.894
+    ],
+    "sec_per_sql": 8.17,
+    "asked": 161,
+    "skipped": 0,
+    "repaired": 34,
+    "repair_ran": 27,
+    "kinds": {
+     "correct": 160,
+     "wrong_result": 13,
+     "not_a_query": 2,
+     "parse": 2
+    },
+    "first_attempt": {
+     "ran": 127,
+     "missing_placeholder": 30,
+     "not_a_query": 2,
+     "parse": 2
+    },
+    "wall_seconds": 1425.8
+   }
+  },
+  "oracle": {
+   "test": {
+    "correct": 259,
+    "n": 328,
+    "ex": 0.79,
+    "ans": [
+     227,
+     296,
+     0.767
+    ],
+    "sec_per_sql": 4.63,
+    "asked": 296,
+    "skipped": 0,
+    "repaired": 59,
+    "repair_ran": 46,
+    "kinds": {
+     "correct": 259,
+     "wrong_result": 53,
+     "execution": 8,
+     "extra_columns": 5,
+     "parse": 3
+    },
+    "first_attempt": {
+     "ran": 237,
+     "missing_placeholder": 47,
+     "execution": 8,
+     "parse": 3,
+     "unknown_placeholder": 1
+    },
+    "wall_seconds": 1398.3
+   },
+   "dev": {
+    "correct": 156,
+    "n": 177,
+    "ex": 0.881,
+    "ans": [
+     140,
+     161,
+     0.87
+    ],
+    "sec_per_sql": 4.11,
+    "asked": 161,
+    "skipped": 0,
+    "repaired": 35,
+    "repair_ran": 21,
+    "kinds": {
+     "correct": 156,
+     "execution": 10,
+     "wrong_result": 8,
+     "parse": 2,
+     "not_a_query": 1
+    },
+    "first_attempt": {
+     "ran": 126,
+     "missing_placeholder": 22,
+     "execution": 10,
+     "parse": 2,
+     "not_a_query": 1
+    },
+    "wall_seconds": 764.9
+   }
+  },
+  "noev": {
+   "test": {
+    "correct": 5,
+    "n": 328,
+    "ex": 0.015,
+    "ans": [
+     5,
+     296,
+     0.017
+    ],
+    "sec_per_sql": 6.01,
+    "asked": 328,
+    "skipped": 0,
+    "repaired": 143,
+    "repair_ran": 42,
+    "kinds": {
+     "wrong_result": 206,
+     "execution": 61,
+     "wrong_decision": 32,
+     "not_a_query": 18,
+     "parse": 5,
+     "correct": 5,
+     "timeout": 1
+    },
+    "first_attempt": {
+     "ran": 185,
+     "execution": 113,
+     "not_a_query": 25,
+     "parse": 5
+    },
+    "wall_seconds": 2054.7
+   },
+   "dev": {
+    "correct": 16,
+    "n": 177,
+    "ex": 0.09,
+    "ans": [
+     16,
+     161,
+     0.099
+    ],
+    "sec_per_sql": 5.53,
+    "asked": 177,
+    "skipped": 0,
+    "repaired": 75,
+    "repair_ran": 22,
+    "kinds": {
+     "wrong_result": 96,
+     "execution": 42,
+     "correct": 16,
+     "wrong_decision": 16,
+     "not_a_query": 5,
+     "parse": 2
+    },
+    "first_attempt": {
+     "ran": 102,
+     "execution": 64,
+     "not_a_query": 8,
+     "parse": 3
+    },
+    "wall_seconds": 1102.3
+   }
+  },
+  "literal": {
+   "test": {
+    "correct": 180,
+    "n": 261,
+    "ex": 0.69,
+    "ans": [
+     148,
+     229,
+     0.646
+    ],
+    "sec_per_sql": 9.72,
+    "asked": 224,
+    "skipped": 67,
+    "repaired": 34,
+    "repair_ran": 3,
+    "kinds": {
+     "correct": 180,
+     "wrong_result": 43,
+     "parse": 23,
+     "execution": 9,
+     "abstained": 5,
+     "extra_columns": 1
+    },
+    "first_attempt": {
+     "ran": 189,
+     "parse": 23,
+     "execution": 12
+    },
+    "wall_seconds": 2117.8
+   },
+   "dev": {
+    "correct": 112,
+    "n": 137,
+    "ex": 0.818,
+    "ans": [
+     96,
+     121,
+     0.793
+    ],
+    "sec_per_sql": 8.4,
+    "asked": 121,
+    "skipped": 40,
+    "repaired": 17,
+    "repair_ran": 0,
+    "kinds": {
+     "correct": 112,
+     "parse": 14,
+     "wrong_result": 6,
+     "execution": 5
+    },
+    "first_attempt": {
+     "ran": 102,
+     "parse": 14,
+     "execution": 5
+    },
+    "wall_seconds": 1087.7
+   }
+  },
+  "1.5b": {
+   "test": {
+    "correct": 201,
+    "n": 328,
+    "ex": 0.613,
+    "ans": [
+     169,
+     296,
+     0.571
+    ],
+    "sec_per_sql": 3.36,
+    "asked": 291,
+    "skipped": 0,
+    "repaired": 117,
+    "repair_ran": 35,
+    "kinds": {
+     "correct": 201,
+     "wrong_result": 58,
+     "execution": 54,
+     "parse": 7,
+     "abstained": 5,
+     "extra_columns": 2,
+     "timeout": 1
+    },
+    "first_attempt": {
+     "ran": 174,
+     "missing_placeholder": 58,
+     "execution": 55,
+     "parse": 4
+    },
+    "wall_seconds": 1066.0
+   },
+   "dev": {
+    "correct": 106,
+    "n": 177,
+    "ex": 0.599,
+    "ans": [
+     90,
+     161,
+     0.559
+    ],
+    "sec_per_sql": 3.28,
+    "asked": 161,
+    "skipped": 0,
+    "repaired": 89,
+    "repair_ran": 25,
+    "kinds": {
+     "correct": 106,
+     "execution": 49,
+     "wrong_result": 16,
+     "parse": 6
+    },
+    "first_attempt": {
+     "ran": 72,
+     "execution": 46,
+     "missing_placeholder": 40,
+     "parse": 3
+    },
+    "wall_seconds": 647.3
+   }
+  }
+ },
+ "literal_test": {
+  "skipped": 67,
+  "skipped_by_group": {
+   "entity": 25,
+   "class": 37,
+   "ambiguous": 5
+  },
+  "fit": 261,
+  "fit_answerable": 229,
+  "literal_correct_fit": 180,
+  "default_correct_fit": 198,
+  "literal_correct_fit_ans": 148,
+  "default_correct_fit_ans": 166,
+  "mcnemar_default_to_literal": {
+   "better": 9,
+   "worse": 27,
+   "n": 261,
+   "a_correct": 198,
+   "b_correct": 180,
+   "p": 0.00393317302223295
+  },
+  "literal_kinds": {
+   "parse": 23,
+   "correct": 180,
+   "wrong_result": 43,
+   "execution": 9,
+   "extra_columns": 1,
+   "abstained": 5
+  }
+ },
+ "literal_dev": {
+  "skipped": 40,
+  "fit": 137,
+  "literal_correct_fit": 112,
+  "default_correct_fit": 123,
+  "mcnemar_default_to_literal": {
+   "better": 9,
+   "worse": 20,
+   "n": 137,
+   "a_correct": 123,
+   "b_correct": 112,
+   "p": 0.06142834573984146
+  }
+ },
+ "p1_groups": {
+  "3b": {
+   "group:address": [
+    23,
+    39
+   ],
+   "group:ambiguous": [
+    35,
+    45
+   ],
+   "group:class": [
+    29,
+    42
+   ],
+   "group:entity": [
+    62,
+    70
+   ],
+   "group:nil": [
+    16,
+    16
+   ],
+   "group:plain": [
+    40,
+    48
+   ],
+   "group:token": [
+    31,
+    52
+   ],
+   "group:unsupported": [
+    16,
+    16
+   ],
+   "lang:en": [
+    125,
+    159
+   ],
+   "lang:vi": [
+    127,
+    169
+   ],
+   "disc:direction": [
+    140,
+    185
+   ],
+   "disc:status": [
+    61,
+    72
+   ],
+   "disc:time": [
+    150,
+    195
+   ],
+   "phen:alias": [
+    75,
+    99
+   ],
+   "phen:ambiguous_property": [
+    35,
+    45
+   ],
+   "phen:class": [
+    29,
+    42
+   ],
+   "phen:multi_address": [
+    75,
+    90
+   ]
+  },
+  "oracle": {
+   "group:address": [
+    23,
+    39
+   ],
+   "group:ambiguous": [
+    37,
+    45
+   ],
+   "group:class": [
+    31,
+    42
+   ],
+   "group:entity": [
+    64,
+    70
+   ],
+   "group:nil": [
+    16,
+    16
+   ],
+   "group:plain": [
+    40,
+    48
+   ],
+   "group:token": [
+    32,
+    52
+   ],
+   "group:unsupported": [
+    16,
+    16
+   ],
+   "lang:en": [
+    130,
+    159
+   ],
+   "lang:vi": [
+    129,
+    169
+   ],
+   "disc:direction": [
+    145,
+    185
+   ],
+   "disc:status": [
+    65,
+    72
+   ],
+   "disc:time": [
+    153,
+    195
+   ],
+   "phen:alias": [
+    77,
+    99
+   ],
+   "phen:ambiguous_property": [
+    37,
+    45
+   ],
+   "phen:class": [
+    31,
+    42
+   ],
+   "phen:multi_address": [
+    77,
+    90
+   ]
+  },
+  "linked": {
+   "group:address": [
+    27,
+    39
+   ],
+   "group:ambiguous": [
+    35,
+    45
+   ],
+   "group:class": [
+    32,
+    42
+   ],
+   "group:entity": [
+    64,
+    70
+   ],
+   "group:nil": [
+    16,
+    16
+   ],
+   "group:plain": [
+    40,
+    48
+   ],
+   "group:token": [
+    33,
+    52
+   ],
+   "group:unsupported": [
+    16,
+    16
+   ],
+   "lang:en": [
+    127,
+    159
+   ],
+   "lang:vi": [
+    136,
+    169
+   ],
+   "disc:direction": [
+    150,
+    185
+   ],
+   "disc:status": [
+    71,
+    72
+   ],
+   "disc:time": [
+    157,
+    195
+   ],
+   "phen:alias": [
+    77,
+    99
+   ],
+   "phen:ambiguous_property": [
+    35,
+    45
+   ],
+   "phen:class": [
+    32,
+    42
+   ],
+   "phen:multi_address": [
+    77,
+    90
+   ]
+  },
+  "1.5b": {
+   "group:address": [
+    26,
+    39
+   ],
+   "group:ambiguous": [
+    27,
+    45
+   ],
+   "group:class": [
+    12,
+    42
+   ],
+   "group:entity": [
+    45,
+    70
+   ],
+   "group:nil": [
+    16,
+    16
+   ],
+   "group:plain": [
+    37,
+    48
+   ],
+   "group:token": [
+    22,
+    52
+   ],
+   "group:unsupported": [
+    16,
+    16
+   ],
+   "lang:en": [
+    111,
+    159
+   ],
+   "lang:vi": [
+    90,
+    169
+   ],
+   "disc:direction": [
+    104,
+    185
+   ],
+   "disc:status": [
+    65,
+    72
+   ],
+   "disc:time": [
+    116,
+    195
+   ],
+   "phen:alias": [
+    53,
+    99
+   ],
+   "phen:ambiguous_property": [
+    27,
+    45
+   ],
+   "phen:class": [
+    12,
+    42
+   ],
+   "phen:multi_address": [
+    55,
+    90
+   ]
+  }
+ },
+ "ablation_test": {
+  "check: nocheck->default": {
+   "better": 34,
+   "worse": 0,
+   "n": 328,
+   "a_correct": 218,
+   "b_correct": 252,
+   "p": 1.1641532182693481e-10
+  },
+  "linked: default->linked": {
+   "better": 20,
+   "worse": 9,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 263,
+   "p": 0.06142834573984146
+  },
+  "oracle: default->oracle": {
+   "better": 9,
+   "worse": 2,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 259,
+   "p": 0.0654296875
+  },
+  "noev: default->noev": {
+   "better": 0,
+   "worse": 247,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 5,
+   "p": 8.843436600416711e-75
+  },
+  "1.5b: 3b->1.5b": {
+   "better": 12,
+   "worse": 63,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 201,
+   "p": 1.693839376410126e-09
+  }
+ },
+ "ablation_dev": {
+  "check: nocheck->default": {
+   "better": 23,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 136,
+   "b_correct": 159,
+   "p": 2.384185791015625e-07
+  },
+  "linked: default->linked": {
+   "better": 11,
+   "worse": 10,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 160,
+   "p": 1.0
+  },
+  "oracle: default->oracle": {
+   "better": 3,
+   "worse": 6,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 156,
+   "p": 0.5078125
+  },
+  "noev: default->noev": {
+   "better": 0,
+   "worse": 143,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 16,
+   "p": 1.793662034335766e-43
+  }
+ },
+ "noev_test": {
+  "correct_by_expected": {
+   "sql": 5
+  },
+  "unanswerable_wrong": 32,
+  "kinds": {
+   "wrong_result": 206,
+   "execution": 61,
+   "not_a_query": 18,
+   "parse": 5,
+   "timeout": 1,
+   "correct": 5,
+   "wrong_decision": 32
+  }
+ },
+ "missing_first_attempt": {
+  "t_p1_3b": {
+   "n": 42,
+   "literal_address": 41,
+   "literal_is_schema_example": 37,
+   "name_or_symbol_filter": 0,
+   "schema_example_addresses": 27
+  }
+ },
+ "oracle_gap": {
+  "better": [
+   [
+    "q00209",
+    "entity_failed_calls",
+    "en",
+    "sense_differs",
+    []
+   ],
+   [
+    "q00211",
+    "entity_failed_calls",
+    "en",
+    "sense_differs",
+    []
+   ],
+   [
+    "q00217",
+    "entity_failed_calls",
+    "en",
+    "sense_differs",
+    []
+   ],
+   [
+    "q00325",
+    "token_top_receivers",
+    "vi",
+    "sense_differs",
+    []
+   ],
+   [
+    "q00368",
+    "class_top_contracts",
+    "en",
+    "sense_match",
+    [
+     "Rank"
+    ]
+   ],
+   [
+    "q00372",
+    "class_top_contracts",
+    "en",
+    "sense_match",
+    [
+     "Rank"
+    ]
+   ],
+   [
+    "q00376",
+    "class_top_contracts",
+    "en",
+    "sense_match",
+    [
+     "Rank"
+    ]
+   ],
+   [
+    "q00385",
+    "ambiguous_volume",
+    "vi",
+    "sense_differs",
+    []
+   ],
+   [
+    "q00402",
+    "ambiguous_times",
+    "vi",
+    "sense_differs",
+    []
+   ]
+  ],
+  "worse": [
+   [
+    "q00240",
+    "entity_token_received"
+   ],
+   [
+    "q00380",
+    "class_top_contracts"
+   ]
+  ]
+ },
+ "sense_split_test": {
+  "3b": {
+   "match": [
+    208,
+    259
+   ],
+   "differ": [
+    12,
+    37
+   ]
+  },
+  "oracle": {
+   "match": [
+    209,
+    259
+   ],
+   "differ": [
+    18,
+    37
+   ]
+  },
+  "1.5b": {
+   "match": [
+    154,
+    259
+   ],
+   "differ": [
+    15,
+    37
+   ]
+  },
+  "p2_3b": {
+   "match": [
+    220,
+    259
+   ],
+   "differ": [
+    15,
+    37
+   ]
+  },
+  "p2_oracle": {
+   "match": [
+    221,
+    259
+   ],
+   "differ": [
+    17,
+    37
+   ]
+  },
+  "p2_1.5b": {
+   "match": [
+    218,
+    259
+   ],
+   "differ": [
+    15,
+    37
+   ]
+  }
+ },
+ "linked_schema": {
+  "better_by_template": {
+   "entity_failed_calls": 3,
+   "entity_daily_calls": 1,
+   "entity_token_received": 1,
+   "address_eth_received": 6,
+   "token_top_receivers": 2,
+   "class_distinct_callers": 2,
+   "class_top_contracts": 4,
+   "ambiguous_volume": 1
+  },
+  "contracts_name_default": {
+   "address_eth_received": 6
+  },
+  "contracts_name_default_all": 6,
+  "contracts_name_oracle_all": 6,
+  "contracts_name_repeat": 6
+ },
+ "templates_test": {
+  "address_eth_received": {
+   "p1_3b": [
+    7,
+    13
+   ],
+   "p1_oracle": [
+    7,
+    13
+   ],
+   "p1_linked": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    13,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_oracle": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "near": true,
+   "group": "address"
+  },
+  "address_largest_eth_sent": {
+   "p1_3b": [
+    3,
+    13
+   ],
+   "p1_oracle": [
+    3,
+    13
+   ],
+   "p1_linked": [
+    1,
+    13
+   ],
+   "p1_1.5b": [
+    0,
+    13
+   ],
+   "p2_3b": [
+    0,
+    13
+   ],
+   "p2_oracle": [
+    0,
+    13
+   ],
+   "p2_1.5b": [
+    0,
+    13
+   ],
+   "near": false,
+   "group": "address"
+  },
+  "address_tx_sent_count": {
+   "p1_3b": [
+    13,
+    13
+   ],
+   "p1_oracle": [
+    13,
+    13
+   ],
+   "p1_linked": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    13,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_oracle": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "near": false,
+   "group": "address"
+  },
+  "ambiguous_times": {
+   "p1_3b": [
+    14,
+    15
+   ],
+   "p1_oracle": [
+    15,
+    15
+   ],
+   "p1_linked": [
+    14,
+    15
+   ],
+   "p1_1.5b": [
+    9,
+    15
+   ],
+   "p2_3b": [
+    14,
+    15
+   ],
+   "p2_oracle": [
+    15,
+    15
+   ],
+   "p2_1.5b": [
+    14,
+    15
+   ],
+   "near": true,
+   "group": "ambiguous"
+  },
+  "ambiguous_users": {
+   "p1_3b": [
+    8,
+    15
+   ],
+   "p1_oracle": [
+    8,
+    15
+   ],
+   "p1_linked": [
+    7,
+    15
+   ],
+   "p1_1.5b": [
+    5,
+    15
+   ],
+   "p2_3b": [
+    9,
+    15
+   ],
+   "p2_oracle": [
+    10,
+    15
+   ],
+   "p2_1.5b": [
+    7,
+    15
+   ],
+   "near": true,
+   "group": "ambiguous"
+  },
+  "ambiguous_volume": {
+   "p1_3b": [
+    13,
+    15
+   ],
+   "p1_oracle": [
+    14,
+    15
+   ],
+   "p1_linked": [
+    14,
+    15
+   ],
+   "p1_1.5b": [
+    13,
+    15
+   ],
+   "p2_3b": [
+    14,
+    15
+   ],
+   "p2_oracle": [
+    15,
+    15
+   ],
+   "p2_1.5b": [
+    14,
+    15
+   ],
+   "near": true,
+   "group": "ambiguous"
+  },
+  "blob_tx_count": {
+   "p1_3b": [
+    12,
+    12
+   ],
+   "p1_oracle": [
+    12,
+    12
+   ],
+   "p1_linked": [
+    12,
+    12
+   ],
+   "p1_1.5b": [
+    12,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_oracle": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    12,
+    12
+   ],
+   "near": false,
+   "group": "plain"
+  },
+  "class_call_count": {
+   "p1_3b": [
+    14,
+    14
+   ],
+   "p1_oracle": [
+    14,
+    14
+   ],
+   "p1_linked": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    9,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "class"
+  },
+  "class_distinct_callers": {
+   "p1_3b": [
+    12,
+    14
+   ],
+   "p1_oracle": [
+    12,
+    14
+   ],
+   "p1_linked": [
+    12,
+    14
+   ],
+   "p1_1.5b": [
+    3,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "class"
+  },
+  "class_top_contracts": {
+   "p1_3b": [
+    3,
+    14
+   ],
+   "p1_oracle": [
+    5,
+    14
+   ],
+   "p1_linked": [
+    6,
+    14
+   ],
+   "p1_1.5b": [
+    0,
+    14
+   ],
+   "p2_3b": [
+    0,
+    14
+   ],
+   "p2_oracle": [
+    0,
+    14
+   ],
+   "p2_1.5b": [
+    0,
+    14
+   ],
+   "near": false,
+   "group": "class"
+  },
+  "contract_creation_count": {
+   "p1_3b": [
+    12,
+    12
+   ],
+   "p1_oracle": [
+    12,
+    12
+   ],
+   "p1_linked": [
+    12,
+    12
+   ],
+   "p1_1.5b": [
+    12,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_oracle": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    12,
+    12
+   ],
+   "near": false,
+   "group": "plain"
+  },
+  "daily_avg_gas_price": {
+   "p1_3b": [
+    4,
+    12
+   ],
+   "p1_oracle": [
+    4,
+    12
+   ],
+   "p1_linked": [
+    4,
+    12
+   ],
+   "p1_1.5b": [
+    2,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_oracle": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    12,
+    12
+   ],
+   "near": false,
+   "group": "plain"
+  },
+  "entity_call_count": {
+   "p1_3b": [
+    14,
+    14
+   ],
+   "p1_oracle": [
+    14,
+    14
+   ],
+   "p1_linked": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    12,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "entity"
+  },
+  "entity_daily_calls": {
+   "p1_3b": [
+    13,
+    14
+   ],
+   "p1_oracle": [
+    13,
+    14
+   ],
+   "p1_linked": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    9,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "entity"
+  },
+  "entity_eth_received": {
+   "p1_3b": [
+    14,
+    14
+   ],
+   "p1_oracle": [
+    14,
+    14
+   ],
+   "p1_linked": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    9,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "entity"
+  },
+  "entity_failed_calls": {
+   "p1_3b": [
+    11,
+    14
+   ],
+   "p1_oracle": [
+    14,
+    14
+   ],
+   "p1_linked": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    13,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": false,
+   "group": "entity"
+  },
+  "entity_token_received": {
+   "p1_3b": [
+    10,
+    14
+   ],
+   "p1_oracle": [
+    9,
+    14
+   ],
+   "p1_linked": [
+    8,
+    14
+   ],
+   "p1_1.5b": [
+    2,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_oracle": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "near": true,
+   "group": "entity"
+  },
+  "literal_eth_received": {
+   "p1_3b": [
+    12,
+    12
+   ],
+   "p1_oracle": [
+    12,
+    12
+   ],
+   "p1_linked": [
+    12,
+    12
+   ],
+   "p1_1.5b": [
+    11,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_oracle": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    12,
+    12
+   ],
+   "near": true,
+   "group": "plain"
+  },
+  "nil_eth_received": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_oracle": [
+    8,
+    8
+   ],
+   "p1_linked": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_oracle": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "near": false,
+   "group": "nil"
+  },
+  "nil_token_transfer_count": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_oracle": [
+    8,
+    8
+   ],
+   "p1_linked": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_oracle": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "near": false,
+   "group": "nil"
+  },
+  "token_amount_total": {
+   "p1_3b": [
+    13,
+    13
+   ],
+   "p1_oracle": [
+    13,
+    13
+   ],
+   "p1_linked": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    12,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_oracle": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "near": true,
+   "group": "token"
+  },
+  "token_largest_transfer": {
+   "p1_3b": [
+    0,
+    13
+   ],
+   "p1_oracle": [
+    0,
+    13
+   ],
+   "p1_linked": [
+    0,
+    13
+   ],
+   "p1_1.5b": [
+    0,
+    13
+   ],
+   "p2_3b": [
+    0,
+    13
+   ],
+   "p2_oracle": [
+    0,
+    13
+   ],
+   "p2_1.5b": [
+    0,
+    13
+   ],
+   "near": false,
+   "group": "token"
+  },
+  "token_top_receivers": {
+   "p1_3b": [
+    5,
+    13
+   ],
+   "p1_oracle": [
+    6,
+    13
+   ],
+   "p1_linked": [
+    7,
+    13
+   ],
+   "p1_1.5b": [
+    0,
+    13
+   ],
+   "p2_3b": [
+    0,
+    13
+   ],
+   "p2_oracle": [
+    0,
+    13
+   ],
+   "p2_1.5b": [
+    0,
+    13
+   ],
+   "near": false,
+   "group": "token"
+  },
+  "token_transfer_count": {
+   "p1_3b": [
+    13,
+    13
+   ],
+   "p1_oracle": [
+    13,
+    13
+   ],
+   "p1_linked": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    10,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_oracle": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "near": true,
+   "group": "token"
+  },
+  "unsupported_balance": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_oracle": [
+    8,
+    8
+   ],
+   "p1_linked": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_oracle": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "near": false,
+   "group": "unsupported"
+  },
+  "unsupported_usd_value": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_oracle": [
+    8,
+    8
+   ],
+   "p1_linked": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_oracle": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "near": false,
+   "group": "unsupported"
+  }
+ },
+ "templates_dev": {
+  "address_eth_sent": {
+   "p1_3b": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    13,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "q4_base": [
+    10,
+    13
+   ],
+   "f16_base": [
+    5,
+    13
+   ],
+   "q4_lora": [
+    13,
+    13
+   ],
+   "f16_lora": [
+    13,
+    13
+   ],
+   "near": true
+  },
+  "address_token_received": {
+   "p1_3b": [
+    6,
+    13
+   ],
+   "p1_1.5b": [
+    9,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "q4_base": [
+    4,
+    13
+   ],
+   "f16_base": [
+    1,
+    13
+   ],
+   "q4_lora": [
+    13,
+    13
+   ],
+   "f16_lora": [
+    13,
+    13
+   ],
+   "near": true
+  },
+  "ambiguous_value_received": {
+   "p1_3b": [
+    13,
+    15
+   ],
+   "p1_1.5b": [
+    9,
+    15
+   ],
+   "p2_3b": [
+    15,
+    15
+   ],
+   "p2_1.5b": [
+    15,
+    15
+   ],
+   "q4_base": [
+    11,
+    15
+   ],
+   "f16_base": [
+    1,
+    15
+   ],
+   "q4_lora": [
+    15,
+    15
+   ],
+   "f16_lora": [
+    15,
+    15
+   ],
+   "near": true
+  },
+  "class_eth_received": {
+   "p1_3b": [
+    14,
+    14
+   ],
+   "p1_1.5b": [
+    0,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "q4_base": [
+    14,
+    14
+   ],
+   "f16_base": [
+    14,
+    14
+   ],
+   "q4_lora": [
+    14,
+    14
+   ],
+   "f16_lora": [
+    14,
+    14
+   ],
+   "near": true
+  },
+  "class_token_received": {
+   "p1_3b": [
+    11,
+    14
+   ],
+   "p1_1.5b": [
+    2,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "q4_base": [
+    11,
+    14
+   ],
+   "f16_base": [
+    8,
+    14
+   ],
+   "q4_lora": [
+    14,
+    14
+   ],
+   "f16_lora": [
+    14,
+    14
+   ],
+   "near": true
+  },
+  "entity_distinct_callers": {
+   "p1_3b": [
+    11,
+    14
+   ],
+   "p1_1.5b": [
+    10,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "q4_base": [
+    9,
+    14
+   ],
+   "f16_base": [
+    5,
+    14
+   ],
+   "q4_lora": [
+    14,
+    14
+   ],
+   "f16_lora": [
+    14,
+    14
+   ],
+   "near": true
+  },
+  "entity_fees_paid": {
+   "p1_3b": [
+    13,
+    14
+   ],
+   "p1_1.5b": [
+    4,
+    14
+   ],
+   "p2_3b": [
+    14,
+    14
+   ],
+   "p2_1.5b": [
+    14,
+    14
+   ],
+   "q4_base": [
+    12,
+    14
+   ],
+   "f16_base": [
+    11,
+    14
+   ],
+   "q4_lora": [
+    14,
+    14
+   ],
+   "f16_lora": [
+    14,
+    14
+   ],
+   "near": true
+  },
+  "entity_top_callers": {
+   "p1_3b": [
+    13,
+    14
+   ],
+   "p1_1.5b": [
+    3,
+    14
+   ],
+   "p2_3b": [
+    10,
+    14
+   ],
+   "p2_1.5b": [
+    10,
+    14
+   ],
+   "q4_base": [
+    7,
+    14
+   ],
+   "f16_base": [
+    6,
+    14
+   ],
+   "q4_lora": [
+    10,
+    14
+   ],
+   "f16_lora": [
+    5,
+    14
+   ],
+   "near": false
+  },
+  "literal_tx_sent_count": {
+   "p1_3b": [
+    12,
+    12
+   ],
+   "p1_1.5b": [
+    12,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    12,
+    12
+   ],
+   "q4_base": [
+    12,
+    12
+   ],
+   "f16_base": [
+    12,
+    12
+   ],
+   "q4_lora": [
+    12,
+    12
+   ],
+   "f16_lora": [
+    12,
+    12
+   ],
+   "near": false
+  },
+  "nil_call_count": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "q4_base": [
+    8,
+    8
+   ],
+   "f16_base": [
+    8,
+    8
+   ],
+   "q4_lora": [
+    8,
+    8
+   ],
+   "f16_lora": [
+    8,
+    8
+   ],
+   "near": false
+  },
+  "token_daily_transfers": {
+   "p1_3b": [
+    13,
+    13
+   ],
+   "p1_1.5b": [
+    11,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "q4_base": [
+    9,
+    13
+   ],
+   "f16_base": [
+    2,
+    13
+   ],
+   "q4_lora": [
+    13,
+    13
+   ],
+   "f16_lora": [
+    13,
+    13
+   ],
+   "near": true
+  },
+  "token_distinct_senders": {
+   "p1_3b": [
+    12,
+    13
+   ],
+   "p1_1.5b": [
+    9,
+    13
+   ],
+   "p2_3b": [
+    13,
+    13
+   ],
+   "p2_1.5b": [
+    13,
+    13
+   ],
+   "q4_base": [
+    9,
+    13
+   ],
+   "f16_base": [
+    1,
+    13
+   ],
+   "q4_lora": [
+    13,
+    13
+   ],
+   "f16_lora": [
+    13,
+    13
+   ],
+   "near": true
+  },
+  "top_block_producers": {
+   "p1_3b": [
+    12,
+    12
+   ],
+   "p1_1.5b": [
+    8,
+    12
+   ],
+   "p2_3b": [
+    12,
+    12
+   ],
+   "p2_1.5b": [
+    9,
+    12
+   ],
+   "q4_base": [
+    12,
+    12
+   ],
+   "f16_base": [
+    12,
+    12
+   ],
+   "q4_lora": [
+    12,
+    12
+   ],
+   "f16_lora": [
+    12,
+    12
+   ],
+   "near": false
+  },
+  "unsupported_internal_eth": {
+   "p1_3b": [
+    8,
+    8
+   ],
+   "p1_1.5b": [
+    8,
+    8
+   ],
+   "p2_3b": [
+    8,
+    8
+   ],
+   "p2_1.5b": [
+    8,
+    8
+   ],
+   "q4_base": [
+    8,
+    8
+   ],
+   "f16_base": [
+    8,
+    8
+   ],
+   "q4_lora": [
+    8,
+    8
+   ],
+   "f16_lora": [
+    8,
+    8
+   ],
+   "near": false
+  }
+ },
+ "splits": {
+  "t_p1_3b": {
+   "answerable": [
+    220,
+    296
+   ],
+   "near": [
+    157,
+    180
+   ],
+   "far": [
+    63,
+    116
+   ],
+   "held_out": [
+    29,
+    37
+   ],
+   "near_held_out": [
+    20,
+    27
+   ],
+   "not_held_out": [
+    167,
+    227
+   ],
+   "near_not_held_out": [
+    125,
+    141
+   ],
+   "no_named_target": [
+    56,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    127,
+    169
+   ],
+   "en": [
+    125,
+    159
+   ],
+   "all": [
+    252,
+    328
+   ]
+  },
+  "t_p1_oracle": {
+   "answerable": [
+    227,
+    296
+   ],
+   "near": [
+    158,
+    180
+   ],
+   "far": [
+    69,
+    116
+   ],
+   "held_out": [
+    29,
+    37
+   ],
+   "near_held_out": [
+    20,
+    27
+   ],
+   "not_held_out": [
+    174,
+    227
+   ],
+   "near_not_held_out": [
+    126,
+    141
+   ],
+   "no_named_target": [
+    56,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    129,
+    169
+   ],
+   "en": [
+    130,
+    159
+   ],
+   "all": [
+    259,
+    328
+   ]
+  },
+  "t_p1_linked": {
+   "answerable": [
+    231,
+    296
+   ],
+   "near": [
+    162,
+    180
+   ],
+   "far": [
+    69,
+    116
+   ],
+   "held_out": [
+    31,
+    37
+   ],
+   "near_held_out": [
+    22,
+    27
+   ],
+   "not_held_out": [
+    176,
+    227
+   ],
+   "near_not_held_out": [
+    128,
+    141
+   ],
+   "no_named_target": [
+    56,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    136,
+    169
+   ],
+   "en": [
+    127,
+    159
+   ],
+   "all": [
+    263,
+    328
+   ]
+  },
+  "t_p1_nocheck": {
+   "answerable": [
+    186,
+    296
+   ],
+   "near": [
+    132,
+    180
+   ],
+   "far": [
+    54,
+    116
+   ],
+   "held_out": [
+    21,
+    37
+   ],
+   "near_held_out": [
+    16,
+    27
+   ],
+   "not_held_out": [
+    141,
+    227
+   ],
+   "near_not_held_out": [
+    104,
+    141
+   ],
+   "no_named_target": [
+    56,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    110,
+    169
+   ],
+   "en": [
+    108,
+    159
+   ],
+   "all": [
+    218,
+    328
+   ]
+  },
+  "t_p1_1.5b": {
+   "answerable": [
+    169,
+    296
+   ],
+   "near": [
+    117,
+    180
+   ],
+   "far": [
+    52,
+    116
+   ],
+   "held_out": [
+    19,
+    37
+   ],
+   "near_held_out": [
+    12,
+    27
+   ],
+   "not_held_out": [
+    129,
+    227
+   ],
+   "near_not_held_out": [
+    94,
+    141
+   ],
+   "no_named_target": [
+    53,
+    64
+   ],
+   "near_no_named_target": [
+    11,
+    12
+   ],
+   "vi": [
+    90,
+    169
+   ],
+   "en": [
+    111,
+    159
+   ],
+   "all": [
+    201,
+    328
+   ]
+  },
+  "t_p2_3b": {
+   "answerable": [
+    235,
+    296
+   ],
+   "near": [
+    172,
+    180
+   ],
+   "far": [
+    63,
+    116
+   ],
+   "held_out": [
+    32,
+    37
+   ],
+   "near_held_out": [
+    25,
+    27
+   ],
+   "not_held_out": [
+    171,
+    227
+   ],
+   "near_not_held_out": [
+    135,
+    141
+   ],
+   "no_named_target": [
+    64,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    137,
+    169
+   ],
+   "en": [
+    130,
+    159
+   ],
+   "all": [
+    267,
+    328
+   ]
+  },
+  "t_p2_oracle": {
+   "answerable": [
+    238,
+    296
+   ],
+   "near": [
+    175,
+    180
+   ],
+   "far": [
+    63,
+    116
+   ],
+   "held_out": [
+    33,
+    37
+   ],
+   "near_held_out": [
+    26,
+    27
+   ],
+   "not_held_out": [
+    173,
+    227
+   ],
+   "near_not_held_out": [
+    137,
+    141
+   ],
+   "no_named_target": [
+    64,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    139,
+    169
+   ],
+   "en": [
+    131,
+    159
+   ],
+   "all": [
+    270,
+    328
+   ]
+  },
+  "t_p2_nocheck": {
+   "answerable": [
+    235,
+    296
+   ],
+   "near": [
+    172,
+    180
+   ],
+   "far": [
+    63,
+    116
+   ],
+   "held_out": [
+    32,
+    37
+   ],
+   "near_held_out": [
+    25,
+    27
+   ],
+   "not_held_out": [
+    171,
+    227
+   ],
+   "near_not_held_out": [
+    135,
+    141
+   ],
+   "no_named_target": [
+    64,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    137,
+    169
+   ],
+   "en": [
+    130,
+    159
+   ],
+   "all": [
+    267,
+    328
+   ]
+  },
+  "t_p2_1.5b": {
+   "answerable": [
+    233,
+    296
+   ],
+   "near": [
+    170,
+    180
+   ],
+   "far": [
+    63,
+    116
+   ],
+   "held_out": [
+    31,
+    37
+   ],
+   "near_held_out": [
+    24,
+    27
+   ],
+   "not_held_out": [
+    170,
+    227
+   ],
+   "near_not_held_out": [
+    134,
+    141
+   ],
+   "no_named_target": [
+    64,
+    64
+   ],
+   "near_no_named_target": [
+    12,
+    12
+   ],
+   "vi": [
+    135,
+    169
+   ],
+   "en": [
+    130,
+    159
+   ],
+   "all": [
+    265,
+    328
+   ]
+  },
+  "d_p1_3b": {
+   "answerable": [
+    143,
+    161
+   ],
+   "near": [
+    106,
+    123
+   ],
+   "far": [
+    37,
+    38
+   ],
+   "held_out": [
+    17,
+    19
+   ],
+   "near_held_out": [
+    12,
+    14
+   ],
+   "not_held_out": [
+    110,
+    126
+   ],
+   "near_not_held_out": [
+    94,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    81,
+    91
+   ],
+   "en": [
+    78,
+    86
+   ],
+   "all": [
+    159,
+    177
+   ]
+  },
+  "d_p1_1.5b": {
+   "answerable": [
+    90,
+    161
+   ],
+   "near": [
+    67,
+    123
+   ],
+   "far": [
+    23,
+    38
+   ],
+   "held_out": [
+    7,
+    19
+   ],
+   "near_held_out": [
+    4,
+    14
+   ],
+   "not_held_out": [
+    71,
+    126
+   ],
+   "near_not_held_out": [
+    63,
+    109
+   ],
+   "no_named_target": [
+    28,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    50,
+    91
+   ],
+   "en": [
+    56,
+    86
+   ],
+   "all": [
+    106,
+    177
+   ]
+  },
+  "d_p2_3b_e1": {
+   "answerable": [
+    157,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    34,
+    38
+   ],
+   "held_out": [
+    19,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    122,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    87,
+    91
+   ],
+   "en": [
+    86,
+    86
+   ],
+   "all": [
+    173,
+    177
+   ]
+  },
+  "d_p2_3b_e2": {
+   "answerable": [
+    157,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    34,
+    38
+   ],
+   "held_out": [
+    19,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    122,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    87,
+    91
+   ],
+   "en": [
+    86,
+    86
+   ],
+   "all": [
+    173,
+    177
+   ]
+  },
+  "d_p2_1.5b_e1": {
+   "answerable": [
+    153,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    30,
+    38
+   ],
+   "held_out": [
+    19,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    121,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    29,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    83,
+    91
+   ],
+   "en": [
+    86,
+    86
+   ],
+   "all": [
+    169,
+    177
+   ]
+  },
+  "d_p2_1.5b_e2": {
+   "answerable": [
+    154,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    31,
+    38
+   ],
+   "held_out": [
+    19,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    122,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    29,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    84,
+    91
+   ],
+   "en": [
+    86,
+    86
+   ],
+   "all": [
+    170,
+    177
+   ]
+  },
+  "q_q4_base": {
+   "answerable": [
+    120,
+    161
+   ],
+   "near": [
+    89,
+    123
+   ],
+   "far": [
+    31,
+    38
+   ],
+   "held_out": [
+    16,
+    19
+   ],
+   "near_held_out": [
+    12,
+    14
+   ],
+   "not_held_out": [
+    88,
+    126
+   ],
+   "near_not_held_out": [
+    77,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    70,
+    91
+   ],
+   "en": [
+    66,
+    86
+   ],
+   "all": [
+    136,
+    177
+   ]
+  },
+  "q_q4_lora": {
+   "answerable": [
+    157,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    34,
+    38
+   ],
+   "held_out": [
+    19,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    122,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    87,
+    91
+   ],
+   "en": [
+    86,
+    86
+   ],
+   "all": [
+    173,
+    177
+   ]
+  },
+  "q_f16_base": {
+   "answerable": [
+    78,
+    161
+   ],
+   "near": [
+    48,
+    123
+   ],
+   "far": [
+    30,
+    38
+   ],
+   "held_out": [
+    10,
+    19
+   ],
+   "near_held_out": [
+    7,
+    14
+   ],
+   "not_held_out": [
+    52,
+    126
+   ],
+   "near_not_held_out": [
+    41,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    51,
+    91
+   ],
+   "en": [
+    43,
+    86
+   ],
+   "all": [
+    94,
+    177
+   ]
+  },
+  "q_f16_lora": {
+   "answerable": [
+    152,
+    161
+   ],
+   "near": [
+    123,
+    123
+   ],
+   "far": [
+    29,
+    38
+   ],
+   "held_out": [
+    18,
+    19
+   ],
+   "near_held_out": [
+    14,
+    14
+   ],
+   "not_held_out": [
+    118,
+    126
+   ],
+   "near_not_held_out": [
+    109,
+    109
+   ],
+   "no_named_target": [
+    32,
+    32
+   ],
+   "near_no_named_target": [
+    0,
+    0
+   ],
+   "vi": [
+    86,
+    91
+   ],
+   "en": [
+    82,
+    86
+   ],
+   "all": [
+    168,
+    177
+   ]
+  }
+ },
+ "p2_dev_rows": {
+  "1.5b_p1": {
+   "correct": 106,
+   "n": 177,
+   "ex": 0.599,
+   "ans": [
+    90,
+    161,
+    0.559
+   ],
+   "sec_per_sql": 3.28,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 89,
+   "repair_ran": 25,
+   "kinds": {
+    "correct": 106,
+    "execution": 49,
+    "wrong_result": 16,
+    "parse": 6
+   },
+   "first_attempt": {
+    "ran": 72,
+    "execution": 46,
+    "missing_placeholder": 40,
+    "parse": 3
+   },
+   "wall_seconds": 647.3
+  },
+  "1.5b_e1": {
+   "correct": 169,
+   "n": 177,
+   "ex": 0.955,
+   "ans": [
+    153,
+    161,
+    0.95
+   ],
+   "sec_per_sql": 2.61,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 4,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 169,
+    "execution": 4,
+    "wrong_result": 4
+   },
+   "first_attempt": {
+    "ran": 157,
+    "execution": 4
+   },
+   "wall_seconds": 453.6
+  },
+  "1.5b_e2": {
+   "correct": 170,
+   "n": 177,
+   "ex": 0.96,
+   "ans": [
+    154,
+    161,
+    0.957
+   ],
+   "sec_per_sql": 2.59,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 3,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 170,
+    "wrong_result": 4,
+    "execution": 3
+   },
+   "first_attempt": {
+    "ran": 158,
+    "execution": 3
+   },
+   "wall_seconds": 449.0
+  },
+  "3b_p1": {
+   "correct": 159,
+   "n": 177,
+   "ex": 0.898,
+   "ans": [
+    143,
+    161,
+    0.888
+   ],
+   "sec_per_sql": 4.17,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 36,
+   "repair_ran": 25,
+   "kinds": {
+    "correct": 159,
+    "wrong_result": 8,
+    "execution": 6,
+    "parse": 2,
+    "not_a_query": 2
+   },
+   "first_attempt": {
+    "ran": 125,
+    "missing_placeholder": 26,
+    "execution": 6,
+    "parse": 2,
+    "not_a_query": 2
+   },
+   "wall_seconds": 790.0
+  },
+  "3b_e1": {
+   "correct": 173,
+   "n": 177,
+   "ex": 0.977,
+   "ans": [
+    157,
+    161,
+    0.975
+   ],
+   "sec_per_sql": 4.33,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 0,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 173,
+    "wrong_result": 4
+   },
+   "first_attempt": {
+    "ran": 161
+   },
+   "wall_seconds": 816.2
+  },
+  "3b_e2": {
+   "correct": 173,
+   "n": 177,
+   "ex": 0.977,
+   "ans": [
+    157,
+    161,
+    0.975
+   ],
+   "sec_per_sql": 4.23,
+   "asked": 161,
+   "skipped": 0,
+   "repaired": 0,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 173,
+    "wrong_result": 4
+   },
+   "first_attempt": {
+    "ran": 161
+   },
+   "wall_seconds": 794.0
+  }
+ },
+ "p2_dev_mcnemar": {
+  "1.5b: p1->e2": {
+   "better": 64,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 106,
+   "b_correct": 170,
+   "p": 1.0842021724855044e-19
+  },
+  "1.5b: p1->e1": {
+   "better": 63,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 106,
+   "b_correct": 169,
+   "p": 2.168404344971009e-19
+  },
+  "1.5b: e1->e2": {
+   "better": 1,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 169,
+   "b_correct": 170,
+   "p": 1.0
+  },
+  "3b: p1->e2": {
+   "better": 18,
+   "worse": 4,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 173,
+   "p": 0.004343509674072266
+  },
+  "3b: p1->e1": {
+   "better": 18,
+   "worse": 4,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 173,
+   "p": 0.004343509674072266
+  },
+  "3b: e1->e2": {
+   "better": 0,
+   "worse": 0,
+   "n": 177,
+   "a_correct": 173,
+   "b_correct": 173,
+   "p": 1.0
+  },
+  "1.5b e2 -> 3b e2": {
+   "better": 4,
+   "worse": 1,
+   "n": 177,
+   "a_correct": 170,
+   "b_correct": 173,
+   "p": 0.375
+  },
+  "3b p1 -> 1.5b e2": {
+   "better": 18,
+   "worse": 7,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 170,
+   "p": 0.043285250663757324
+  }
+ },
+ "p2_dev_wrong": {
+  "3b_e2": [
+   [
+    "q00029",
+    "entity_top_callers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00031",
+    "entity_top_callers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00037",
+    "entity_top_callers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00041",
+    "entity_top_callers",
+    "vi",
+    "wrong_result"
+   ]
+  ],
+  "1.5b_e2": [
+   [
+    "q00031",
+    "entity_top_callers",
+    "vi",
+    "execution"
+   ],
+   [
+    "q00033",
+    "entity_top_callers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00037",
+    "entity_top_callers",
+    "vi",
+    "execution"
+   ],
+   [
+    "q00041",
+    "entity_top_callers",
+    "vi",
+    "execution"
+   ],
+   [
+    "q00150",
+    "top_block_producers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00156",
+    "top_block_producers",
+    "vi",
+    "wrong_result"
+   ],
+   [
+    "q00158",
+    "top_block_producers",
+    "vi",
+    "wrong_result"
+   ]
+  ]
+ },
+ "p2_dev_e1_e2_sql_differs": {
+  "1.5b": [
+   "q00029",
+   "q00044",
+   "q00158",
+   "q00160"
+  ],
+  "3b": [
+   "q00053"
+  ]
+ },
+ "p2_test_rows": {
+  "3b": {
+   "correct": 267,
+   "n": 328,
+   "ex": 0.814,
+   "ans": [
+    235,
+    296,
+    0.794
+   ],
+   "sec_per_sql": 4.57,
+   "asked": 291,
+   "skipped": 0,
+   "repaired": 34,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 267,
+    "wrong_result": 22,
+    "execution": 21,
+    "unknown_placeholder": 13,
+    "abstained": 5
+   },
+   "first_attempt": {
+    "ran": 257,
+    "execution": 21,
+    "unknown_placeholder": 13
+   },
+   "wall_seconds": 1371.3
+  },
+  "nocheck": {
+   "correct": 267,
+   "n": 328,
+   "ex": 0.814,
+   "ans": [
+    235,
+    296,
+    0.794
+   ],
+   "sec_per_sql": 4.57,
+   "asked": 291,
+   "skipped": 0,
+   "repaired": 34,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 267,
+    "wrong_result": 22,
+    "execution": 21,
+    "unknown_placeholder": 13,
+    "abstained": 5
+   },
+   "first_attempt": {
+    "ran": 257,
+    "execution": 21,
+    "unknown_placeholder": 13
+   },
+   "wall_seconds": 1367.7
+  },
+  "oracle": {
+   "correct": 270,
+   "n": 328,
+   "ex": 0.823,
+   "ans": [
+    238,
+    296,
+    0.804
+   ],
+   "sec_per_sql": 4.61,
+   "asked": 296,
+   "skipped": 0,
+   "repaired": 32,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 270,
+    "wrong_result": 26,
+    "execution": 19,
+    "unknown_placeholder": 13
+   },
+   "first_attempt": {
+    "ran": 264,
+    "execution": 19,
+    "unknown_placeholder": 13
+   },
+   "wall_seconds": 1405.8
+  },
+  "1.5b": {
+   "correct": 265,
+   "n": 328,
+   "ex": 0.808,
+   "ans": [
+    233,
+    296,
+    0.787
+   ],
+   "sec_per_sql": 2.81,
+   "asked": 291,
+   "skipped": 0,
+   "repaired": 29,
+   "repair_ran": 0,
+   "kinds": {
+    "correct": 265,
+    "wrong_result": 29,
+    "execution": 16,
+    "unknown_placeholder": 13,
+    "abstained": 5
+   },
+   "first_attempt": {
+    "ran": 262,
+    "execution": 16,
+    "unknown_placeholder": 13
+   },
+   "wall_seconds": 894.4
+  }
+ },
+ "p2_test_mcnemar": {
+  "3b: p1->p2": {
+   "better": 27,
+   "worse": 12,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 267,
+   "p": 0.023702702470473014
+  },
+  "nocheck: p1->p2": {
+   "better": 57,
+   "worse": 8,
+   "n": 328,
+   "a_correct": 218,
+   "b_correct": 267,
+   "p": 3.1632431884368734e-10
+  },
+  "oracle: p1->p2": {
+   "better": 26,
+   "worse": 15,
+   "n": 328,
+   "a_correct": 259,
+   "b_correct": 270,
+   "p": 0.11727520595741225
+  },
+  "1.5b: p1->p2": {
+   "better": 64,
+   "worse": 0,
+   "n": 328,
+   "a_correct": 201,
+   "b_correct": 265,
+   "p": 1.0842021724855044e-19
+  },
+  "p2: 1.5b->3b": {
+   "better": 2,
+   "worse": 0,
+   "n": 328,
+   "a_correct": 265,
+   "b_correct": 267,
+   "p": 0.5
+  },
+  "3b p1 -> 1.5b p2": {
+   "better": 25,
+   "worse": 12,
+   "n": 328,
+   "a_correct": 252,
+   "b_correct": 265,
+   "p": 0.04703102743951604
+  },
+  "p2: default->oracle": {
+   "better": 3,
+   "worse": 0,
+   "n": 328,
+   "a_correct": 267,
+   "b_correct": 270,
+   "p": 0.25
+  },
+  "p2 near: 3b p1->p2": {
+   "better": 16,
+   "worse": 1,
+   "n": 180,
+   "a_correct": 157,
+   "b_correct": 172,
+   "p": 0.000274658203125
+  },
+  "p2 far: 3b p1->p2": {
+   "better": 11,
+   "worse": 11,
+   "n": 116,
+   "a_correct": 63,
+   "b_correct": 63,
+   "p": 1.0
+  }
+ },
+ "p2_test_summary_check": {
+  "3b": [
+   {
+    "better": 27,
+    "worse": 12,
+    "p": 0.023703
+   },
+   0.023703
+  ],
+  "3b_no_placeholder_check": [
+   {
+    "better": 57,
+    "worse": 8,
+    "p": 0.0
+   },
+   0.0
+  ],
+  "3b_oracle_linking": [
+   {
+    "better": 26,
+    "worse": 15,
+    "p": 0.117275
+   },
+   0.117275
+  ],
+  "1.5b": [
+   {
+    "better": 64,
+    "worse": 0,
+    "p": 0.0
+   },
+   0.0
+  ]
+ },
+ "p2_default_vs_nocheck_same_sql": [
+  328,
+  328
+ ],
+ "repairs": {
+  "t_p1_3b": {
+   "repaired": 63,
+   "same_sql": 11,
+   "first_kinds": {
+    "missing_placeholder": 42,
+    "parse": 3,
+    "execution": 17,
+    "unknown_placeholder": 1
+   },
+   "second_ran": 43
+  },
+  "t_p2_3b": {
+   "repaired": 34,
+   "same_sql": 34,
+   "first_kinds": {
+    "execution": 21,
+    "unknown_placeholder": 13
+   },
+   "second_ran": 0
+  },
+  "t_p2_1.5b": {
+   "repaired": 29,
+   "same_sql": 29,
+   "first_kinds": {
+    "execution": 16,
+    "unknown_placeholder": 13
+   },
+   "second_ran": 0
+  },
+  "t_p1_1.5b": {
+   "repaired": 117,
+   "same_sql": 46,
+   "first_kinds": {
+    "execution": 55,
+    "missing_placeholder": 58,
+    "parse": 4
+   },
+   "second_ran": 35
+  },
+  "t_p2_oracle": {
+   "repaired": 32,
+   "same_sql": 32,
+   "first_kinds": {
+    "execution": 19,
+    "unknown_placeholder": 13
+   },
+   "second_ran": 0
+  },
+  "d_p1_3b": {
+   "repaired": 36,
+   "same_sql": 7,
+   "first_kinds": {
+    "missing_placeholder": 26,
+    "parse": 2,
+    "not_a_query": 2,
+    "execution": 6
+   },
+   "second_ran": 25
+  }
+ },
+ "completion_tokens": {
+  "t_p1_3b": {
+   "max": 512,
+   "at_512": 4
+  },
+  "t_p2_3b": {
+   "max": 124,
+   "at_512": 0
+  },
+  "t_p1_1.5b": {
+   "max": 512,
+   "at_512": 3
+  },
+  "t_p2_1.5b": {
+   "max": 124,
+   "at_512": 0
+  },
+  "q_q4_base": {
+   "max": 512,
+   "at_512": 1
+  },
+  "q_f16_base": {
+   "max": 512,
+   "at_512": 5
+  },
+  "q_q4_lora": {
+   "max": 112,
+   "at_512": 0
+  },
+  "q_f16_lora": {
+   "max": 111,
+   "at_512": 0
+  }
+ },
+ "far_sql": {
+  "p1_3b": {
+   "token_top_receivers": {
+    "kinds": {
+     "correct": 5,
+     "wrong_result": 8
+    },
+    "bare_E": 0
+   },
+   "address_largest_eth_sent": {
+    "kinds": {
+     "wrong_result": 7,
+     "extra_columns": 3,
+     "correct": 3
+    },
+    "transaction_hash": 0,
+    "limit1_frame_txhash": 0,
+    "sum_group_txhash": 0,
+    "max_value": 3
+   },
+   "class_top_contracts": {
+    "kinds": {
+     "correct": 3,
+     "abstained": 5,
+     "wrong_result": 6
+    },
+    "by_lang_kind": {
+     "('vi', 'correct')": 2,
+     "('en', 'abstained')": 5,
+     "('vi', 'wrong_result')": 5,
+     "('en', 'wrong_result')": 1,
+     "('en', 'correct')": 1
+    },
+    "group_by_token_address": 0,
+    "group_by_address": 0,
+    "from_token_transfers": 3
+   },
+   "token_largest_transfer": {
+    "kinds": {
+     "execution": 5,
+     "wrong_result": 8
+    },
+    "sum": 8,
+    "sum_group_limit1": 4,
+    "max": 2,
+    "order_limit1_no_sum": 3,
+    "sum_varchar_error": 5
+   },
+   "daily_avg_gas_price": {
+    "kinds": {
+     "correct": 4,
+     "wrong_result": 8
+    }
+   },
+   "entity_failed_calls": {
+    "kinds": {
+     "correct": 11,
+     "wrong_result": 3
+    }
+   }
+  },
+  "p2_3b": {
+   "token_top_receivers": {
+    "kinds": {
+     "unknown_placeholder": 12,
+     "execution": 1
+    },
+    "bare_E": 12
+   },
+   "address_largest_eth_sent": {
+    "kinds": {
+     "execution": 10,
+     "wrong_result": 3
+    },
+    "transaction_hash": 10,
+    "limit1_frame_txhash": 8,
+    "sum_group_txhash": 2,
+    "max_value": 3
+   },
+   "class_top_contracts": {
+    "kinds": {
+     "execution": 5,
+     "abstained": 5,
+     "wrong_result": 4
+    },
+    "by_lang_kind": {
+     "('vi', 'execution')": 5,
+     "('en', 'abstained')": 5,
+     "('vi', 'wrong_result')": 2,
+     "('en', 'wrong_result')": 2
+    },
+    "group_by_token_address": 4,
+    "group_by_address": 5,
+    "from_token_transfers": 4
+   },
+   "token_largest_transfer": {
+    "kinds": {
+     "wrong_result": 13
+    },
+    "sum": 13,
+    "sum_group_limit1": 6,
+    "max": 0,
+    "order_limit1_no_sum": 0,
+    "sum_varchar_error": 0
+   },
+   "daily_avg_gas_price": {
+    "kinds": {
+     "correct": 12
+    }
+   },
+   "entity_failed_calls": {
+    "kinds": {
+     "correct": 14
+    }
+   }
+  },
+  "p2_oracle": {
+   "token_top_receivers": {
+    "kinds": {
+     "unknown_placeholder": 13
+    },
+    "bare_E": 13
+   },
+   "address_largest_eth_sent": {
+    "kinds": {
+     "execution": 10,
+     "wrong_result": 3
+    },
+    "transaction_hash": 8,
+    "limit1_frame_txhash": 8,
+    "sum_group_txhash": 0,
+    "max_value": 3
+   },
+   "class_top_contracts": {
+    "kinds": {
+     "execution": 5,
+     "wrong_result": 9
+    },
+    "by_lang_kind": {
+     "('vi', 'execution')": 5,
+     "('en', 'wrong_result')": 7,
+     "('vi', 'wrong_result')": 2
+    },
+    "group_by_token_address": 9,
+    "group_by_address": 5,
+    "from_token_transfers": 9
+   },
+   "token_largest_transfer": {
+    "kinds": {
+     "wrong_result": 13
+    },
+    "sum": 13,
+    "sum_group_limit1": 6,
+    "max": 0,
+    "order_limit1_no_sum": 0,
+    "sum_varchar_error": 0
+   },
+   "daily_avg_gas_price": {
+    "kinds": {
+     "correct": 12
+    }
+   },
+   "entity_failed_calls": {
+    "kinds": {
+     "correct": 14
+    }
+   }
+  },
+  "p2_1.5b": {
+   "token_top_receivers": {
+    "kinds": {
+     "unknown_placeholder": 12,
+     "wrong_result": 1
+    },
+    "bare_E": 12
+   },
+   "address_largest_eth_sent": {
+    "kinds": {
+     "execution": 2,
+     "wrong_result": 11
+    },
+    "transaction_hash": 0,
+    "limit1_frame_txhash": 0,
+    "sum_group_txhash": 0,
+    "max_value": 9
+   },
+   "class_top_contracts": {
+    "kinds": {
+     "execution": 6,
+     "abstained": 5,
+     "wrong_result": 3
+    },
+    "by_lang_kind": {
+     "('vi', 'execution')": 4,
+     "('en', 'abstained')": 5,
+     "('vi', 'wrong_result')": 3,
+     "('en', 'execution')": 2
+    },
+    "group_by_token_address": 9,
+    "group_by_address": 0,
+    "from_token_transfers": 3
+   },
+   "token_largest_transfer": {
+    "kinds": {
+     "wrong_result": 12,
+     "execution": 1
+    },
+    "sum": 9,
+    "sum_group_limit1": 4,
+    "max": 3,
+    "order_limit1_no_sum": 1,
+    "sum_varchar_error": 0
+   },
+   "daily_avg_gas_price": {
+    "kinds": {
+     "correct": 12
+    }
+   },
+   "entity_failed_calls": {
+    "kinds": {
+     "correct": 14
+    }
+   }
+  },
+  "p1_1.5b": {
+   "token_top_receivers": {
+    "kinds": {
+     "execution": 4,
+     "wrong_result": 8,
+     "parse": 1
+    },
+    "bare_E": 0
+   },
+   "address_largest_eth_sent": {
+    "kinds": {
+     "wrong_result": 8,
+     "execution": 4,
+     "extra_columns": 1
+    },
+    "transaction_hash": 5,
+    "limit1_frame_txhash": 5,
+    "sum_group_txhash": 0,
+    "max_value": 6
+   },
+   "class_top_contracts": {
+    "kinds": {
+     "execution": 3,
+     "abstained": 5,
+     "wrong_result": 6
+    },
+    "by_lang_kind": {
+     "('vi', 'execution')": 3,
+     "('en', 'abstained')": 5,
+     "('vi', 'wrong_result')": 4,
+     "('en', 'wrong_result')": 2
+    },
+    "group_by_token_address": 0,
+    "group_by_address": 0,
+    "from_token_transfers": 3
+   },
+   "token_largest_transfer": {
+    "kinds": {
+     "execution": 2,
+     "wrong_result": 11
+    },
+    "sum": 6,
+    "sum_group_limit1": 1,
+    "max": 6,
+    "order_limit1_no_sum": 3,
+    "sum_varchar_error": 2
+   },
+   "daily_avg_gas_price": {
+    "kinds": {
+     "parse": 2,
+     "correct": 2,
+     "wrong_result": 3,
+     "execution": 5
+    }
+   },
+   "entity_failed_calls": {
+    "kinds": {
+     "correct": 13,
+     "execution": 1
+    }
+   }
+  }
+ },
+ "near_wrong": {
+  "p1_3b": {
+   "entity_daily_calls": 1,
+   "entity_token_received": 4,
+   "address_eth_received": 6,
+   "class_distinct_callers": 2,
+   "ambiguous_volume": 2,
+   "ambiguous_times": 1,
+   "ambiguous_users": 7
+  },
+  "p2_3b": {
+   "ambiguous_volume": 1,
+   "ambiguous_times": 1,
+   "ambiguous_users": 6
+  },
+  "p2_1.5b": {
+   "ambiguous_volume": 1,
+   "ambiguous_times": 1,
+   "ambiguous_users": 8
+  }
+ },
+ "ambiguous_users": {
+  "p1_3b": {
+   "n": 15,
+   "from_address_in_E": 7,
+   "token_address_in_E_on_transactions": 0,
+   "wrong_from": 7
+  },
+  "p2_3b": {
+   "n": 15,
+   "from_address_in_E": 1,
+   "token_address_in_E_on_transactions": 5,
+   "wrong_from": 1
+  }
+ },
+ "daily_gas_p1": {
+  "wrong": [
+   [
+    "q00440",
+    "Giá gas trung bình mỗi ngày từ 18/9 đến 20/9 là bao nhiêu?",
+    "wrong_result"
+   ],
+   [
+    "q00441",
+    "What was the average gas price per day in the second week of September?",
+    "wrong_result"
+   ],
+   [
+    "q00442",
+    "Giá gas trung bình mỗi ngày trong tuần đầu tháng 9 là bao nhiêu?",
+    "wrong_result"
+   ],
+   [
+    "q00443",
+    "What was the average gas price per day from September 17 to 23?",
+    "wrong_result"
+   ],
+   [
+    "q00445",
+    "What was the average gas price per day in the last week of September?",
+    "wrong_result"
+   ],
+   [
+    "q00446",
+    "Giá gas trung bình mỗi ngày trong tuần cuối tháng 9 là bao nhiêu?",
+    "wrong_result"
+   ],
+   [
+    "q00448",
+    "Giá gas trung bình mỗi ngày trong tháng 9 là bao nhiêu?",
+    "wrong_result"
+   ],
+   [
+    "q00449",
+    "What was the average gas price per day from September 14 to 18?",
+    "wrong_result"
+   ]
+  ]
+ },
+ "train_frames": {
+  "examples": 1968,
+  "answers_with_hash_col": 0,
+  "answers_with_transaction_hash": 0,
+  "answers_with_limit_1": 0,
+  "answers_with_limit": 116,
+  "answers_group_by_token_address": 60,
+  "answers_group_by_to_address": 0,
+  "answers_group_by_from_address": 0,
+  "topk_templates": {
+   "entity_top_tokens_received": 60,
+   "top_blocks_by_tx_count": 56
+  },
+  "prompts_with_bare_E": 0,
+  "answers_with_max": 0,
+  "answers_with_transaction_type_3": 0,
+  "answers_with_to_address_is_null": 0,
+  "answers_with_receipt_status_0": 70,
+  "answers_with_cast_date": 402,
+  "answers_with_avg": 328,
+  "answers_with_avg_and_cast_date": 0
+ },
+ "test_bare_E_prompts": {
+  "token_top_receivers": 12,
+  "ambiguous_volume": 1
+ },
+ "quant": {
+  "counts": {
+   "q_q4_base": [
+    136,
+    177
+   ],
+   "q_q4_lora": [
+    173,
+    177
+   ],
+   "q_f16_base": [
+    94,
+    177
+   ],
+   "q_f16_lora": [
+    168,
+    177
+   ]
+  },
+  "base fp16 vs q4": {
+   "better": 2,
+   "worse": 44,
+   "n": 177,
+   "a_correct": 136,
+   "b_correct": 94,
+   "p": 3.0752289603697136e-11
+  },
+  "lora fp16 vs q4": {
+   "better": 0,
+   "worse": 5,
+   "n": 177,
+   "a_correct": 173,
+   "b_correct": 168,
+   "p": 0.0625
+  },
+  "lora at q4": {
+   "better": 40,
+   "worse": 3,
+   "n": 177,
+   "a_correct": 136,
+   "b_correct": 173,
+   "p": 3.0213413992896676e-09
+  },
+  "lora at fp16": {
+   "better": 79,
+   "worse": 5,
+   "n": 177,
+   "a_correct": 94,
+   "b_correct": 168,
+   "p": 3.40181873302281e-18
+  },
+  "same_sql_base": [
+   62,
+   161
+  ],
+  "same_sql_lora": [
+   155,
+   161
+  ],
+  "literal_instead_of_placeholder": {
+   "q_q4_base": 28,
+   "q_q4_lora": 0,
+   "q_f16_base": 61,
+   "q_f16_lora": 0
+  },
+  "missing_placeholder": {
+   "q_q4_base": 36,
+   "q_q4_lora": 0,
+   "q_f16_base": 72,
+   "q_f16_lora": 0
+  },
+  "summary_pairs": {
+   "quantization, base: fp16 vs Q4": {
+    "better": 2,
+    "worse": 44,
+    "p": 0.0,
+    "same_sql": "62/161"
+   },
+   "quantization, + LoRA: fp16 vs Q4": {
+    "better": 0,
+    "worse": 5,
+    "p": 0.0625,
+    "same_sql": "155/161"
+   },
+   "LoRA at Q4": {
+    "better": 40,
+    "worse": 3,
+    "p": 0.0,
+    "same_sql": "0/161"
+   },
+   "LoRA at fp16": {
+    "better": 79,
+    "worse": 5,
+    "p": 0.0,
+    "same_sql": "0/161"
+   }
+  },
+  "fp16_lora_extra_wrong": [
+   [
+    "q00032",
+    "entity_top_callers",
+    "en"
+   ],
+   [
+    "q00033",
+    "entity_top_callers",
+    "vi"
+   ],
+   [
+    "q00034",
+    "entity_top_callers",
+    "en"
+   ],
+   [
+    "q00038",
+    "entity_top_callers",
+    "en"
+   ],
+   [
+    "q00040",
+    "entity_top_callers",
+    "en"
+   ]
+  ],
+  "f16_base_extra_wrong_literal": [
+   31,
+   44
+  ],
+  "f16_base_extra_wrong_missing_placeholder": [
+   36,
+   44
+  ],
+  "fp16_kernel": {
+   "wall_seconds": 3282.7,
+   "started": "2026-11-08T13:13:03+0000",
+   "finished": "2026-11-08T14:07:46+0000"
+  },
+  "fp16_kernel_keys": [
+   "script_sha256",
+   "kernel",
+   "args",
+   "started",
+   "versions",
+   "removed_packages",
+   "environment",
+   "inputs",
+   "runs",
+   "model",
+   "attention",
+   "finished",
+   "wall_seconds"
+  ]
+ },
+ "prompt_sensitivity_dev": {
+  "prompts_differ": 28,
+  "of_sql_prompts": 161,
+  "diff_kinds": {
+   "only_quote_text": 21,
+   "system_and_schema_identical": 28,
+   "property_lines_reordered": 7
+  },
+  "changed_questions": 9,
+  "better_worse": {
+   "better": 3,
+   "worse": 6,
+   "n": 177,
+   "a_correct": 159,
+   "b_correct": 156,
+   "p": 0.5078125
+  },
+  "changed_in_diff_prompts": 2
+ },
+ "dev_to_test": {
+  "p1_3b": [
+   0.898,
+   0.768
+  ],
+  "p1_1.5b": [
+   0.599,
+   0.613
+  ],
+  "p2_3b": [
+   0.977,
+   0.814
+  ],
+  "p2_1.5b": [
+   0.96,
+   0.808
+  ]
+ },
+ "dev_to_test_exact": {
+  "p1_3b": 0.13001240181893348,
+  "p2_3b": 0.16337673969960043,
+  "p2_1.5b": 0.15252514813283724,
+  "p1_1.5b": -0.013934821551605303
+ },
+ "training": {
+  "1.5b": {
+   "wall_h": 4.46,
+   "train_runtime_h": 4.35,
+   "s_per_step_mean": 65.9,
+   "steps": 234,
+   "max_allocated_gb": 4.576,
+   "max_reserved_gb": 5.52,
+   "eval_before": 0.2636767029762268,
+   "eval": [
+    [
+     117,
+     3.935138738597743e-05
+    ],
+    [
+     234,
+     2.6121075279661454e-05
+    ]
+   ],
+   "train_first": [
+    [
+     1,
+     0.23318791389465332
+    ],
+    [
+     2,
+     0.21453899145126343
+    ],
+    [
+     3,
+     0.28890562057495117
+    ]
+   ],
+   "train_last": [
+    [
+     232,
+     1.9365497792023234e-05
+    ],
+    [
+     233,
+     2.6082318072440103e-05
+    ],
+    [
+     234,
+     3.147600364172831e-05
+    ]
+   ],
+   "first_step_below": {
+    "0.01": 17,
+    "0.001": 24
+   },
+   "loss_from_step100_min_max": [
+    1.8562534023658372e-05,
+    8.210189116653055e-05
+   ],
+   "loss_epoch1_last10_mean": 4.031089829368284e-05,
+   "loss_epoch2_last10_mean": 2.395044666627655e-05,
+   "started": "2026-11-07T18:46:37+0000",
+   "finished": "2026-11-07T23:14:14+0000",
+   "stopped_early": null,
+   "gpu": [
+    {
+     "name": "Tesla T4",
+     "capability": "7.5",
+     "memory_gb": 14.56
+    }
+   ]
+  },
+  "3b": {
+   "wall_h": 7.79,
+   "train_runtime_h": 7.65,
+   "s_per_step_mean": 116.0,
+   "steps": 234,
+   "max_allocated_gb": 8.251,
+   "max_reserved_gb": 9.701,
+   "eval_before": 0.27958059310913086,
+   "eval": [
+    [
+     117,
+     6.454193498939276e-05
+    ],
+    [
+     234,
+     5.919527029618621e-05
+    ]
+   ],
+   "train_first": [
+    [
+     1,
+     0.2527983784675598
+    ],
+    [
+     2,
+     0.22618430852890015
+    ],
+    [
+     3,
+     0.28790873289108276
+    ]
+   ],
+   "train_last": [
+    [
+     232,
+     1.2588185200002044e-05
+    ],
+    [
+     233,
+     2.0715771825052798e-05
+    ],
+    [
+     234,
+     1.928289930219762e-05
+    ]
+   ],
+   "first_step_below": {
+    "0.01": 17,
+    "0.001": 24
+   },
+   "loss_from_step100_min_max": [
+    1.2588185200002044e-05,
+    5.081399285700172e-05
+   ],
+   "loss_epoch1_last10_mean": 2.4280044817714953e-05,
+   "loss_epoch2_last10_mean": 1.669440762270824e-05,
+   "started": "2026-11-08T02:22:05+0000",
+   "finished": "2026-11-08T10:09:32+0000",
+   "stopped_early": null,
+   "gpu": [
+    {
+     "name": "Tesla T4",
+     "capability": "7.5",
+     "memory_gb": 14.56
+    }
+   ]
+  }
+ },
+ "timeline": {
+  "S0_phase1_freeze": "2026-11-04",
+  "S3_train_freeze": "2026-11-05T22:42:25",
+  "S4_log_first_last": [
+   "2026-11-06 00:24:27",
+   "2026-11-06 04:18:22"
+  ],
+  "S5_train_1.5b": [
+   "2026-11-07T18:46:37+0000",
+   "2026-11-07T23:14:14+0000"
+  ],
+  "S6_train_3b": [
+   "2026-11-08T02:22:05+0000",
+   "2026-11-08T10:09:32+0000"
+  ],
+  "S7_quant_log_first": "2026-11-08 20:13:23",
+  "S8_log_first_last": [
+   "2026-11-08 22:12:45",
+   "2026-11-09 00:07:12"
+  ],
+  "dev_phase2_logs": [
+   "2026-11-08 06:18:18",
+   "2026-11-08 17:51:55"
+  ],
+  "benchmark_created": "2026-11-03",
+  "train_created": "2026-11-05"
+ },
+ "p_values_check": {
+  "34/0": 1.1641532182693481e-10,
+  "20/9": 0.06142834573984146,
+  "9/2": 0.0654296875,
+  "27/12": 0.023702702470473014,
+  "64/0": 1.0842021724855044e-19,
+  "26/15": 0.11727520595741225,
+  "25/12": 0.04703102743951604,
+  "2/0": 0.5,
+  "3/0": 0.25,
+  "18/4": 0.004343509674072266,
+  "4/1": 0.375,
+  "18/7": 0.043285250663757324,
+  "0/5": 0.0625,
+  "2/44": 3.0752289603697136e-11,
+  "57/8": 3.1632431884368734e-10
+ },
+ "review": {
+  "side_measure_mcnemar": {
+   "3b p1->p2": {
+    "better": 27,
+    "worse": 14,
+    "n": 328,
+    "a_correct": 257,
+    "b_correct": 270,
+    "p": 0.05958388801809633
+   },
+   "oracle p1->p2": {
+    "better": 26,
+    "worse": 16,
+    "n": 328,
+    "a_correct": 263,
+    "b_correct": 273,
+    "p": 0.16414940178310644
+   },
+   "3b p1 -> 1.5b p2": {
+    "better": 25,
+    "worse": 12,
+    "n": 328,
+    "a_correct": 257,
+    "b_correct": 270,
+    "p": 0.04703102743951604
+   },
+   "1.5b p1->p2": {
+    "better": 64,
+    "worse": 0,
+    "n": 328,
+    "a_correct": 206,
+    "b_correct": 270,
+    "p": 1.0842021724855044e-19
+   }
+  },
+  "3b_p1_vs_1.5b_p2_near_far": {
+   "near": {
+    "better": 14,
+    "worse": 1,
+    "n": 180,
+    "a_correct": 157,
+    "b_correct": 170,
+    "p": 0.0009765625
+   },
+   "far": {
+    "better": 11,
+    "worse": 11,
+    "n": 116,
+    "a_correct": 63,
+    "b_correct": 63,
+    "p": 1.0
+   }
+  },
+  "1.5b_p1_p2_near_far": {
+   "near": {
+    "better": 53,
+    "worse": 0,
+    "n": 180,
+    "a_correct": 117,
+    "b_correct": 170,
+    "p": 2.220446049250313e-16
+   },
+   "far": {
+    "better": 11,
+    "worse": 0,
+    "n": 116,
+    "a_correct": 52,
+    "b_correct": 63,
+    "p": 0.0009765625
+   }
+  },
+  "noev": {
+   "F_total": 48,
+   "F_correct_templates": {
+    "blob_tx_count": 5
+   },
+   "named_answerable": [
+    0,
+    248
+   ],
+   "F_wrong_features": {
+    "wrong": 43,
+    "missing_receipt_status": 14,
+    "missing_1e18": 9,
+    "wrong_gas_price_column": 12
+   }
+  },
+  "p1_far_causes": {
+   "daily_wrong": 8,
+   "daily_group_by_day_without_day_column": 7,
+   "daily_no_group_by": 1,
+   "ttr_wrong": 8,
+   "ttr_vi_no_decimals_division": [
+    "q00315",
+    "q00317",
+    "q00319",
+    "q00321",
+    "q00325"
+   ],
+   "ttr_en_E1_as_to_address": [
+    "q00314",
+    "q00318",
+    "q00324"
+   ],
+   "ctc_abstained": 5,
+   "ctc_join_contracts": 6
+  },
+  "address_eth_received_names": [
+   [
+    "q00248",
+    [
+     "Uniswap V2: Router 2"
+    ],
+    false
+   ],
+   [
+    "q00249",
+    [
+     "Chainlink: CCIP Router"
+    ],
+    false
+   ],
+   [
+    "q00250",
+    [
+     "SushiSwap: RedSnwapper"
+    ],
+    false
+   ],
+   [
+    "q00251",
+    [
+     "Tornado.Cash: 1 ETH"
+    ],
+    true
+   ],
+   [
+    "q00252",
+    [
+     "Bitget: Swap 3"
+    ],
+    true
+   ],
+   [
+    "q00253",
+    [
+     "Stargate: Pool Native"
+    ],
+    false
+   ],
+   [
+    "q00254",
+    [
+     "Pendle: RouterV4"
+    ],
+    true
+   ],
+   [
+    "q00255",
+    [
+     "Morpho: ETH Bundler V2"
+    ],
+    true
+   ],
+   [
+    "q00256",
+    [
+     "Uniswap V4: Universal Router"
+    ],
+    true
+   ],
+   [
+    "q00257",
+    [
+     "MetaMask: Meta Bridge"
+    ],
+    false
+   ],
+   [
+    "q00258",
+    [
+     "Bitget: Swap 1"
+    ],
+    false
+   ],
+   [
+    "q00259",
+    [
+     "deBridge: DlnDestination"
+    ],
+    true
+   ],
+   [
+    "q00260",
+    [
+     "USDT0: OAdapterUpgradeable"
+    ],
+    true
+   ]
+  ],
+  "entity_top_callers_dev": {
+   "p1_3b": [
+    13,
+    14
+   ],
+   "p1_1.5b": [
+    3,
+    14
+   ],
+   "p2_3b": [
+    10,
+    14
+   ],
+   "p2_1.5b": [
+    10,
+    14
+   ],
+   "q4_base": [
+    7,
+    14
+   ],
+   "f16_base": [
+    6,
+    14
+   ],
+   "q4_lora": [
+    10,
+    14
+   ],
+   "f16_lora": [
+    5,
+    14
+   ]
+  },
+  "dev_test_near_far": {
+   "p1_3b_dev": {
+    "answerable": [
+     143,
+     161
+    ],
+    "near": [
+     106,
+     123
+    ],
+    "far": [
+     37,
+     38
+    ]
+   },
+   "p1_3b_test": {
+    "answerable": [
+     220,
+     296
+    ],
+    "near": [
+     157,
+     180
+    ],
+    "far": [
+     63,
+     116
+    ]
+   },
+   "p2_3b_dev": {
+    "answerable": [
+     157,
+     161
+    ],
+    "near": [
+     123,
+     123
+    ],
+    "far": [
+     34,
+     38
+    ]
+   },
+   "p2_3b_test": {
+    "answerable": [
+     235,
+     296
+    ],
+    "near": [
+     172,
+     180
+    ],
+    "far": [
+     63,
+     116
+    ]
+   }
+  },
+  "held_out_near_mcnemar": {
+   "held_out": {
+    "better": 5,
+    "worse": 0,
+    "n": 27,
+    "a_correct": 20,
+    "b_correct": 25,
+    "p": 0.0625
+   },
+   "not_held_out": {
+    "better": 11,
+    "worse": 1,
+    "n": 141,
+    "a_correct": 125,
+    "b_correct": 135,
+    "p": 0.00634765625
+   }
+  },
+  "sense_differ_mcnemar": {
+   "p1 default->oracle": {
+    "better": 6,
+    "worse": 0,
+    "n": 37,
+    "a_correct": 12,
+    "b_correct": 18,
+    "p": 0.03125
+   },
+   "3b p1->p2": {
+    "better": 3,
+    "worse": 0,
+    "n": 37,
+    "a_correct": 12,
+    "b_correct": 15,
+    "p": 0.25
+   }
+  },
+  "base_15b_transaction_hash": 5
+ }
+}

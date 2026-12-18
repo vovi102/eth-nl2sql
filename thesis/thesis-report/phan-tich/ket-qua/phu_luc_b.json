@@ -1,0 +1,21 @@
+{
+ "addresses_E1": 63,
+ "result_pred": [
+  [
+   "106"
+  ]
+ ],
+ "result_gold": [
+  [
+   "106"
+  ]
+ ],
+ "columns_pred": [
+  "users_interacted"
+ ],
+ "prompt_tokens": 4346,
+ "cached_tokens": 4195,
+ "completion_tokens": 82,
+ "user_chars": 10382,
+ "system_chars": 582
+}

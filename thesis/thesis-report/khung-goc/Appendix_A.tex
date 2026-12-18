@@ -1,0 +1,16 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Mục đích.} Liệt kê đầy đủ các mẫu câu hỏi được nhắc ở mục~\ref{sec:benchmark-templates} và mục~\ref{sec:train-data}.}
+
+\section{Mẫu câu hỏi của bộ đánh giá}
+\label{sec:app-benchmark-templates}
+\khung{\textbf{Nội dung.} Bảng 40 mẫu theo 8 nhóm A--H: mã mẫu, câu ví dụ VI/EN, nghĩa thuộc tính, khung SQL chuẩn, tập (phát triển hoặc kiểm tra). Có thể đặt trên trang ngang (mẫu đã có gói \texttt{pdflscape}).\newline
+\textbf{Tư liệu.} benchmark.md \S~4; \nolinkurl{data/benchmark/manifest.json}.}
+
+\section{Mẫu câu hỏi chỉ dùng để huấn luyện}
+\label{sec:app-train-templates}
+\khung{\textbf{Nội dung.} Bảng 30 mẫu theo nhóm, kèm mẫu của tập phát triển hoặc tập kiểm tra gần nhất (nếu có).\newline
+\textbf{Tư liệu.} phase2-plan.md \S~2.1; \nolinkurl{src/eth_nl2sql/train_templates.py}.}
+
+\end{document}

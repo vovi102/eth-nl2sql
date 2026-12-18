@@ -1,0 +1,79 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (dự kiến khoảng 18 trang). Nối từ Chương~\ref{chap:data}. Chương trình bày thiết lập và độ đo, rồi kết quả theo thứ tự: liên kết, giai đoạn 1, giai đoạn 2, lượng tử hoá, phân tích lỗi. Mọi số đều lấy từ file kết quả trong \nolinkurl{eth-nl2sql/data/predictions/}; mọi so sánh từng cặp dùng kiểm định McNemar.}
+
+\section{Thiết lập thực nghiệm}
+\label{sec:setup}
+\khung{\textbf{Nội dung.} Phần cứng: máy cục bộ GTX 1650 4~GB, RAM 7~GB (WSL) cho suy luận; GPU T4 trên Kaggle cho huấn luyện. Model: Qwen2.5-Coder-1.5B-Instruct và 3B-Instruct, GGUF Q4\_K\_M chính thức, đã ghim revision và SHA256. Runtime: llama.cpp tự biên dịch với CUDA, context 8.192, mọi layer trên GPU. Quy trình: mọi điều chỉnh làm trên tập phát triển; đóng băng cấu hình; tập kiểm tra chạy đúng một lần cho mỗi giai đoạn (S4 và S8); các bước sau S4 được ghi rõ là ``sau khi thấy tập kiểm tra của giai đoạn 1''. Các cấu hình: mặc định, bỏ kiểm tra ký hiệu giữ chỗ, lược đồ rút gọn, liên kết chuẩn (oracle), bỏ khối gợi ý, chép thẳng địa chỉ. Giai đoạn 2 không chạy ba cấu hình bỏ khối gợi ý, chép thẳng địa chỉ và lược đồ rút gọn, vì bộ điều hợp chỉ được huấn luyện trên định dạng mặc định.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:configs}: cấu hình, thành phần thay đổi, giai đoạn áp dụng; có thể thêm Hình \texttt{fig:timeline}: trình tự S0--S9.\newline
+\textbf{Tư liệu.} proposed-method.md \S~7--8; phase2-plan.md \S~5.5, \S~7; README.md.}
+
+\section{Các độ đo đánh giá}
+\label{sec:metrics}
+\khung{\textbf{Nội dung.} EX là độ đo do BIRD đề xuất: tỉ lệ câu có kết quả thực thi trùng với kết quả của SQL chuẩn. Cách so kết quả do đồ án tự quy định, khác bộ chấm của BIRD (bộ chấm này so tập hợp các dòng, xét thứ tự cột và so giá trị chính xác): so multiset các dòng, không xét tên và thứ tự cột, số so với sai số tương đối $10^{-6}$; câu NIL hoặc không hỗ trợ đúng khi quyết định của hệ thống khớp. Kiểm tra bộ chấm: SQL chuẩn làm dự đoán cho EX 1,000; các phép biến đổi giữ nghĩa vẫn được chấm đúng, biến đổi đổi nghĩa thì bị bắt. Độ đo liên kết: precision, recall, F1 ở mức cụm đề cập; accuracy@1 và recall@5 ở mức thực thể; accuracy trên câu NIL; F1 của nghĩa thuộc tính. Phân loại lỗi (\texttt{execution}, \nolinkurl{wrong_result}, \nolinkurl{unknown_placeholder}, ...). EX trên các câu phân biệt được; chia mẫu gần và mẫu xa. Kiểm định McNemar chính xác hai phía trên từng câu; ngưỡng dao động khoảng 9 câu trên tập phát triển.\newline
+\textbf{Hình, bảng.} Phương trình \texttt{eq:ex}.\newline
+\textbf{Tư liệu.} proposed-method.md \S~7; phase2-plan.md \S~9.\newline
+\textbf{TLTK.} BIRD~\cite{li2023bird} cho định nghĩa EX; McNemar~\cite{mcnemar1947note} cho kiểm định McNemar (chưa đối chiếu được bài 1947 có trình bày dạng chính xác hay không, có thể cần nguồn bổ sung).}
+
+\section{Kết quả liên kết thực thể và thuộc tính}
+\label{sec:res-linking}
+\khung{\textbf{Nội dung.} Trên tập phát triển (lạc quan, vì đã dùng để sửa lỗi): mention F1 1,000, accuracy@1 1,000, F1 thuộc tính 0,998. Trên tập kiểm tra (chạy một lần): mention F1 0,982 (P 0,974, R 0,990), accuracy@1 0,990 (287/290), recall@5 0,997, NIL 16/16, lớp 42/42, F1 thuộc tính 0,967, thời gian 1,000. Lỗi chính: chữ ``Rank'' viết hoa đầu câu bị đọc thành tên riêng NIL, làm 5 câu bị từ chối; cụm ``reverted transactions'' thiếu nghĩa \nolinkurl{tx_count}.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:res-linking}: tập phát triển và tập kiểm tra.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8 (bảng tiến độ, dòng bộ linking; đoạn oracle $-$ pipeline).}
+
+\section{Kết quả giai đoạn 1: prompting}
+\label{sec:res-phase1}
+
+\subsection{Trên tập phát triển và quá trình chọn cấu hình}
+\label{sec:res-phase1-dev}
+\khung{\textbf{Nội dung.} Các bước từ lần chạy đầu (EX 0,729) tới cấu hình mặc định (0,898): thêm kiểm tra ký hiệu giữ chỗ (0,825); prefix cố định (EX không đổi, kết quả trở nên tất định); quy tắc hướng from/to trong system prompt bị bỏ vì làm EX giảm (0,718 và 0,780); hai lần viết \nolinkurl{evidence_hint} (0,847 rồi 0,887); bỏ câu hoà khỏi bộ đánh giá (0,898). Nhấn mạnh: số trên tập phát triển lạc quan vì tập này đã được dùng để chỉnh.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:p1-dev-steps}.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8 (kết quả phase 1 trên dev).}
+
+\subsection{Trên tập kiểm tra}
+\label{sec:res-phase1-test}
+\khung{\textbf{Nội dung.} 3B mặc định 0,768 (tập phát triển 0,898); 1.5B 0,613. Chia theo nhóm (thực thể, ví có tên, token, lớp, thuộc tính nhập nhằng, không tên), theo ngôn ngữ (3B: VI 127/169, EN 125/159; 1.5B: VI 90/169, EN 111/159) và theo câu phân biệt được. EX thấp hơn tập phát triển 0,13 vì hai lý do: tập phát triển đã được nhìn khi chỉnh, và tập kiểm tra có mẫu xa (mẫu gần 157/180, tức 0,872; mẫu xa 63/116, tức 0,543).\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:p1-test} (các cấu hình); Bảng \texttt{tab:p1-groups} (chia theo nhóm và ngôn ngữ).\newline
+\textbf{Tư liệu.} proposed-method.md \S~8 (kết quả phase 1 trên test); \nolinkurl{data/predictions/test-phase1.summary.json}.}
+
+\subsection{Thí nghiệm bỏ thành phần}
+\label{sec:res-ablation}
+\khung{\textbf{Nội dung.} (i) Kiểm tra ký hiệu giữ chỗ: EX từ 0,665 lên 0,768, sửa được 34 câu, không làm sai câu nào ($p < 0{,}0001$). (ii) Bỏ khối gợi ý: 0,015, vì model không biết địa chỉ nào ứng với tên nào. (iii) Chép thẳng địa chỉ: 67 câu bị loại vì vượt context; trên 261 câu còn lại đúng 180 câu, so với 198 khi dùng ký hiệu giữ chỗ. (iv) Lược đồ rút gọn: 0,802, hơn mặc định 11 câu nhưng chưa đủ ý nghĩa ($p = 0{,}061$). (v) Liên kết chuẩn: 0,790, khoảng cách 0,021 ($p = 0{,}065$); 6/9 câu chênh do hai lỗi liên kết.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8.}
+
+\section{Kết quả giai đoạn 2: tinh chỉnh LoRA}
+\label{sec:res-phase2}
+
+\subsection{Huấn luyện và chọn điểm lưu}
+\label{sec:res-phase2-train}
+\khung{\textbf{Nội dung.} Thời gian huấn luyện trên một T4: 1.5B 4,46 giờ (65,9 giây/bước); 3B 7,79 giờ (116,0 giây/bước). Trên tập phát triển: 1.5B từ 0,599 lên 0,960; 3B từ 0,898 lên 0,977; chọn điểm lưu epoch 2 cho cả hai. Kiểm tra runtime: bộ điều hợp epoch 2 nạp ở hệ số 0 cho quyết định và câu trả lời giống hệt giai đoạn 1 ở cả 177 câu (161 câu gọi mô hình), với cả hai mô hình; Chương~\ref{chap:method} mục~\ref{sec:lora} đã nêu, ở đây chỉ nhắc lại. Nhắc lại: số trên tập phát triển lạc quan, vì mẫu huấn luyện được viết khi đã thấy tập phát triển và tập này được dùng để chọn điểm lưu.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:p2-dev}; có thể thêm Hình \texttt{fig:loss}: đường loss huấn luyện.\newline
+\textbf{Tư liệu.} phase2-plan.md \S~4, \S~5.6--5.7; proposed-method.md \S~8.}
+
+\subsection{Trên tập kiểm tra}
+\label{sec:res-phase2-test}
+\khung{\textbf{Nội dung.} 3B: 0,768 $\rightarrow$ 0,814 (27 câu tốt lên, 12 câu xấu đi, $p = 0{,}024$). 1.5B: 0,613 $\rightarrow$ 0,808 (64 câu tốt lên, 0 câu xấu đi, $p < 0{,}0001$). Liên kết chuẩn: 0,790 $\rightarrow$ 0,823. Sau tinh chỉnh hai model gần như bằng nhau (267 và 265 câu đúng), và 1.5B + LoRA vượt 3B ở giai đoạn 1 ($p = 0{,}047$).\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:p2-test}: EX giai đoạn 1 và 2, số câu tốt lên và xấu đi, giá trị $p$.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8 (kết quả phase 2 trên test); phase2-plan.md \S~5.8; \nolinkurl{data/predictions/test-phase2.summary.json}.}
+
+\subsection{Mẫu gần và mẫu xa}
+\label{sec:res-near-far}
+\khung{\textbf{Nội dung.} Mức tăng của 3B nằm hết ở 13 mẫu gần (157 $\rightarrow$ 172/180). 9 mẫu xa giữ 63/116 nhưng đổi thành phần: tăng 11 câu ở \nolinkurl{daily_avg_gas_price} và \nolinkurl{entity_failed_calls}; giảm 11 câu ở \nolinkurl{token_top_receivers}, \nolinkurl{address_largest_eth_sent} và \nolinkurl{class_top_contracts}, nơi bộ điều hợp dùng khung SQL và tên cột của dữ liệu huấn luyện thay cho phần còn thiếu. Nhận định: LoRA trên mẫu chỉ dùng để huấn luyện dạy các khung SQL có trong dữ liệu huấn luyện, không dạy kỹ năng SQL tổng quát. Thực thể giữ riêng: trên mẫu gần đúng 25/27 câu, so với 135/141 câu không có thực thể giữ riêng; không thấy dấu hiệu bộ điều hợp chỉ giúp thực thể đã thấy. Các thành phần của giai đoạn 1 không còn tác dụng: không câu nào thiếu ký hiệu giữ chỗ, và cả 34 lần hỏi lại đều lặp SQL cũ.\newline
+\textbf{Hình, bảng.} Hình \texttt{fig:near-far}: EX theo mẫu gần và mẫu xa, hai giai đoạn, hai model.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8; phase2-plan.md \S~5.8.}
+
+\section{Ảnh hưởng của lượng tử hoá}
+\label{sec:res-quant}
+\khung{\textbf{Nội dung.} So 3B ở fp16 (transformers trên T4) với Q4\_K\_M (llama.cpp cục bộ) trên tập phát triển, một lần thử, không kiểm tra ký hiệu giữ chỗ. Model gốc: fp16 đúng 94 câu, Q4\_K\_M đúng 136 câu (fp16 tự viết địa chỉ thay cho ký hiệu giữ chỗ ở 72/161 câu). Có bộ điều hợp: 168 so với 173 câu. Nhận định: chạy bộ điều hợp học trên fp16 bằng runtime Q4\_K\_M không làm giảm EX. Giả thuyết chưa kiểm chứng: prompt của giai đoạn 1 được chỉnh trên chính model Q4\_K\_M.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:quant}.\newline
+\textbf{Tư liệu.} phase2-plan.md \S~5.4; proposed-method.md \S~8.}
+
+\section{Phân tích lỗi và thảo luận}
+\label{sec:discussion}
+\khung{\textbf{Nội dung.} (i) Các mẫu yếu nhất và nguyên nhân: \nolinkurl{token_largest_transfer} đúng 0/13 ở mọi cấu hình; model viết \texttt{contracts.name} (cột không tồn tại) cho tên dạng ``Uniswap V2: Router 2''; câu ``người dùng của X'' lọc nhầm theo \nolinkurl{from_address}. (ii) Lỗi SQL chuẩn ở hai mẫu ``lớn nhất'': 10/26 câu chỉ hỏi số lượng nhưng SQL chuẩn trả thêm mã giao dịch; đo phụ cho EX của 3B là 0,784 ở giai đoạn 1 và 0,823 ở giai đoạn 2; số chính thức vẫn là EX. (iii) Độ nhạy với cách viết prompt: hai prompt chỉ khác đoạn trích cụm thuộc tính đã làm 9 câu đổi kết quả. (iv) EX giảm từ tập phát triển sang tập kiểm tra (0,13 ở giai đoạn 1, 0,16 ở giai đoạn 2), và phần giảm nằm ở mẫu xa. (v) Các yếu tố đe doạ tính hợp lệ: tập phát triển đã được nhìn khi chỉnh; mẫu huấn luyện viết sau khi thấy tập phát triển; ưu tiên mềm khi chọn câu; câu hỏi sinh từ mẫu, không phải câu hỏi thật của người dùng; bộ đánh giá do chính tác giả xây; chỉ có một tháng dữ liệu; mỗi cấu hình chạy một lần với giải mã tham lam.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8; phase2-plan.md \S~5.8, \S~10.}
+
+\khung{\textbf{Kết chương.} Tóm tắt các kết quả chính bằng số. Câu nối sang Chương~\ref{chap:conclusion}.}
+
+\end{document}

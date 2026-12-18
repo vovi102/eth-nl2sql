@@ -1,0 +1,10 @@
+{
+ "bitget_prefix_rows": 19067,
+ "bitget_contains_Dep_rows": 19029,
+ "bitget_contains_Dep_not_deposit": [
+  "Bitget Wallet: Deployer",
+  "Bitget: Deployer 1"
+ ],
+ "bitget_dep_rows": 19027,
+ "bitget_dep_addresses": 19027
+}

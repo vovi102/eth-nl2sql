@@ -1,0 +1,41 @@
+% Nguồn của Hình fig:near-far (Chương 5, mục 5.5.3): EX trên tập kiểm tra theo mẫu gần và mẫu xa,
+% ở giai đoạn 1 và giai đoạn 2, với hai mô hình.
+% Số liệu: thesis-report/phan-tich/ket-qua/ch5_so_lieu.json -> splits
+%   t_p1_3b near 157/180, far 63/116;  t_p2_3b near 172/180, far 63/116;
+%   t_p1_1.5b near 117/180, far 52/116; t_p2_1.5b near 170/180, far 63/116.
+% Biên dịch riêng, không nằm trong bản build của main.tex:
+%   cd thesis-report/Figure && pdflatex near-far.tex
+% Kết quả: Figure/near-far.pdf, được chèn bằng \includegraphics.
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{patterns}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+    width=128mm, height=62mm,
+    ybar, bar width=9mm,
+    ymin=0, ymax=1.08,
+    ytick={0,0.2,0.4,0.6,0.8,1},
+    yticklabel style={/pgf/number format/.cd, fixed, precision=1, use comma},
+    ylabel={EX},
+    symbolic x coords={3n,3f,1n,1f},
+    xtick=data,
+    xticklabels={{3B, mẫu gần\\(180 câu)}, {3B, mẫu xa\\(116 câu)}, {1,5B, mẫu gần\\(180 câu)}, {1,5B, mẫu xa\\(116 câu)}},
+    xticklabel style={align=center, font=\small},
+    enlarge x limits=0.18,
+    nodes near coords,
+    nodes near coords style={font=\footnotesize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma},
+    legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, draw=none, font=\small, /tikz/every even column/.append style={column sep=6mm}},
+    legend image code/.code={\draw[#1] (0cm,-0.1cm) rectangle (0.5cm,0.15cm);},
+    axis lines*=left,
+    ymajorgrids, grid style={black!12},
+  ]
+  \addplot[draw=black, fill=black!18] coordinates {(3n,0.8722) (3f,0.5431) (1n,0.6500) (1f,0.4483)};
+  \addplot[draw=black, fill=black!62] coordinates {(3n,0.9556) (3f,0.5431) (1n,0.9444) (1f,0.5431)};
+  \legend{Giai đoạn 1 (prompting), Giai đoạn 2 (LoRA)}
+\end{axis}
+\end{tikzpicture}
+\end{document}

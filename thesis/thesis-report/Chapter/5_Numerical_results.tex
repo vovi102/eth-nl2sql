@@ -1,0 +1,463 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chap:data} đã xây dựng \gls{CSDL} Ethereum tháng 9/2026, \gls{KB} đã duyệt, bộ đánh giá song ngữ và dữ liệu huấn luyện. Chương này dùng các khối dữ liệu đó để trả lời ba câu hỏi về phương pháp ở Chương~\ref{chap:method}: bộ liên kết dựa trên \gls{KB} đọc câu hỏi đúng tới đâu; một mô hình nhỏ chạy cục bộ, chỉ được nhắc bằng prompt có khối gợi ý và ký hiệu giữ chỗ, sinh \gls{SQL} đúng tới đâu và thành phần nào quyết định kết quả; tinh chỉnh \gls{LoRA} thêm được gì so với prompting và phần thêm đó nằm ở đâu. Chương cũng kiểm tra các kết quả đó trên dữ liệu hai tháng.
+
+Chương trình bày thiết lập thực nghiệm ở mục~\ref{sec:setup} và các độ đo ở mục~\ref{sec:metrics}, rồi lần lượt các kết quả: liên kết ở mục~\ref{sec:res-linking}, giai đoạn 1 ở mục~\ref{sec:res-phase1}, giai đoạn 2 ở mục~\ref{sec:res-phase2}, ảnh hưởng của lượng tử hoá ở mục~\ref{sec:res-quant} và kết quả trên dữ liệu hai tháng ở mục~\ref{sec:res-multi}; mục~\ref{sec:discussion} phân tích lỗi và các yếu tố đe doạ tính hợp lệ. Mọi con số được đọc từ file kết quả của các lần chạy hoặc tính lại từ chúng, và các so sánh chính giữa hai cấu hình trên cùng một tập câu đều kèm kiểm định McNemar.
+
+\section{Thiết lập thực nghiệm}
+\label{sec:setup}
+
+Phần suy luận chạy trên máy cục bộ với một \gls{GPU} GTX 1650 4~GB, theo đúng môi trường ở mục~\ref{sec:generation}: hai mô hình Qwen2.5-Coder-Instruct 1,5B và 3B ở dạng \gls{GGUF} \nolinkurl{Q4_K_M} chính thức, đã ghim phiên bản và giá trị \gls{SHA256}, chạy bằng \texttt{llama-server} của llama.cpp bản b12032. Phần huấn luyện chạy trên một \gls{GPU} T4 của Kaggle với cấu hình ở Bảng~\ref{tab:lora-config}; bước B8 và bộ chấm chạy cục bộ trên file DuckDB của mục~\ref{sec:database}, riêng mục~\ref{sec:res-multi} dùng file hai tháng của mục~\ref{sec:multi-month-data}. Phụ lục~\ref{app:repro} ghi nơi lưu mã nguồn, môi trường và giá trị băm để chạy lại các thực nghiệm.
+
+Đường cơ sở (baseline) của đồ án là giai đoạn 1: cùng mô hình, cùng prompt, cùng bộ liên kết, cùng bước B8 và cùng bộ chấm, chỉ không có bộ điều hợp, nên chênh lệch giữa hai giai đoạn được quy cho bộ điều hợp (kiểm bằng lần chạy với hệ số 0, mục~\ref{sec:lora}). Đồ án không so với các hệ thống Text-to-SQL đã công bố, vì chưa hệ thống nào được đánh giá trên dữ liệu này, và các hệ thống ở Chương~\ref{chap:background} phần lớn dựa vào \gls{LLM} mạnh hoặc vào liên kết giá trị trên chính \gls{CSDL}, giả định không đúng với Ethereum (mục~\ref{sec:specifics}). Cấu hình bỏ khối gợi ý, trong đó mô hình chỉ nhận lược đồ và câu hỏi, đóng vai trò mốc của cách Text-to-SQL thông thường không có liên kết.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|p{3.4cm}|p{6.3cm}|p{1.6cm}|p{1.6cm}|}
+\hline
+\textbf{Cấu hình} & \textbf{Khác cấu hình mặc định ở} & \textbf{Giai đoạn 1} & \textbf{Giai đoạn 2} \\
+\hline\hline
+Mặc định & Không khác: bản ghi của bộ liên kết, lược đồ đủ sáu bảng, khối gợi ý có ký hiệu giữ chỗ, kiểm tra ký hiệu giữ chỗ, hỏi lại tối đa một lần & 3B, 1,5B & 3B, 1,5B \\
+\hline
+Bỏ kiểm tra ký hiệu giữ chỗ & Câu chạy được nhưng bỏ sót ký hiệu giữ chỗ không bị hỏi lại & 3B & 3B \\
+\hline
+Liên kết chuẩn (oracle) & Nhãn liên kết chuẩn thay cho bản ghi của bộ liên kết & 3B & 3B \\
+\hline
+Lược đồ rút gọn & B6 chỉ giữ các bảng mà nghĩa thuộc tính dùng & 3B & -- \\
+\hline
+Bỏ khối gợi ý & Prompt chỉ có lược đồ và câu hỏi; không có bước từ chối & 3B & -- \\
+\hline
+Chép thẳng địa chỉ & Danh sách địa chỉ thay cho ký hiệu giữ chỗ & 3B & -- \\
+\hline
+Lượng tử hoá & Mô hình fp16 chạy bằng Transformers trên T4; một lần thử, không kiểm tra ký hiệu giữ chỗ; chỉ tập phát triển & 3B & 3B \\
+\hline
+\end{tabular}
+\caption{Các cấu hình thực nghiệm và giai đoạn áp dụng}
+\label{tab:configs}
+\end{table}
+
+Bảng~\ref{tab:configs} liệt kê các cấu hình. Mỗi cấu hình bỏ hoặc thay một thành phần của cấu hình mặc định, để chênh lệch \gls{EX} đo được tác dụng của thành phần đó; riêng cấu hình bỏ khối gợi ý còn gửi cả câu \gls{NIL} và câu không hỗ trợ cho mô hình, vì không có khối gợi ý thì cũng không có câu trả lời từ chối. Giai đoạn 2 không chạy lại ba cấu hình lược đồ rút gọn, bỏ khối gợi ý và chép thẳng địa chỉ, vì bộ điều hợp chỉ được huấn luyện trên định dạng prompt mặc định: chạy chúng sẽ đo độ lệch định dạng chứ không đo giá trị của từng thành phần.
+
+Mỗi cấu hình được chạy một lần với giải mã tham lam (nhiệt độ 0, hạt giống 0), nên không có phương sai giữa các lần chạy để báo cáo. Đồ án thay việc chạy lặp bằng kiểm tra tính tất định: trước khi chạy tập kiểm tra ở mỗi giai đoạn, kịch bản chạy lại cấu hình mặc định đã chốt trên tập phát triển và chỉ đi tiếp khi câu trả lời giống hệt; cả hai lần, cả 177 câu đều giống hệt, và kiểm tra hệ số 0 của bộ điều hợp cũng vậy. Mục~\ref{sec:variance} chỉ ra giới hạn của tính tất định này khi hai lần chạy khác nhau ở trạng thái ban đầu của máy chủ.
+
+Trình tự thực nghiệm, theo giờ máy (\gls{UTC}+7), như sau. Cấu hình giai đoạn 1 được chốt ngày 4/11/2026 (bước S0); 30 mẫu và 1.968 câu huấn luyện được tạo ngày 5/11 (S1--S2) và đóng băng lúc 22:42 cùng ngày (S3); tập kiểm tra của giai đoạn 1 được chạy một lần cho bảy cấu hình, từ 00:24 đến 04:18 ngày 6/11 (S4); hai mô hình được huấn luyện và chọn điểm lưu ngày 7--8/11 (S5--S6); thí nghiệm lượng tử hoá chạy ngày 8/11 (S7); và tập kiểm tra của giai đoạn 2 được chạy một lần cho bốn cấu hình, từ 22:13 ngày 8/11 đến 00:07 ngày 9/11 (S8). Ba điểm của trình tự này ảnh hưởng tới cách đọc kết quả. Thứ nhất, tập phát triển được dùng để chỉnh: sửa bộ liên kết, chọn các thành phần của cấu hình mặc định, viết hai gợi ý riêng và chọn điểm lưu, nên mọi số trên tập này lạc quan. Thứ hai, dữ liệu và cấu hình huấn luyện được đóng băng ở S3, trước khi chạy tập kiểm tra của giai đoạn 1 ở S4 (mục~\ref{sec:train-leakage}). Thứ ba, các bước từ S5 được làm sau khi đã thấy tập kiểm tra của giai đoạn 1; vì dữ liệu đã đóng băng, điều duy nhất có thể chịu ảnh hưởng là quyết định huấn luyện lại, và theo tiêu chí dừng (mục~\ref{sec:lora}) không mô hình nào được huấn luyện lại. Tập kiểm tra được chạy đúng một lần ở mỗi giai đoạn.
+
+\section{Các độ đo đánh giá}
+\label{sec:metrics}
+
+Độ đo chính là độ chính xác thực thi (\gls{EX}), cũng là độ đo chính của BIRD~\cite{li2023bird}: tỉ lệ câu hỏi mà kết quả thực thi của câu \gls{SQL} dự đoán trùng với kết quả của \gls{SQL} chuẩn. Với bộ đánh giá có cả câu \gls{NIL} và câu không hỗ trợ, đồ án tính
+\begin{equation}
+\mathrm{EX} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}\bigl[\hat{r}_i \equiv r_i\bigr],
+\label{eq:ex}
+\end{equation}
+trong đó $N$ là số câu; với câu có \gls{SQL} chuẩn, $r_i$ và $\hat{r}_i$ là kết quả thực thi của \gls{SQL} chuẩn và của \gls{SQL} dự đoán sau bước B8, mỗi câu dùng địa chỉ của chính bản ghi liên kết đã dựng prompt của nó; với câu \gls{NIL} hoặc không hỗ trợ, $r_i$ là quyết định đúng và $\hat{r}_i$ là quyết định của hệ thống. Câu trả lời được mà hệ thống từ chối bị tính sai, và ngược lại.
+
+Phép so sánh $\equiv$ trong Phương trình~\eqref{eq:ex} là lựa chọn của đồ án, không phải của BIRD: hai kết quả được so như hai multiset các dòng, nên thứ tự dòng không được xét; tên cột và thứ tự cột cũng không được xét, nhưng dự đoán phải có đúng số cột của \gls{SQL} chuẩn; số được so với sai số tương đối $10^{-6}$, để \texttt{SUM(value / 1e18)} và \texttt{SUM(value) / 1e18} không bị coi là khác nhau; và một mốc thời gian đúng nửa đêm được coi bằng ngày tương ứng. Với câu top-k, \texttt{ORDER BY} vẫn quyết định \texttt{LIMIT} giữ những dòng nào, nên tập k dòng đứng đầu được kiểm, còn thứ tự giữa chúng thì không. Bộ chấm được kiểm tra theo hai cách. Khi lấy chính \gls{SQL} chuẩn làm dự đoán, \gls{EX} bằng 1,000 trên cả hai tập. Trên tập phát triển, bọc \gls{SQL} chuẩn trong một truy vấn ngoài để đảo thứ tự và đổi tên mọi cột vẫn được chấm đúng ở cả 161 câu có \gls{SQL} chuẩn, còn đổi hệ số chia $10^{18}$ thành $10^{17}$ bị chấm sai ở cả 72 câu có hệ số này.
+
+{\emergencystretch=3em Mỗi câu sai được xếp vào một loại lỗi: không có \gls{SQL} trong câu trả lời (\nolinkurl{no_sql}), ký hiệu giữ chỗ lạ (\nolinkurl{unknown_placeholder}), không phân tích được (\texttt{parse}), không phải câu truy vấn (\nolinkurl{not_a_query}), lỗi khi thực thi (\texttt{execution}), quá thời gian (\texttt{timeout}), chạy được nhưng sai kết quả (\nolinkurl{wrong_result}), đúng kết quả nhưng thừa cột (\nolinkurl{extra_columns}), từ chối câu trả lời được (\texttt{abstained}) và quyết định sai ở câu \gls{NIL} hay không hỗ trợ (\nolinkurl{wrong_decision}). Ngoài \gls{EX} trên toàn tập, đồ án báo \gls{EX} theo nhóm, theo ngôn ngữ, theo mẫu gần và mẫu xa (mục~\ref{sec:train-templates}), theo thực thể giữ riêng (mục~\ref{sec:train-build}), và trên các câu phân biệt được từng loại lỗi (mục~\ref{sec:benchmark-split}), tức các câu mà một câu trả lời đúng chứng tỏ hệ thống đã tránh được lỗi đó.\par}
+
+Bộ liên kết được đo bằng cách so bản ghi của nó với nhãn chuẩn: precision, recall và F1 của cụm đề cập, trong đó một cụm đúng khi trùng vị trí, loại và đích; accuracy@1 và recall@5 của đích, xét ứng viên hạng nhất và năm ứng viên đầu của cụm dự đoán chồng lên mỗi cụm chuẩn không phải \gls{NIL}; tỉ lệ cụm \gls{NIL} được nhận ra; tỉ lệ cụm lớp đúng cả lớp lẫn N; precision, recall và F1 của nghĩa thuộc tính, kể cả nghĩa ngầm; và tỉ lệ câu đúng hoàn toàn khoảng thời gian và danh sách nghĩa không hỗ trợ.
+
+Hai cấu hình được so sánh trên cùng một tập câu bằng kiểm định McNemar~\cite{mcnemar1947note}, dựa trên các cặp bất đồng: $b$ là số câu cấu hình thứ nhất sai mà cấu hình thứ hai đúng, gọi là số câu tốt lên, và $c$ là số câu ngược lại, gọi là số câu xấu đi. Vì $b + c$ thường chỉ vài chục, đồ án dùng dạng chính xác của kiểm định: dưới giả thuyết hai cấu hình như nhau, $b$ tuân theo phân phối nhị thức với $b + c$ lần thử và xác suất $1/2$, và giá trị $p$ hai phía là
+\begin{equation}
+p = \min\Bigl(1,\; 2 \sum_{k=0}^{\min(b,c)} \binom{b+c}{k} \, 2^{-(b+c)}\Bigr).
+\label{eq:mcnemar}
+\end{equation}
+Mọi giá trị $p$ trong chương được tính lại theo Phương trình~\eqref{eq:mcnemar}, và một chênh lệch được coi là có ý nghĩa khi $p < 0{,}05$. Trên tập phát triển còn có ngưỡng thực nghiệm khoảng 9 câu (mục~\ref{sec:lora}), mà nguồn gốc được bàn lại ở mục~\ref{sec:variance}.
+
+\section{Kết quả liên kết thực thể và thuộc tính}
+\label{sec:res-linking}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Độ đo} & \textbf{Tập phát triển} & \textbf{Tập kiểm tra} \\
+\hline\hline
+Cụm đề cập: precision / recall / F1 & 1,000 / 1,000 / 1,000 & 0,974 / 0,990 / 0,982 \\
+Cụm đề cập: dự đoán / chuẩn / trùng & 199 / 199 / 199 & 311 / 306 / 303 \\
+Accuracy@1 của đích & 1,000 (191/191) & 0,990 (287/290) \\
+Recall@5 của đích & 1,000 (191/191) & 0,997 (289/290) \\
+Cụm NIL được nhận ra & 1,000 (8/8) & 1,000 (16/16) \\
+Cụm lớp, đúng cả lớp và N & 1,000 (28/28) & 1,000 (42/42) \\
+Nghĩa thuộc tính: precision / recall / F1 & 1,000 / 1,000 / 1,000 & 0,972 / 0,963 / 0,967 \\
+Khoảng thời gian & 1,000 (177/177) & 1,000 (328/328) \\
+Nghĩa không hỗ trợ & 1,000 (177/177) & 1,000 (328/328) \\
+\hline
+\end{tabular}
+\caption{Kết quả của bộ liên kết trên hai tập}
+\label{tab:res-linking}
+\end{table}
+
+Bảng~\ref{tab:res-linking} cho kết quả của bộ liên kết. Trên tập phát triển mọi độ đo bằng 1,000, nhưng con số này lạc quan vì tập này đã được dùng để sửa lỗi của bộ liên kết. Trên tập kiểm tra, được liên kết đúng một lần ở S4 với bộ liên kết đã đóng băng, F1 của cụm đề cập là 0,982, accuracy@1 là 0,990 và F1 của nghĩa thuộc tính là 0,967. Cả 16 câu \gls{NIL}, cả 42 cụm lớp, mọi khoảng thời gian và mọi nghĩa không hỗ trợ đều đúng, nên các câu không trả lời được luôn nhận đúng quyết định từ chối.
+
+Các lỗi trên tập kiểm tra tập trung ở vài dạng câu. Precision của cụm đề cập thấp hơn recall vì tám cụm dự đoán không khớp nhãn chuẩn, trong khi chỉ ba cụm chuẩn bị bỏ sót. Năm cụm thừa là chữ ``Rank'' trong năm câu tiếng Anh của mẫu \nolinkurl{class_top_contracts}, như ``Which 5 contracts of the major DEXs were called the most? Rank by transaction count.'': chữ viết hoa ở đầu câu thứ hai không khớp bí danh nào nên bị gom thành một cụm \gls{NIL} theo luật cuối của mục~\ref{sec:mention}, và vì câu có cụm \gls{NIL}, hệ thống từ chối cả năm câu trả lời được này ở mọi cấu hình dùng bộ liên kết. Ba cụm còn lại đúng vị trí nhưng sai loại, nên vừa là cụm thừa vừa làm sót cụm chuẩn: ``Tether Gold'' và ``Blur'' là token nhưng được đọc thành thực thể, ``Morpho'' là giao thức nhưng được đọc thành token; đây cũng là ba lỗi accuracy@1. Bộ liên kết đã đóng băng trước khi chạy tập kiểm tra, nên các lỗi này được báo cáo mà không sửa.
+
+Ở mức nghĩa thuộc tính, 37 trong 296 câu trả lời được có tập nghĩa khác nhãn chuẩn, thuộc chín mẫu. Ba nguyên nhân chiếm phần lớn: (i) trong cả 13 câu của \nolinkurl{token_largest_transfer}, từ ``lượt chuyển'' hay ``transfer'' được đọc thành phép đếm \nolinkurl{transfer_count}, trong khi câu hỏi lượt chuyển lớn nhất; (ii) câu tiếng Anh có một cụm thuộc tính khác chen giữa ``How many'' và ``transactions'', như ``How many reverted transactions'' hay ``How many blob transactions'', không nhận nghĩa đếm \nolinkurl{tx_count}, ở 5/14 câu \nolinkurl{entity_failed_calls}, 5/12 câu \nolinkurl{blob_tx_count} và 4/12 câu \nolinkurl{contract_creation_count}, trong khi các câu cùng mẫu với cách diễn đạt khác đều được đọc đúng; (iii) ở 5/13 câu \nolinkurl{token_top_receivers} có dạng ``Liệt kê 5 ví nhận nhiều X nhất \ldots{} kèm lượng'', từ ``lượng'' không được đọc thành nghĩa \nolinkurl{token_amount}. Ảnh hưởng của các lỗi này lên \gls{EX} được đo bằng cấu hình liên kết chuẩn ở mục~\ref{sec:res-ablation}.
+
+\section{Kết quả giai đoạn 1: prompting}
+\label{sec:res-phase1}
+
+\subsection{Trên tập phát triển và quá trình chọn cấu hình}
+\label{sec:res-phase1-dev}
+
+\begin{table}[!hb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|p{8.4cm}|c|c|}
+\hline
+\textbf{Bước} & \textbf{Thay đổi} & \textbf{Câu đúng} & \textbf{EX} \\
+\hline\hline
+1 & Lần chạy đầu: bộ nhớ đệm thông thường, không kiểm tra ký hiệu giữ chỗ & 129 & 0,729 \\
+2 & Thêm kiểm tra ký hiệu giữ chỗ & 146 & 0,825 \\
+3 & Thêm tiền tố cố định & 146 & 0,825 \\
+4 & Thêm quy tắc về chiều gửi và nhận vào tin nhắn hệ thống: bản dài; bản ngắn (bị bỏ) & 127; 138 & 0,718; 0,780 \\
+5 & Thêm gợi ý riêng lần 1 cho \nolinkurl{contract_called} và \nolinkurl{token_amount} & 150 & 0,847 \\
+6 & Viết lại gợi ý riêng của \nolinkurl{contract_called} & 157 & 0,887 \\
+7 & Bộ đánh giá bỏ câu hoà (cấu hình mặc định) & 159 & 0,898 \\
+\hline
+\end{tabular}
+\caption[Các bước chọn cấu hình giai đoạn 1 trên tập phát triển]{Các bước chọn cấu hình giai đoạn 1 trên tập phát triển, mô hình 3B, 177 câu. Bước 1--6 tính trên bộ đánh giá cũ, còn 4 câu hoà ở \texttt{LIMIT}; bước 4 không được giữ, bước 5 nối tiếp bước 3}
+\label{tab:p1-dev-steps}
+\end{table}
+
+Bảng~\ref{tab:p1-dev-steps} ghi các bước dẫn tới cấu hình mặc định của giai đoạn 1, đều với mô hình 3B và bản ghi của bộ liên kết. Bước 2 thêm kiểm tra ký hiệu giữ chỗ (mục~\ref{sec:generation}) và sửa được 17 câu mà không làm sai câu nào ($p < 0{,}0001$). Bước 3 không đổi \gls{EX} mà làm câu trả lời lặp lại được: không có tiền tố cố định, hai lần chạy cùng prompt cho câu trả lời đầu khác nhau ở 6/161 câu; có tiền tố cố định, hai lần chạy có và không có kiểm tra cho câu trả lời đầu giống hệt nhau ở cả 161 câu; giới hạn của tính lặp lại này được bàn ở mục~\ref{sec:variance}.
+
+Bước 4 thử sửa lỗi nhầm chiều gửi và nhận bằng một quy tắc trong tin nhắn hệ thống. Quy tắc giúp mẫu \nolinkurl{entity_top_callers}, từ 1/14 lên 6/14 với bản dài và 4/14 với bản ngắn, nhưng số câu bỏ sót ký hiệu giữ chỗ ở lần thử đầu tăng từ 21 lên 78 và 70. So với bước 3, bản dài làm 10 câu tốt lên và 29 câu xấu đi ($p = 0{,}0034$), bản ngắn 9 và 17 câu ($p = 0{,}169$); cả hai bị bỏ.
+
+Thay vào đó, bước 5 gắn gợi ý riêng vào hai nghĩa thuộc tính (mục~\ref{sec:evidence}), để gợi ý chỉ xuất hiện ở câu có nghĩa đó. Gợi ý ``per transfer; SUM it for a total'' của \nolinkurl{token_amount} đưa mẫu \nolinkurl{address_token_received} từ 3/13 lên 6/13, còn gợi ý đầu tiên của \nolinkurl{contract_called}, ``from\_address is the caller'', gần như không có tác dụng (1/14 lên 2/14). Bước 6 viết lại gợi ý này thành ``from\_address is the caller; list or count callers by from\_address'' và đưa \nolinkurl{entity_top_callers} lên 11/14, đổi lại hai câu ``tương tác với X'' của \nolinkurl{entity_distinct_callers} chuyển sang lọc theo \nolinkurl{from_address}. Cả hai bước 5 và 6 đều chưa phân biệt được về thống kê so với bước trước (10 tốt lên, 6 xấu đi, $p = 0{,}454$; 9 và 2, $p = 0{,}065$); chúng được giữ vì sửa đúng loại lỗi mà chúng nhắm tới. Bước 7 thay 4 câu hoà của mẫu \nolinkurl{entity_top_callers} (mục~\ref{sec:benchmark-split}); câu trả lời của 173 câu còn lại không đổi. Vì vậy \gls{EX} 0,898 của cấu hình mặc định là con số lạc quan.
+
+\subsection{Trên tập kiểm tra}
+\label{sec:res-phase1-test}
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{3.9cm}|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình} & \textbf{\shortstack{EX tập\\kiểm tra}} & \textbf{\shortstack{Câu trả lời\\được (296)}} & \textbf{\shortstack{Hỏi lại /\\chạy được}} & \textbf{\shortstack{Giây\\mỗi câu}} & \textbf{\shortstack{EX tập\\phát triển}} \\
+\hline\hline
+3B, mặc định & 0,768 (252) & 0,743 & 63 / 43 & 4,7 & 0,898 \\
+3B, bỏ kiểm tra ký hiệu giữ chỗ & 0,665 (218) & 0,628 & 21 / 5 & 4,3 & 0,768 \\
+3B, lược đồ rút gọn & 0,802 (263) & 0,780 & 54 / 39 & 9,7 & 0,904 \\
+3B, liên kết chuẩn & 0,790 (259) & 0,767 & 59 / 46 & 4,6 & 0,881 \\
+3B, bỏ khối gợi ý & 0,015 (5) & 0,017 & 143 / 42 & 6,0 & 0,090 \\
+3B, chép thẳng địa chỉ & 180/261 & 148/229 & 34 / 3 & 9,7 & 112/137 \\
+1,5B, mặc định & 0,613 (201) & 0,571 & 117 / 35 & 3,4 & 0,599 \\
+\hline
+\end{tabular}
+\caption[EX của giai đoạn 1 trên tập kiểm tra]{EX của giai đoạn 1 trên tập kiểm tra (328 câu, trong ngoặc là số câu đúng). Cột ``Hỏi lại / chạy được'' đếm câu được hỏi lại và câu mà lần hỏi lại chạy được; cột ``Giây mỗi câu'' tính trên câu có gọi mô hình. Cấu hình chép thẳng địa chỉ chỉ tính trên 261 câu có prompt vừa ngữ cảnh}
+\label{tab:p1-test}
+\end{table}
+
+Bảng~\ref{tab:p1-test} cho kết quả của giai đoạn 1 trên tập kiểm tra. Cấu hình mặc định với mô hình 3B đạt \gls{EX} 0,768, thấp hơn 0,13 so với 0,898 trên tập phát triển; mục~\ref{sec:discussion} phân tích khoảng cách này. Mô hình 1,5B đạt 0,613, gần với 0,599 trên tập phát triển, phù hợp với việc mọi bước chỉnh ở mục~\ref{sec:res-phase1-dev} đều đo bằng mô hình 3B. Mô hình 3B đúng thêm 63 câu mà 1,5B sai và sai 12 câu mà 1,5B đúng ($p < 0{,}0001$). Hai mô hình khác nhau chủ yếu ở loại lỗi: 1,5B có 54 câu lỗi khi thực thi và 58 câu sai kết quả, còn 3B có 13 và 51 câu.
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phần} & \textbf{Số câu} & \textbf{3B} & \textbf{3B, liên kết chuẩn} & \textbf{1,5B} \\
+\hline\hline
+A. Thực thể tập đóng & 70 & 62 & 64 & 45 \\
+B. Ví, contract có tên & 39 & 23 & 23 & 26 \\
+C. Token & 52 & 31 & 32 & 22 \\
+D. Theo lớp & 42 & 29 & 31 & 12 \\
+E. Thuộc tính nhập nhằng & 45 & 35 & 37 & 27 \\
+F. Không có tên, địa chỉ gõ sẵn & 48 & 40 & 40 & 37 \\
+G, H. NIL, không hỗ trợ & 32 & 32 & 32 & 32 \\
+\hline
+Tiếng Việt / tiếng Anh & 169 / 159 & 127 / 125 & 129 / 130 & 90 / 111 \\
+\hline
+Phân biệt được lỗi đổi chiều & 185 & 140 & 145 & 104 \\
+Phân biệt được lỗi bỏ trạng thái & 72 & 61 & 65 & 65 \\
+Phân biệt được lỗi bỏ thời gian & 195 & 150 & 153 & 116 \\
+\hline
+Mẫu gần / mẫu xa & 180 / 116 & 157 / 63 & 158 / 69 & 117 / 52 \\
+\hline
+\end{tabular}
+\caption[Số câu đúng của giai đoạn 1 trên tập kiểm tra theo phần]{Số câu đúng của giai đoạn 1 trên tập kiểm tra theo nhóm, ngôn ngữ, khả năng phân biệt lỗi và quan hệ gần với dữ liệu huấn luyện}
+\label{tab:p1-groups}
+\end{table}
+
+Bảng~\ref{tab:p1-groups} chia kết quả theo phần. Với 3B, nhóm thực thể tập đóng đạt cao nhất trong các nhóm trả lời được (62/70), còn nhóm ví, contract có tên (23/39) và nhóm token (31/52) thấp nhất, chủ yếu do các mẫu xa \nolinkurl{address_largest_eth_sent}, \nolinkurl{token_largest_transfer} và \nolinkurl{token_top_receivers} (mục~\ref{sec:weak-templates}). Cả ba cấu hình đều đúng 32/32 câu \gls{NIL} và không hỗ trợ, vì quyết định từ chối nằm hoàn toàn ở bộ liên kết. Mô hình 3B cân bằng giữa hai ngôn ngữ (0,751 và 0,786), còn 1,5B lệch rõ: 90/169 câu tiếng Việt, tức 0,533, so với 111/159 câu tiếng Anh, tức 0,698. Trên các câu phân biệt được lỗi bỏ điều kiện trạng thái, 3B đúng 61/72 câu; vì các câu này được chọn nghiêng về nơi có giao dịch thất bại mang ETH (mục~\ref{sec:benchmark-split}), tỉ lệ này không phản ánh tần suất lỗi trên câu chọn ngẫu nhiên. Dòng cuối cho mốc của giai đoạn 2: trên 13 mẫu gần, 3B đúng 157/180 câu (0,872), gần mức của tập phát triển, còn trên 9 mẫu xa chỉ đúng 63/116 câu (0,543).
+
+\subsection{Thí nghiệm bỏ thành phần}
+\label{sec:res-ablation}
+
+Các thí nghiệm bỏ thành phần được so với cấu hình mặc định trên cùng 328 câu của tập kiểm tra, trừ thí nghiệm chép thẳng địa chỉ. Thứ nhất, bỏ kiểm tra ký hiệu giữ chỗ làm \gls{EX} giảm từ 0,768 xuống 0,665; kiểm tra sửa được 34 câu và không làm sai câu nào ($p < 0{,}0001$). Ở lần thử đầu, 42 câu chạy được nhưng bỏ sót ký hiệu giữ chỗ: 41 câu viết một địa chỉ cụ thể, trong đó 37 câu chép một giá trị ví dụ có sẵn trong phần lược đồ của prompt; đây là lỗi im lặng mà chỉ kiểm tra này phát hiện được. Kết quả trên tập phát triển cùng chiều: 23 câu tốt lên, 0 câu xấu đi.
+
+Thứ hai, bỏ khối gợi ý làm \gls{EX} còn 0,015: chỉ 5 câu đúng, đều thuộc mẫu \nolinkurl{blob_tx_count}, còn 247 câu đúng ở cấu hình mặc định trở thành sai và không câu nào tốt lên ($p < 0{,}0001$). Không có khối gợi ý, mô hình không biết tên nào ứng với địa chỉ nào, và không câu nào trong 248 câu trả lời được có đích có tên là đúng. Nhưng ngay ở nhóm F, nơi câu hỏi không có tên hoặc đã chứa sẵn địa chỉ, 43/48 câu cũng sai, vì thiếu những quy ước mà khối gợi ý vẫn cung cấp: trong 43 câu sai, 14 câu thiếu điều kiện giao dịch thành công ngầm, 9 câu thiếu phép chia cho $10^{18}$ và 12 câu dùng sai cột giá gas. Cả 32 câu \gls{NIL} hay không hỗ trợ cũng sai vì không còn bước từ chối. Khối gợi ý vì vậy mang cả tên lẫn quy ước của bộ đánh giá, và không có nó, cách Text-to-SQL chỉ dựa vào lược đồ và câu hỏi gần như không trả lời đúng câu nào.
+
+Thứ ba, khi chép thẳng địa chỉ vào khối gợi ý thay cho ký hiệu giữ chỗ, 67 câu có prompt vượt ngữ cảnh và không được gửi đi: 37 câu theo lớp, 25 câu về thực thể và 5 câu nhập nhằng, đúng là các câu có tập địa chỉ lớn. Trên 261 câu còn lại, chép địa chỉ đúng 180 câu, còn ký hiệu giữ chỗ đúng 198 câu; 9 câu tốt lên và 27 câu xấu đi ($p = 0{,}0039$), nên trên tập kiểm tra ký hiệu giữ chỗ tốt hơn có ý nghĩa thống kê, ngay cả khi chỉ tính các câu mà chép địa chỉ còn gửi được cho mô hình. Có 23 câu chép địa chỉ không phân tích được, và lần hỏi lại chỉ cho 3/34 câu chạy được. Trên tập phát triển, chênh lệch cùng chiều nhưng chưa có ý nghĩa (112 so với 123 trên 137 câu; $p = 0{,}061$).
+
+Thứ tư, lược đồ rút gọn đúng 263 câu, hơn cấu hình mặc định 11 câu (20 câu tốt lên, 9 câu xấu đi), nhưng $p = 0{,}061$, nên chưa đủ để kết luận lược đồ rút gọn tốt hơn; trên tập phát triển hai cấu hình gần như bằng nhau (11 câu tốt lên, 10 câu xấu đi). Sáu trong 20 câu tốt lên thuộc mẫu \nolinkurl{address_eth_received}, nơi lược đồ đủ dẫn mô hình tới một lỗi cụ thể được phân tích ở mục~\ref{sec:discussion}. Cấu hình mặc định đã đóng băng nên được giữ nguyên; lược đồ rút gọn còn chậm gấp đôi (9,7 so với 4,7 giây mỗi câu), vì phần chung của các prompt chỉ còn tin nhắn hệ thống.
+
+Thứ năm, cấu hình liên kết chuẩn đo phần mà bộ liên kết còn thiếu. Liên kết chuẩn đạt 0,790, hơn cấu hình mặc định 0,021 với 9 câu tốt lên và 2 câu xấu đi ($p = 0{,}065$), tức chưa có ý nghĩa thống kê. Cả 9 câu tốt lên đều có bản ghi của bộ liên kết khác nhãn chuẩn, và 6 trong số đó do hai lỗi ở mục~\ref{sec:res-linking}: 3 câu bị từ chối vì chữ ``Rank'', 3 câu thiếu nghĩa \nolinkurl{tx_count}. Chia theo nghĩa thuộc tính, trên 259 câu mà bộ liên kết đọc đúng tập nghĩa, mặc định và liên kết chuẩn gần như bằng nhau (208 và 209 câu đúng); trên 37 câu đọc lệch, mặc định đúng 12 câu và liên kết chuẩn đúng 18 câu. Phần lớn lỗi còn lại của giai đoạn 1 vì vậy nằm ở bước sinh \gls{SQL}.
+
+\section{Kết quả giai đoạn 2: tinh chỉnh LoRA}
+\label{sec:res-phase2}
+
+\subsection{Huấn luyện và chọn điểm lưu}
+\label{sec:res-phase2-train}
+
+Sau vài lần chạy thử ngắn, mỗi mô hình được huấn luyện đầy đủ đúng một lần, hai epoch với 234 bước tối ưu. Mô hình 1,5B mất trung bình 65,9 giây mỗi bước, cả lần chạy trên Kaggle mất 4,46 giờ, trong đó 4,35 giờ là huấn luyện; mô hình 3B mất 116,0 giây mỗi bước, 7,79 giờ cả lần chạy và 7,65 giờ huấn luyện. Bộ nhớ \gls{GPU} được cấp phát nhiều nhất là 4,6~GB và 8,3~GB, nằm trong 16~GB của T4.
+
+Theo nhật ký huấn luyện, mất mát giảm rất nhanh: từ khoảng 0,25 ở các bước đầu xuống dưới 0,01 ở bước 17 và dưới 0,001 ở bước 24 với cả hai mô hình, và từ bước 100 trở đi nằm trong khoảng $10^{-5}$ đến $10^{-4}$. Mất mát trên tập theo dõi giảm từ 0,26 và 0,28 trước khi huấn luyện xuống $3{,}9 \cdot 10^{-5}$ và $6{,}5 \cdot 10^{-5}$ sau epoch 1, rồi còn $2{,}6 \cdot 10^{-5}$ và $5{,}9 \cdot 10^{-5}$ sau epoch 2, nên không lần chạy nào chạm điều kiện dừng sớm. Mất mát gần bằng 0 cho thấy mô hình tái tạo gần như nguyên văn câu trả lời huấn luyện; vì 98 ví dụ theo dõi sinh từ chính 30 mẫu huấn luyện, chúng không cho biết mô hình tổng quát hoá ra sao, nên điểm lưu được chọn bằng \gls{EX} trên tập phát triển.
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình} & \textbf{\shortstack{EX\\(177)}} & \textbf{\shortstack{Mẫu gần\\(123)}} & \textbf{\shortstack{Mẫu xa\\(38)}} & \textbf{\shortstack{Việt (91) /\\Anh (86)}} & \textbf{\shortstack{Thiếu ký\\hiệu giữ\\chỗ}} & \textbf{\shortstack{Hỏi\\lại}} \\
+\hline\hline
+1,5B, giai đoạn 1 & 0,599 (106) & 67 & 23 & 50 / 56 & 40 & 89 \\
+1,5B + LoRA, epoch 1 & 0,955 (169) & 123 & 30 & 83 / 86 & 0 & 4 \\
+1,5B + LoRA, epoch 2 & 0,960 (170) & 123 & 31 & 84 / 86 & 0 & 3 \\
+\hline
+3B, giai đoạn 1 & 0,898 (159) & 106 & 37 & 81 / 78 & 26 & 36 \\
+3B + LoRA, epoch 1 & 0,977 (173) & 123 & 34 & 87 / 86 & 0 & 0 \\
+3B + LoRA, epoch 2 & 0,977 (173) & 123 & 34 & 87 / 86 & 0 & 0 \\
+\hline
+\end{tabular}
+\caption[Giai đoạn 2 trên tập phát triển]{Giai đoạn 2 trên tập phát triển, cấu hình mặc định. Cột ``Thiếu ký hiệu giữ chỗ'' đếm câu có lần thử đầu chạy được nhưng bỏ sót ký hiệu giữ chỗ}
+\label{tab:p2-dev}
+\end{table}
+
+Bảng~\ref{tab:p2-dev} cho kết quả hai điểm lưu của mỗi mô hình trên tập phát triển. Với 1,5B, \gls{EX} tăng từ 0,599 lên 0,955 ở epoch 1 và 0,960 ở epoch 2; điểm lưu epoch 2 được chọn vì đúng nhiều hơn một câu. So với giai đoạn 1, điểm lưu này đúng thêm 64 câu và không sai thêm câu nào ($p < 0{,}0001$). Với 3B, \gls{EX} tăng từ 0,898 lên 0,977 ở cả hai epoch, và hai điểm lưu chỉ viết \gls{SQL} khác nhau ở 1/177 câu; theo quy tắc chọn đã chốt, khi bằng nhau thì lấy epoch 2. So với giai đoạn 1, 3B có bộ điều hợp đúng thêm 18 câu và sai thêm 4 câu ($p = 0{,}0043$), mức chênh 14 câu vượt ngưỡng dao động. Sau tinh chỉnh, 3B chỉ hơn 1,5B ba câu (4 tốt lên, 1 xấu đi, $p = 0{,}375$), nên trên tập phát triển hai mô hình chưa phân biệt được.
+
+Mức tăng nằm gần như hết ở 9 mẫu gần, nơi cả hai mô hình đạt 123/123 câu, và không còn lần thử đầu nào bỏ sót ký hiệu giữ chỗ. Ở 3 mẫu xa, 3B có bộ điều hợp còn giảm từ 37 xuống 34 câu: bốn câu tiếng Việt ``Liệt kê 5 ví gọi X nhiều nhất \ldots{} kèm số giao dịch'' của mẫu \nolinkurl{entity_top_callers} nay nhóm theo \nolinkurl{to_address} thay vì \nolinkurl{from_address}, trong khi giai đoạn 1 đúng cả bốn câu. Đây là các câu duy nhất mà 3B xấu đi trên tập phát triển, dấu hiệu đầu tiên của hiện tượng ở mục~\ref{sec:res-near-far}. Cả 19 câu nhắc tới thực thể giữ riêng đều đúng với hai mô hình sau tinh chỉnh. Các số này lạc quan, vì mẫu huấn luyện được viết khi đã thấy tập phát triển và tập này được dùng để chọn điểm lưu; phép đo đáng tin là tập kiểm tra.
+
+\subsection{Trên tập kiểm tra}
+\label{sec:res-phase2-test}
+
+\begin{table}[!hb]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình} & \textbf{\shortstack{Giai\\đoạn 1}} & \textbf{\shortstack{Giai\\đoạn 2}} & \textbf{\shortstack{Tốt lên /\\xấu đi}} & \textbf{$p$} & \textbf{\shortstack{Mẫu gần\\(180)}} & \textbf{\shortstack{Mẫu xa\\(116)}} \\
+\hline\hline
+3B, mặc định & 0,768 (252) & 0,814 (267) & 27 / 12 & 0,024 & 157 $\to$ 172 & 63 $\to$ 63 \\
+3B, bỏ kiểm tra & 0,665 (218) & 0,814 (267) & 57 / 8 & $< 0{,}0001$ & 132 $\to$ 172 & 54 $\to$ 63 \\
+3B, liên kết chuẩn & 0,790 (259) & 0,823 (270) & 26 / 15 & 0,117 & 158 $\to$ 175 & 69 $\to$ 63 \\
+1,5B, mặc định & 0,613 (201) & 0,808 (265) & 64 / 0 & $< 0{,}0001$ & 117 $\to$ 170 & 52 $\to$ 63 \\
+\hline
+\end{tabular}
+\caption[EX của giai đoạn 2 trên tập kiểm tra]{EX của giai đoạn 2 trên tập kiểm tra so với cấu hình tương ứng của giai đoạn 1 (328 câu, trong ngoặc là số câu đúng)}
+\label{tab:p2-test}
+\end{table}
+
+Bảng~\ref{tab:p2-test} so giai đoạn 2 với giai đoạn 1 trên tập kiểm tra. Với 3B, \gls{EX} tăng từ 0,768 lên 0,814: 27 câu tốt lên, 12 câu xấu đi, $p = 0{,}024$, nên theo \gls{EX} chính thức mức tăng 15 câu có ý nghĩa thống kê; mức ý nghĩa này không vững, vì nếu tính số đo phụ ở mục~\ref{sec:largest-flaw} thì còn 27 câu tốt lên và 14 câu xấu đi, $p = 0{,}060$. Với 1,5B, \gls{EX} tăng từ 0,613 lên 0,808, với 64 câu tốt lên và không câu nào xấu đi. Với liên kết chuẩn, mức tăng từ 0,790 lên 0,823 chưa có ý nghĩa ($p = 0{,}117$). Sau tinh chỉnh, hai mô hình gần như bằng nhau: 3B đúng 267 câu, 1,5B đúng 265 câu, và 1,5B không đúng câu nào mà 3B sai ($p = 0{,}5$). Mô hình 1,5B có bộ điều hợp đúng nhiều hơn 3B của giai đoạn 1, với 25 câu tốt lên và 12 câu xấu đi ($p = 0{,}047$); giá trị $p$ này sát ngưỡng, và toàn bộ phần hơn nằm ở mẫu gần (14 câu tốt lên, 1 câu xấu đi), còn ở mẫu xa hai cấu hình hoà (11 và 11 câu).
+
+Hai thành phần quan trọng của giai đoạn 1 không còn tác dụng sau tinh chỉnh. Không câu nào bỏ sót ký hiệu giữ chỗ ở lần thử đầu, nên cấu hình mặc định và cấu hình bỏ kiểm tra cho \gls{SQL} giống hệt nhau ở cả 328 câu. Vòng hỏi lại cũng không sửa được câu nào: 34 câu của 3B được hỏi lại, gồm 21 câu lỗi khi thực thi và 13 câu có ký hiệu giữ chỗ lạ, và ở cả 34 câu mô hình lặp đúng câu \gls{SQL} cũ, dù tin nhắn hỏi lại nêu loại lỗi và thông báo lỗi; ở giai đoạn 1, 43 trong 63 câu được hỏi lại chạy được sau khi hỏi lại. Khoảng cách giữa liên kết chuẩn và bộ liên kết thu hẹp từ 0,021 xuống 0,009, với 3 câu tốt lên và 0 câu xấu đi ($p = 0{,}25$). Trên 37 câu mà bộ liên kết đọc lệch nghĩa, 3B tăng từ 12 lên 15 câu (3 tốt lên, 0 xấu đi, $p = 0{,}25$), nên tuy số câu nhỏ, không thấy dấu hiệu bộ điều hợp, vốn chỉ được huấn luyện trên khối gợi ý đúng, làm mô hình kém bền hơn với nhiễu của bộ liên kết.
+
+\subsection{Mẫu gần và mẫu xa}
+\label{sec:res-near-far}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.92\linewidth]{Figure/near-far.pdf}
+\caption[EX trên tập kiểm tra theo mẫu gần và mẫu xa]{EX trên tập kiểm tra theo mẫu gần và mẫu xa, ở hai giai đoạn và hai mô hình, cấu hình mặc định}
+\label{fig:near-far}
+\end{figure}
+
+Hình~\ref{fig:near-far} tách kết quả theo quan hệ gần với dữ liệu huấn luyện. Với 3B, toàn bộ mức tăng nằm ở 13 mẫu gần: từ 157 lên 172/180 câu, với 16 câu tốt lên và 1 câu xấu đi ($p = 0{,}0003$), và \gls{EX} trên mẫu gần đạt 0,956, so với 1,000 trên 9 mẫu gần của tập phát triển. Trên 9 mẫu xa, 3B giữ đúng 63/116 câu, với 11 câu tốt lên và 11 câu xấu đi ($p = 1$). Mô hình 1,5B tăng ở cả hai phần: ở mẫu gần từ 117 lên 170 câu, ở mẫu xa từ 52 lên 63 câu (11 câu tốt lên, 0 câu xấu đi, $p = 0{,}001$); sau tinh chỉnh, cả hai mô hình cùng dừng ở 63/116 câu trên mẫu xa.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{\textbf{Mẫu xa}} & \multirow{2}{*}{\textbf{Số câu}} & \multicolumn{2}{c|}{\textbf{3B}} & \multicolumn{2}{c|}{\textbf{1,5B}} \\
+\cline{3-6}
+ & & \textbf{GĐ 1} & \textbf{GĐ 2} & \textbf{GĐ 1} & \textbf{GĐ 2} \\
+\hline\hline
+\nolinkurl{daily_avg_gas_price} & 12 & 4 & 12 & 2 & 12 \\
+\nolinkurl{entity_failed_calls} & 14 & 11 & 14 & 13 & 14 \\
+\nolinkurl{address_tx_sent_count} & 13 & 13 & 13 & 13 & 13 \\
+\nolinkurl{blob_tx_count} & 12 & 12 & 12 & 12 & 12 \\
+\nolinkurl{contract_creation_count} & 12 & 12 & 12 & 12 & 12 \\
+\hline
+\nolinkurl{token_top_receivers} & 13 & 5 & 0 & 0 & 0 \\
+\nolinkurl{address_largest_eth_sent} & 13 & 3 & 0 & 0 & 0 \\
+\nolinkurl{class_top_contracts} & 14 & 3 & 0 & 0 & 0 \\
+\nolinkurl{token_largest_transfer} & 13 & 0 & 0 & 0 & 0 \\
+\hline
+Tổng & 116 & 63 & 63 & 52 & 63 \\
+\hline
+\end{tabular}
+\caption{Số câu đúng ở chín mẫu xa của tập kiểm tra, cấu hình mặc định (GĐ: giai đoạn)}
+\label{tab:p2-far}
+\end{table}
+
+Bảng~\ref{tab:p2-far} cho thấy con số 63/116 của 3B che một sự đổi thành phần. Chín mẫu xa chia làm hai nhóm rõ rệt. Năm mẫu đầu có khung \gls{SQL} ghép được từ các thành phần đã có trong dữ liệu huấn luyện, như phép đếm hay phép trung bình trên \texttt{transactions} và nhóm theo ngày, với các điều kiện lấy nguyên văn từ khối gợi ý; ngay cả điều kiện không xuất hiện trong câu trả lời huấn luyện nào, như \texttt{transaction\_type = 3} hay \texttt{to\_address IS NULL}, cũng được chép đúng. Sau tinh chỉnh, cả hai mô hình đúng hết năm mẫu này; 3B tăng tổng cộng 11 câu ở \nolinkurl{daily_avg_gas_price} (từ 4 lên 12) và \nolinkurl{entity_failed_calls} (từ 11 lên 14, kể cả 5 câu mà bộ liên kết thiếu nghĩa \nolinkurl{tx_count}). Bốn mẫu sau cần một khung \gls{SQL} mà dữ liệu huấn luyện không có và khối gợi ý không cho, như top-k nhóm theo \nolinkurl{to_address} hay lấy một dòng lớn nhất kèm mã giao dịch; sau tinh chỉnh cả hai mô hình đúng 0 câu, và 3B mất 11 câu mà giai đoạn 1 làm đúng.
+
+\begin{figure}[!htb]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true]
+-- (a) q00314, token_top_receivers. Evidence line:
+-- "received": to_address IN {E}
+SELECT to_address, SUM(CAST(value AS DECIMAL(38,0))) / 1e6 AS amount FROM token_transfers
+WHERE token_address IN {E1} AND to_address IN {E}
+  AND block_timestamp >= TIMESTAMP '2026-09-08 00:00:00' AND block_timestamp < TIMESTAMP '2026-09-15 00:00:00'
+GROUP BY to_address ORDER BY amount DESC NULLS LAST, to_address ASC NULLS LAST LIMIT 5
+
+-- (b) q00277, address_largest_eth_sent. Both attempts:
+SELECT transaction_hash, value / 1e18 AS eth_received FROM transactions
+WHERE from_address IN {E1} AND receipt_status = 1
+  AND block_timestamp >= TIMESTAMP '2026-09-01 00:00:00' AND block_timestamp < TIMESTAMP '2026-10-01 00:00:00'
+ORDER BY eth_received DESC NULLS LAST, transaction_hash ASC NULLS LAST LIMIT 1
+-- Binder Error: Referenced column "transaction_hash" not found in FROM clause!
+
+-- (c) q00368, class_top_contracts, oracle linking:
+SELECT token_address, COUNT(*) AS tx_count FROM token_transfers
+WHERE to_address IN {E1}
+GROUP BY token_address ORDER BY tx_count DESC NULLS LAST, token_address ASC NULLS LAST LIMIT 5
+\end{lstlisting}
+\caption[SQL của 3B có bộ điều hợp ở ba mẫu xa]{SQL của 3B có bộ điều hợp ở ba mẫu xa của tập kiểm tra, lấy nguyên văn từ file dự đoán, chỉ xuống dòng lại cho dễ đọc}
+\label{fig:far-sql}
+\end{figure}
+
+Hình~\ref{fig:far-sql} cho câu \gls{SQL} thật của 3B có bộ điều hợp ở ba trong bốn mẫu này. Ở \nolinkurl{token_top_receivers}, khối gợi ý có dòng nghĩa ``received'' là \texttt{to\_address IN \{E\}}: theo cách gắn ký hiệu ở mục~\ref{sec:evidence}, nghĩa này cần một cụm mang địa chỉ, mà câu chỉ có cụm đề cập token, nên \texttt{\{E\}} giữ nguyên. Mô hình gốc không chép dòng đó, còn bộ điều hợp chép nguyên nó vào mệnh đề \texttt{WHERE} ở 12/13 câu, như ở Hình~\ref{fig:far-sql}(a), và câu bị chấm là có ký hiệu giữ chỗ lạ. Dữ liệu huấn luyện không có prompt nào như vậy, vì bộ lọc L1 loại mọi câu còn \texttt{\{E\}} chưa gắn (mục~\ref{sec:train-build}); một cách giải thích phù hợp là bộ điều hợp đã học coi mỗi dòng của khối gợi ý là một điều kiện cần chép. Sau các thực nghiệm, cách gắn ký hiệu ở mục~\ref{sec:evidence} được sửa để dòng nghĩa không còn giữ \texttt{\{E\}} khi câu không nêu địa chỉ nào; với câu xếp hạng như các câu của mẫu này, dòng ``received'' trở thành \texttt{no address is named: one row per to\_address, GROUP BY to\_address}. Quy tắc này làm đổi prompt của 12 câu \nolinkurl{token_top_receivers} và một câu \nolinkurl{ambiguous_volume} trong tập kiểm tra tháng 9 (với liên kết chuẩn là cả 13 câu \nolinkurl{token_top_receivers}), cùng 15 câu của tập kiểm tra hai tháng. Các số của chương này vẫn là của prompt cũ: tập kiểm tra không được chạy lại với prompt mới, vì đó là một thay đổi làm sau khi đã thấy kết quả của tập kiểm tra, nên chưa có số đo về tác dụng của quy tắc này.
+
+Ở \nolinkurl{address_largest_eth_sent}, \gls{SQL} chuẩn chọn cột \texttt{hash} và dùng \texttt{ORDER BY \ldots{} LIMIT 1}. Có 8/13 câu có đúng khung này nhưng gọi cột mã giao dịch là \nolinkurl{transaction_hash}, tên cột của bảng \nolinkurl{token_transfers}, như ở Hình~\ref{fig:far-sql}(b); lần hỏi lại, có kèm thông báo lỗi, lặp đúng câu cũ. Trong 1.968 câu trả lời của dữ liệu huấn luyện không có câu nào chọn cột \texttt{hash} hay \nolinkurl{transaction_hash}, và không câu nào có \texttt{LIMIT 1}; tên \nolinkurl{transaction_hash} chỉ có trong phần lược đồ của prompt, và mô hình 1,5B gốc cũng đã viết nó ở 5/13 câu. Ở \nolinkurl{class_top_contracts}, \gls{SQL} chuẩn đếm giao dịch theo \nolinkurl{to_address} trên bảng \texttt{transactions}; với liên kết chuẩn, cả 7 câu tiếng Anh nhóm theo \nolinkurl{token_address} trên bảng \nolinkurl{token_transfers}, như ở Hình~\ref{fig:far-sql}(c), trùng với khung top-k của mẫu huấn luyện ``các token mà X nhận nhiều nhất'' (60 câu), một trong hai khung top-k duy nhất của dữ liệu huấn luyện. Ở \nolinkurl{token_largest_transfer}, cả 13 câu viết \texttt{SUM}, trong đó 6 câu nhóm theo \nolinkurl{token_address} rồi lấy \texttt{LIMIT 1}.
+
+Các quan sát trên dẫn tới một nhận định về giới hạn của cách tinh chỉnh này. Bộ điều hợp học trên các mẫu chỉ dùng để huấn luyện tái tạo tốt các khung \gls{SQL} của dữ liệu huấn luyện: nó áp dụng đúng các khung đó ở mẫu gần và ở những mẫu xa ghép được từ các thành phần đã có, nhưng ở mẫu cần một khung chưa gặp, nó dùng một khung của dữ liệu huấn luyện, như top-k nhóm theo \nolinkurl{token_address} hay \texttt{SUM}, hoặc viết sai tên cột, và 3B mất cả những câu mà mô hình gốc đã trả lời đúng. Với 3B, tinh chỉnh vì vậy đổi những câu làm đúng ở mẫu xa chứ không tăng tổng số câu đúng (11 tốt lên, 11 xấu đi); với 1,5B, vốn yếu hơn ở giai đoạn 1, mẫu xa vẫn tăng 11 câu nhờ năm mẫu đầu. Theo tiêu chí dừng, các lỗi này là khung \gls{SQL} thiếu trong dữ liệu huấn luyện, không phải lỗi đường ống hay lỗi dữ liệu đã được chứng minh, nên không mô hình nào được huấn luyện lại; thêm mẫu huấn luyện cho các khung này từ đây sẽ là thay đổi sau khi đã thấy tập kiểm tra của giai đoạn 2.
+
+Phần chia theo thực thể giữ riêng kiểm tra xem bộ điều hợp có chỉ giúp những thực thể đã thấy khi huấn luyện hay không, chỉ xét mẫu gần để tách khỏi ảnh hưởng của mẫu xa. Trên 27 câu có thực thể giữ riêng, 3B tăng từ 20 lên 25 câu đúng (5 tốt lên, 0 xấu đi); trên 141 câu có đích có tên nhưng không giữ riêng, từ 125 lên 135 câu (11 và 1). Mức tăng ở câu giữ riêng không nhỏ hơn, nên không thấy dấu hiệu bộ điều hợp chỉ giúp thực thể đã thấy, điều phù hợp với thiết kế: địa chỉ đến từ khối gợi ý chứ không từ trọng số của mô hình. Số câu giữ riêng nhỏ, nên kết luận này chỉ là không thấy dấu hiệu ngược lại.
+
+\section{Ảnh hưởng của lượng tử hoá}
+\label{sec:res-quant}
+
+Bộ điều hợp được học trên trọng số 16 bit nhưng được chạy trên file \nolinkurl{Q4_K_M} đã lượng tử hoá (mục~\ref{sec:lora}). Để đo ảnh hưởng của sự lệch này, đồ án chạy mô hình 3B ở fp16 bằng Transformers trên một T4 và so với \nolinkurl{Q4_K_M} chạy bằng \texttt{llama-server} cục bộ, cả hai có và không có bộ điều hợp epoch 2, trên 161 prompt có gọi mô hình của tập phát triển, cùng bước B8, một lần thử và không kiểm tra ký hiệu giữ chỗ. Hai bản khác nhau không chỉ ở lượng tử hoá mà cả ở runtime và phần cứng, nên chênh lệch đo được là của cả ba yếu tố. Điều kiện một lần thử khiến \gls{EX} của \nolinkurl{Q4_K_M} gốc ở đây (0,768, tức 136/177 câu) thấp hơn cấu hình mặc định (0,898); hai lần chạy \nolinkurl{Q4_K_M} tái lập đúng lần thử đầu của các lần chạy trước ở cả 177 câu.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Phần} & \textbf{\nolinkurl{Q4_K_M}} & \textbf{fp16} \\
+\hline\hline
+Mô hình gốc: EX (177) & 0,768 (136) & 0,531 (94) \\
+Mô hình gốc: mẫu gần (123) / mẫu xa (38) & 89 / 31 & 48 / 30 \\
+Mô hình gốc: câu bỏ sót ký hiệu giữ chỗ (161) & 36 & 72 \\
+\hline
+Có bộ điều hợp: EX (177) & 0,977 (173) & 0,949 (168) \\
+Có bộ điều hợp: mẫu gần (123) / mẫu xa (38) & 123 / 34 & 123 / 29 \\
+Có bộ điều hợp: câu bỏ sót ký hiệu giữ chỗ (161) & 0 & 0 \\
+\hline
+\end{tabular}
+\caption[Mô hình 3B ở Q4\_K\_M và fp16 trên tập phát triển]{Mô hình 3B ở \nolinkurl{Q4_K_M} và fp16 trên tập phát triển, một lần thử, không kiểm tra ký hiệu giữ chỗ. Dòng ``bỏ sót ký hiệu giữ chỗ'' đếm câu có SQL thiếu ít nhất một ký hiệu giữ chỗ của khối gợi ý, kể cả câu không chạy được}
+\label{tab:quant}
+\end{table}
+
+Bảng~\ref{tab:quant} cho kết quả. Với mô hình gốc, \nolinkurl{Q4_K_M} đúng nhiều hơn fp16 42 câu: fp16 đúng thêm 2 câu và sai thêm 44 câu ($p < 0{,}0001$), và hai bản chỉ viết cùng một câu \gls{SQL} ở 62/161 câu. Lỗi chính của fp16 là không dùng ký hiệu giữ chỗ mà khối gợi ý đưa ra, ở 72/161 câu so với 36 câu của \nolinkurl{Q4_K_M}, phần lớn bằng cách viết một địa chỉ cụ thể vào \texttt{IN (\ldots)}; 36 trong 44 câu fp16 sai thêm thuộc kiểu này. Với bộ điều hợp, hai bản cho cùng \gls{SQL} ở 155/161 câu; fp16 sai thêm 5 câu và không đúng thêm câu nào ($p = 0{,}0625$), chênh lệch nằm trong ngưỡng dao động. Cả 5 câu đều thuộc mẫu xa \nolinkurl{entity_top_callers}, nơi fp16 có bộ điều hợp nhóm theo \nolinkurl{to_address}, cả ở câu tiếng Anh; mẫu này đúng 5/14 câu ở fp16 và 10/14 câu ở \nolinkurl{Q4_K_M}. Như vậy, trên tập phát triển, không thấy chạy bộ điều hợp học trên fp16 bằng runtime \nolinkurl{Q4_K_M} làm giảm \gls{EX}.
+
+Khoảng cách lớn giữa hai bản của mô hình gốc ngược với kỳ vọng rằng lượng tử hoá làm giảm chất lượng, và có thể đến từ runtime chứ không chỉ từ lượng tử hoá. Đồ án đưa ra một giả thuyết, chưa được kiểm chứng: prompt, khối gợi ý và hai gợi ý riêng của giai đoạn 1 đều được chỉnh trên tập phát triển bằng chính mô hình 3B \nolinkurl{Q4_K_M}, nên lợi ích của việc chỉnh gắn với runtime này; ở các lựa chọn sát nhau, như viết ký hiệu giữ chỗ hay địa chỉ, khác biệt nhỏ về số học đã đủ đổi lựa chọn của giải mã tham lam. Kiểm chứng giả thuyết này đòi hỏi chỉnh lại prompt trên fp16, việc nằm ngoài phạm vi đồ án.
+
+\section{Kết quả trên dữ liệu hai tháng}
+\label{sec:res-multi}
+
+Mục này kiểm tra xem hệ thống có giữ được kết quả khi \gls{CSDL} gồm nhiều tháng hay không, trên \gls{CSDL} và bộ đánh giá hai tháng của mục~\ref{sec:multi-month-data}. Bốn cấu hình mặc định, tức 3B và 1,5B có và không có bộ điều hợp epoch 2, được chạy lại mà không thay đổi gì; bộ điều hợp không được huấn luyện lại, nên chỉ từng thấy câu hỏi và khối gợi ý của tháng 9. So với các lần chạy ở mục~\ref{sec:res-phase1} và mục~\ref{sec:res-phase2}, chỉ dữ liệu, bộ đánh giá, khoảng thời gian ghi trong prompt và quy tắc xếp hạng thành viên của lớp theo khoảng thời gian của câu (mục~\ref{sec:class-expansion}) là khác. Trước khi chạy, 3B có bộ điều hợp được chạy lại trên prompt tập phát triển tháng 9 và cho đúng 177/177 câu trả lời của lần chạy ở mục~\ref{sec:res-phase2-train}, nên runtime không đổi; bốn cấu hình trên hai tập mất 162 phút. Kết quả các mẫu câu hỏi của tập kiểm tra đã được thấy ở hai mục trên; phần mở rộng sang nhiều tháng được làm sau đó nhưng không thành phần nào được chỉnh theo các kết quả này, nên tập kiểm tra hai tháng là một lần rút câu hỏi thứ hai trên cùng các mẫu, chứ không phải một tập kiểm tra sạch.
+
+Bộ liên kết đọc đúng khoảng thời gian ở cả 505 câu, kể cả 33 câu vắt tháng, và đúng mọi cụm lớp. F1 của cụm đề cập là 0,970 trên tập phát triển và 0,972 trên tập kiểm tra, so với 1,000 và 0,982 ở bộ tháng 9 (Bảng~\ref{tab:res-linking}). Mười một câu có cụm đề cập lệch nhãn chuẩn, thuộc ba dạng: hai câu có chữ ``Rank'' đầu câu như ở mục~\ref{sec:res-linking}; năm câu có tên vừa là giao thức vừa là token, như Uniswap, Sushi hay Morpho, bị đọc sai loại; và bốn câu có tên dài sáu hoặc bảy từ, như ``Coinbase Prime: Custody Deposit Funder 1'', vượt cửa sổ năm từ của B2 (mục~\ref{sec:mention}) nên bị cắt thành nhiều cụm, trong đó có cụm \gls{NIL}. Dạng thứ hai đã gặp ở tập kiểm tra tháng 9, với Morpho, Tether Gold và Blur; dạng cuối là một giới hạn có sẵn của bộ liên kết mà bộ tháng 9 tình cờ không chạm tới. Sáu câu thuộc dạng thứ nhất và dạng thứ ba bị từ chối ở mọi cấu hình.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\textbf{Cấu hình} & \textbf{\shortstack{Phát\\triển}} & \textbf{\shortstack{Kiểm tra\\(328)}} & \textbf{\shortstack{Kiểm tra\\tháng 9}} & \textbf{\shortstack{Tháng 9\\(114)}} & \textbf{\shortstack{Tháng 10\\(123)}} & \textbf{\shortstack{Vắt\\tháng (23)}} & \textbf{\shortstack{Không\\nêu (36)}} \\
+\hline\hline
+3B & 0,910 & 0,771 (253) & 0,768 & 88 & 94 & 17 & 22 \\
+3B + bộ điều hợp & 0,966 & 0,808 (265) & 0,814 & 95 & 100 & 18 & 20 \\
+1,5B & 0,650 & 0,662 (217) & 0,613 & 78 & 78 & 12 & 17 \\
+1,5B + bộ điều hợp & 0,955 & 0,799 (262) & 0,808 & 93 & 100 & 17 & 20 \\
+\hline
+\end{tabular}
+\caption[EX của bốn cấu hình trên bộ đánh giá hai tháng]{EX của bốn cấu hình trên bộ đánh giá hai tháng (trong ngoặc là số câu đúng; tập phát triển có 177 câu), so với tập kiểm tra tháng 9 ở Bảng~\ref{tab:p1-test} và Bảng~\ref{tab:p2-test}. Bốn cột cuối đếm số câu đúng của tập kiểm tra theo khoảng thời gian mà câu hỏi, chỉ tính câu có SQL chuẩn; cột cuối là câu không nêu thời gian, hỏi trên cả hai tháng}
+\label{tab:res-multi}
+\end{table}
+
+Bảng~\ref{tab:res-multi} cho \gls{EX} của bốn cấu hình. Trên tập kiểm tra, \gls{EX} của ba cấu hình gần với lần chạy tháng 9: 0,771 so với 0,768 với 3B, 0,808 so với 0,814 với 3B có bộ điều hợp và 0,799 so với 0,808 với 1,5B có bộ điều hợp; riêng 1,5B gốc cao hơn, 0,662 so với 0,613. Xét theo từng mẫu của tập kiểm tra, số câu đúng của hai cấu hình có bộ điều hợp chênh với lần chạy tháng 9 nhiều nhất 1 câu ở mỗi mẫu, và bốn mẫu cần khung \gls{SQL} chưa gặp (mục~\ref{sec:res-near-far}) vẫn không có câu nào đúng. \gls{EX} trên tập phát triển, 0,966 và 0,955 với hai cấu hình có bộ điều hợp, là lạc quan, vì tập này cùng mẫu với tập phát triển tháng 9 đã dùng để chỉnh và chọn điểm lưu.
+
+Mô hình dùng đúng khoảng thời gian mà khối gợi ý đưa ra. Ở cả bốn cấu hình, các câu \gls{SQL} viết cho câu có thời gian đều chép đúng hai mốc của dòng điều kiện thời gian, kể cả ở các khoảng vắt tháng, trừ một câu của 1,5B gốc hỏi tuần cuối tháng 10: mốc cuối 1/11 bị đổi thành 31/10, trong một câu \gls{SQL} cũng sai cả khung. Những câu có thời gian mà kết quả không chứa mốc ngày nào là câu bị từ chối do lỗi liên kết, câu \gls{SQL} hỏng cú pháp vì bị cắt giữa chừng, và một câu của 1,5B có bộ điều hợp chép dòng gợi ý chưa gắn ký hiệu giữ chỗ. Ở 67 câu không nêu thời gian, không cấu hình nào tự thêm điều kiện ngày.
+
+Khác biệt giữa các khoảng thời gian ở Bảng~\ref{tab:res-multi} đến từ thành phần mẫu câu hỏi của mỗi khoảng chứ không từ tháng. Ở các mẫu gần, 3B có bộ điều hợp đúng 63/68 câu về tháng 9, 79/82 câu về tháng 10, 11/11 câu vắt tháng và 17/19 câu không nêu thời gian. Nhóm câu không nêu thời gian thấp nhất, và là nhóm duy nhất mà bộ điều hợp làm 3B kém đi, từ 22 xuống 20 câu, vì do rút ngẫu nhiên, 14 trong 36 câu của nhóm thuộc bốn mẫu mà cả hai mô hình có bộ điều hợp đều không làm đúng câu nào; cả 5 câu mà bộ điều hợp làm hỏng ở nhóm này thuộc ba trong bốn mẫu đó. Năm câu vắt tháng của tập kiểm tra mà 3B có bộ điều hợp làm sai cũng đều thuộc bốn mẫu này, cụ thể là \nolinkurl{token_top_receivers}, \nolinkurl{token_largest_transfer} và \nolinkurl{class_top_contracts}.
+
+Mức tăng nhờ tinh chỉnh có cùng hình dạng như ở mục~\ref{sec:res-phase2}. Với 3B, mẫu gần tăng từ 155 lên 170/180 câu và mẫu xa giảm từ 66 xuống 63/116 câu, so với 157 lên 172 và 63 giữ nguyên ở tháng 9; với 1,5B, mẫu gần tăng từ 127 lên 167 và mẫu xa từ 58 lên 63, với 48 câu tốt lên và 3 câu xấu đi ($p < 0{,}0001$). Với 3B, 26 câu tốt lên và 14 câu xấu đi ($p = 0{,}081$), nên trên lần rút câu hỏi này mức tăng của 3B chưa có ý nghĩa thống kê, phù hợp với nhận xét ở mục~\ref{sec:res-phase2-test} rằng mức ý nghĩa ở tháng 9 không vững; phần khác với tháng 9 nằm ở mẫu xa, nơi 3B gốc đúng nhiều hơn 3 câu. Sau tinh chỉnh, 3B và 1,5B vẫn gần như bằng nhau: 3B đúng thêm 3 câu, còn 1,5B không đúng câu nào mà 3B sai ($p = 0{,}25$). Như vậy, trên dữ liệu hai tháng, không thấy loại lỗi mới nào gắn với việc có nhiều tháng, và các kết luận về bốn cấu hình mặc định ở mục~\ref{sec:res-phase1} và mục~\ref{sec:res-phase2} vẫn đứng, trừ mức ý nghĩa vốn đã không vững của mức tăng ở 3B; các thí nghiệm bỏ thành phần và thí nghiệm lượng tử hoá không được chạy lại trên dữ liệu hai tháng.
+
+\section{Phân tích lỗi và thảo luận}
+\label{sec:discussion}
+
+\subsection{Các mẫu yếu nhất}
+\label{sec:weak-templates}
+
+Ở giai đoạn 1, các mẫu yếu nhất của 3B đều là mẫu xa (Bảng~\ref{tab:p2-far}), và nguyên nhân thấy được trong \gls{SQL} thật. Ở \nolinkurl{daily_avg_gas_price} (4/12), 7 trong 8 câu sai nhóm theo ngày nhưng không chọn cột ngày, nên kết quả thiếu một cột so với \gls{SQL} chuẩn. Ở \nolinkurl{token_top_receivers} (5/13), 5 câu tiếng Việt cộng lượng token mà không chia cho $10^{\mathit{decimals}}$, đúng là 5 câu mà bộ liên kết thiếu nghĩa \nolinkurl{token_amount} (mục~\ref{sec:res-linking}), còn 3 câu tiếng Anh đặt ký hiệu giữ chỗ của token vào điều kiện \nolinkurl{to_address}. Ở \nolinkurl{class_top_contracts} (3/14), 5 câu bị từ chối vì chữ ``Rank'' và 6 câu nối thêm bảng \texttt{contracts} rồi đếm theo cột địa chỉ của bảng này. Hai mẫu ``lớn nhất'' chịu thêm lỗi của \gls{SQL} chuẩn ở mục~\ref{sec:largest-flaw}; riêng \nolinkurl{token_largest_transfer} đúng 0/13 câu ở mọi cấu hình của cả hai giai đoạn, kể cả liên kết chuẩn: ngoài nghĩa đếm thừa của bộ liên kết, ở giai đoạn 1 mô hình 3B tính \texttt{SUM} ở 8/13 câu, trong đó 5 câu cộng thẳng cột chuỗi \texttt{value} và lỗi khi thực thi, còn 2 câu tiếng Anh chỉ hỏi số lượng dùng \texttt{MAX} và có đúng số lượng nhưng thiếu mã giao dịch.
+
+\begin{figure}[!htb]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true]
+-- (a) q00248, address_eth_received, 3B phase 1. Both attempts:
+SELECT SUM(value / 1e18) AS total_eth_received
+FROM transactions
+WHERE to_address IN (
+  SELECT address
+  FROM contracts
+  WHERE name = 'Uniswap V2: Router 2'
+)
+AND block_timestamp >= TIMESTAMP '2026-09-04 00:00:00'
+AND block_timestamp < TIMESTAMP '2026-09-11 00:00:00'
+AND receipt_status = 1
+-- Binder Error: Referenced column "name" not found in FROM clause!
+
+-- (b) q00411, ambiguous_users, 3B phase 1:
+SELECT COUNT(DISTINCT from_address) AS number_of_users
+FROM transactions
+WHERE block_timestamp >= TIMESTAMP '2026-09-15 00:00:00' AND block_timestamp < TIMESTAMP '2026-09-22 00:00:00'
+  AND from_address IN {E1}
+\end{lstlisting}
+\caption[Hai lỗi của giai đoạn 1 ở mẫu gần]{Hai lỗi của mô hình 3B ở giai đoạn 1 trên mẫu gần của tập kiểm tra, lấy nguyên văn từ file dự đoán}
+\label{fig:p1-sql}
+\end{figure}
+
+Ở mẫu gần, hai mẫu yếu nhất chiếm 13 trong 23 câu sai của 3B. Ở \nolinkurl{address_eth_received}, 3B chỉ đúng 7/13 câu: ở cả 6 câu sai, mô hình bỏ qua \texttt{\{E1\}} và viết truy vấn con tìm địa chỉ theo tên ví hay contract, như ``Uniswap V2: Router 2'', trong cột \texttt{name} của bảng \texttt{contracts}, cột không tồn tại, như ở Hình~\ref{fig:p1-sql}(a), và lần hỏi lại lặp đúng câu cũ. Lược đồ rút gọn không có bảng \texttt{contracts} nên tránh được lỗi này, và đây là nguồn của 6/20 câu tốt lên ở mục~\ref{sec:res-ablation}; giai đoạn 2 cũng đúng 13/13 câu. Ở \nolinkurl{ambiguous_users}, 3B đúng 8/15 câu: với câu ``Số người dùng của OP Mainnet trong tuần thứ 3 tháng 9 là bao nhiêu?'', mô hình lọc \texttt{from\_address IN \{E1\}}, tức đếm các địa chỉ của chính OP Mainnet, thay vì các địa chỉ gọi tới nó, như ở Hình~\ref{fig:p1-sql}(b); 7 câu sai đều thuộc kiểu này. Sau tinh chỉnh, mẫu này vẫn là mẫu gần yếu nhất (9/15), nhưng lỗi đổi thành lọc \nolinkurl{token_address} trên bảng \texttt{transactions} ở 5 câu.
+
+\subsection{Lỗi của SQL chuẩn ở hai mẫu ``lớn nhất''}
+\label{sec:largest-flaw}
+
+Bộ đánh giá có một lỗi đã biết và được giữ nguyên (mục~\ref{sec:benchmark-split}). \gls{SQL} chuẩn của \nolinkurl{address_largest_eth_sent} và \nolinkurl{token_largest_transfer} trả về mã giao dịch, kèm chỉ số sự kiện với lượt chuyển token, cùng với số lượng. Điều này đúng với 16/26 câu hỏi ``giao dịch nào'' hay ``lượt nào'', nhưng 10 câu còn lại chỉ hỏi số lượng, như ``What was the largest ETH amount that CoinSpot 4 sent in one transaction on September 23?''. Vì \gls{EX} đòi đúng số cột của \gls{SQL} chuẩn, một câu trả lời chỉ có đúng số lượng vẫn bị chấm sai. Để biết lỗi này ảnh hưởng tới đâu, đồ án tính một số đo phụ: chạy lại \gls{SQL} dự đoán của 10 câu đó và tính là đúng nếu kết quả có một cột bằng số lượng của \gls{SQL} chuẩn. Theo số đo phụ, 3B có đúng số lượng ở 5 trong 10 câu ở giai đoạn 1 và ở 3 câu ở giai đoạn 2; nếu tính các câu này là đúng, \gls{EX} của 3B là 0,784 ở giai đoạn 1 và 0,823 ở giai đoạn 2, của 1,5B là 0,628 và 0,823, và của liên kết chuẩn là 0,802 và 0,832. Số đo phụ làm thay đổi một kết luận: vì giai đoạn 1 có đúng số lượng ở hai câu \nolinkurl{token_largest_transfer} mà giai đoạn 2 tính \texttt{SUM}, mức tăng của 3B còn 27 câu tốt lên và 14 câu xấu đi, $p = 0{,}060$, không còn có ý nghĩa ở mức 0,05; mức tăng của 1,5B (64 và 0 câu) và phần hơn của 1,5B có bộ điều hợp so với 3B của giai đoạn 1 (25 và 12 câu, $p = 0{,}047$) không đổi. Số chính thức của đồ án vẫn là \gls{EX} ở các bảng trên, nhưng mức ý nghĩa của mức tăng ở 3B cần được đọc cùng lưu ý này.
+
+\subsection{Dao động giữa các lần chạy và độ nhạy với cách viết prompt}
+\label{sec:variance}
+
+Mô hình 3B nhạy với những thay đổi nhỏ của prompt. Một câu quy tắc thêm vào tin nhắn hệ thống ở bước 4 của Bảng~\ref{tab:p1-dev-steps} đã đổi kết quả của 39 câu và làm số câu bỏ sót ký hiệu giữ chỗ tăng gần bốn lần; một lần viết lại gợi ý riêng ở bước 6 đổi kết quả của 11 câu.
+
+Ngoài cách viết prompt, kết quả còn dao động giữa các lần chạy. Trên tập phát triển, cấu hình mặc định và cấu hình liên kết chuẩn có prompt khác nhau ở 28/161 câu, và chỉ khác ở đoạn trích cụm từ hay thứ tự của các dòng nghĩa thuộc tính, vậy mà 9 câu đổi kết quả, 3 câu tốt lên và 6 câu xấu đi; con số này là nguồn của ngưỡng dao động khoảng 9 câu. Nhưng 7 trong 9 câu đó có prompt giống hệt nhau ở hai cấu hình, và trong 133 câu có prompt giống hệt, 24 câu có câu trả lời đầu khác nhau, nên dao động này chủ yếu không do cách viết prompt. Lần chạy liên kết chuẩn trên tập phát triển đi ngay sau lần chạy chép thẳng địa chỉ trong cùng phiên máy chủ, với phần chung của prompt khác nhau (4.155 so với 4.195 token). Giả thuyết của đồ án, chưa được kiểm chứng riêng, là bộ nhớ đệm của tiền tố khi đó được tính theo một cách chia khác, nên các phép tính dấu phẩy động (mục~\ref{sec:generation}) cho kết quả hơi khác, đủ đổi lựa chọn của giải mã tham lam. Trên tập kiểm tra, lần chạy liên kết chuẩn của mỗi giai đoạn đi ngay sau một lần chạy có cùng phần chung, và 201/201 câu có prompt giống hệt cho câu trả lời giống hệt. Vì vậy chênh lệch giữa liên kết chuẩn và cấu hình mặc định trên tập kiểm tra đến từ chính các prompt khác nhau, còn trên tập phát triển, các chênh lệch dưới khoảng 9 câu không nên được coi là khác biệt. Ngưỡng này đếm số câu đổi kết quả, trong khi chênh lệch ròng giữa hai lần chạy trên chỉ là 3 câu, nên khi áp cho chênh lệch ròng, như ở mục~\ref{sec:res-phase2-train} và mục~\ref{sec:res-quant}, nó là một ngưỡng thận trọng.
+
+\subsection{Từ tập phát triển sang tập kiểm tra}
+\label{sec:dev-test-gap}
+
+Với 3B, \gls{EX} giảm 0,130 từ tập phát triển sang tập kiểm tra ở giai đoạn 1 và 0,163 ở giai đoạn 2; với 1,5B có bộ điều hợp, mức giảm là 0,153. Hai yếu tố có thể giải thích khoảng cách này: tập phát triển đã được nhìn khi chỉnh, và tập kiểm tra có những mẫu cần kỹ năng mà tập phát triển và dữ liệu huấn luyện không có. Tính trên câu trả lời được, ở giai đoạn 1, \gls{EX} của 3B là 0,862 ở mẫu gần của tập phát triển và 0,872 ở mẫu gần của tập kiểm tra, nhưng 0,974 ở mẫu xa của tập phát triển và chỉ 0,543 ở mẫu xa của tập kiểm tra; ở giai đoạn 2, các tỉ lệ tương ứng là 1,000 và 0,956 ở mẫu gần, 0,895 và 0,543 ở mẫu xa. Phần lớn khoảng cách vì vậy nằm ở các mẫu xa của tập kiểm tra, dù đây là các mẫu khác nhau giữa hai tập. Mô hình 1,5B ở giai đoạn 1 không giảm (0,599 trên tập phát triển, 0,613 trên tập kiểm tra), phù hợp với việc mọi bước chỉnh đều đo bằng 3B.
+
+\subsection{Các yếu tố đe doạ tính hợp lệ}
+\label{sec:threats}
+
+Về tính hợp lệ bên trong, các kết quả chịu tám hạn chế đã biết: (i) tập phát triển đã được dùng để chỉnh và chọn điểm lưu, nên các kết luận dựa trên tập kiểm tra; (ii) mẫu huấn luyện được viết khi đã thấy tập phát triển, và chín mẫu huấn luyện gần tập kiểm tra được giữ có chủ đích, nên kết quả được tách theo mẫu gần và mẫu xa; (iii) giai đoạn 2 chạy sau khi đã thấy tập kiểm tra của giai đoạn 1, dù dữ liệu huấn luyện đã đóng băng và không mô hình nào được huấn luyện lại, và không có tập kiểm tra sạch thứ hai: tập kiểm tra hai tháng ở mục~\ref{sec:res-multi} là một lần rút câu hỏi mới nhưng trên cùng các mẫu đã thấy kết quả; (iv) ưu tiên mềm khi chọn câu (mục~\ref{sec:benchmark-split}) làm kết quả về lỗi bỏ điều kiện trạng thái không phản ánh câu hỏi chọn ngẫu nhiên; (v) mỗi cấu hình chạy một lần, và trên tập phát triển có dao động khoảng 9 câu giữa các lần chạy (mục~\ref{sec:variance}); (vi) bộ chấm dùng quy ước riêng của đồ án, và \gls{SQL} chuẩn của hai mẫu ``lớn nhất'' có lỗi (mục~\ref{sec:largest-flaw}); (vii) \gls{SQL} chuẩn và câu dự đoán dùng cùng tập địa chỉ của \gls{KB}, nên \gls{EX} không phát hiện được địa chỉ mà \gls{KB} bỏ sót; (viii) các phép kiểm định McNemar không được hiệu chỉnh cho so sánh bội, nên $p$ sát ngưỡng như 0,024 cần đọc thận trọng.
+
+Về tính hợp lệ bên ngoài, bộ đánh giá do chính đồ án xây dựng, và câu hỏi được sinh từ 40 mẫu câu hỏi chứ không phải câu hỏi thật của người dùng, nên cách diễn đạt hẹp hơn thực tế; lỗi ``Rank'' cho thấy chỉ một cách viết khác thường cũng đủ làm bộ liên kết từ chối. Dữ liệu chỉ có hai tháng của một chuỗi khối, các thực nghiệm chính chỉ dùng một tháng, và bộ điều hợp chỉ được huấn luyện trên câu hỏi về tháng 9, \gls{KB} chỉ gồm 169 thực thể đã duyệt, và chỉ hai mô hình nhỏ cùng một họ được thử. Các kết luận vì vậy chỉ áp cho phạm vi này.
+
+Tóm lại, trên tập kiểm tra 328 câu, với mỗi cấu hình chạy một lần: bộ liên kết đạt F1 0,982, với lỗi chính là chữ ``Rank'' đầu câu; ở giai đoạn 1, khối gợi ý là thành phần quyết định và ký hiệu giữ chỗ tốt hơn chép thẳng địa chỉ, còn lược đồ rút gọn và liên kết chuẩn chưa khác cấu hình mặc định có ý nghĩa thống kê; ở giai đoạn 2, tinh chỉnh \gls{LoRA} đưa 1,5B từ 0,613 lên 0,808, ngang 3B có bộ điều hợp (0,814), còn mức tăng của 3B từ 0,768 có ý nghĩa thống kê chưa vững và nằm hoàn toàn ở mẫu gần. Ở các mẫu cần một khung \gls{SQL} chưa gặp, bộ điều hợp dùng khung của dữ liệu huấn luyện, viết sai tên cột hoặc chép dòng gợi ý chưa gắn ký hiệu; trên tập phát triển, không thấy lượng tử hoá làm giảm \gls{EX} của bộ điều hợp. Trên bộ đánh giá hai tháng, \gls{EX} kiểm tra của ba cấu hình gần với tháng 9 và của 1,5B gốc cao hơn, mô hình gần như luôn chép đúng khoảng thời gian của khối gợi ý, và mức tăng nhờ tinh chỉnh vẫn nằm ở mẫu gần, nhưng mức tăng của 3B chưa có ý nghĩa thống kê ($p = 0{,}081$). Chương~\ref{chap:conclusion} tổng kết các đóng góp, hạn chế và hướng phát triển rút ra từ các kết quả này.
+
+\end{document}

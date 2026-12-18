@@ -1,0 +1,1521 @@
+{
+ "repo": "eth-nl2sql",
+ "oct": {
+  "rows": {
+   "blocks": 222451,
+   "transactions": 55365081,
+   "token_transfers": 130611631,
+   "contracts": 349803,
+   "tokens": 106146,
+   "amended_tokens": 106146
+  },
+  "total_rows": 186761258,
+  "files": 66,
+  "billed_gb": 94.3,
+  "parity_gb": 27.6,
+  "total_gb": 121.9,
+  "completed_at": "2026-11-16T17:10:31+00:00"
+ },
+ "sept_extract": {
+  "rows": {
+   "blocks": 215033,
+   "transactions": 56880856,
+   "token_transfers": 103638134,
+   "contracts": 309264,
+   "tokens": 95473,
+   "amended_tokens": 95473
+  },
+  "total_rows": 161234233,
+  "files": 64,
+  "billed_gb": 82.2,
+  "parity_gb": 23.8,
+  "total_gb": 106.0,
+  "completed_at": "2026-10-31T15:23:36+00:00"
+ },
+ "db": {
+  "rows": {
+   "blocks": 437484,
+   "transactions": 112245937,
+   "token_transfers": 234249765,
+   "contracts": 560020,
+   "tokens": 156178,
+   "amended_tokens": 156178
+  },
+  "total_rows": 347805562,
+  "sept_rows": {
+   "blocks": 215033,
+   "transactions": 56880856,
+   "token_transfers": 103638134,
+   "contracts": 309264,
+   "tokens": 95473,
+   "amended_tokens": 95473
+  },
+  "window": [
+   "2026-09-01",
+   "2026-11-01"
+  ],
+  "foreign_key_violations": {
+   "transactions.block_number -> blocks.number": 0,
+   "token_transfers.block_number -> blocks.number": 0,
+   "token_transfers.transaction_hash -> transactions.hash": 0
+  },
+  "link": {
+   "entities": 169,
+   "entity_addresses": 43717,
+   "entity_aliases": 47535,
+   "entity_classes": 21,
+   "property_phrases": 146,
+   "property_senses": 36,
+   "token_stats": 156178
+  },
+  "duckdb": "2.0.0",
+  "built_at": "2026-11-16T18:18:49+00:00",
+  "bytes": 22430887936,
+  "build_minutes": "25:53",
+  "sources": 130
+ },
+ "benchmark": {
+  "seed": 20261118,
+  "split_seed": 20261101,
+  "class_rank": "question",
+  "data_window": [
+   "2026-09-01",
+   "2026-11-01"
+  ],
+  "created": "2026-11-19",
+  "rejected": {
+   "empty result": 42,
+   "no token received by this target": 20,
+   "duplicate question": 3
+  },
+  "rejected_total": 65,
+  "dev": {
+   "questions": 177,
+   "templates": 14,
+   "lang": {
+    "vi": 91,
+    "en": 86
+   },
+   "with_sql": 161,
+   "strata": {
+    "september": 62,
+    "all_data": 31,
+    "october": 62,
+    "across": 6
+   },
+   "first_id": "m00001"
+  },
+  "test": {
+   "questions": 328,
+   "templates": 26,
+   "lang": {
+    "vi": 169,
+    "en": 159
+   },
+   "with_sql": 296,
+   "strata": {
+    "all_data": 36,
+    "september": 114,
+    "october": 123,
+    "across": 23
+   },
+   "first_id": "m00178"
+  },
+  "strata_all": {
+   "september": 176,
+   "all_data": 67,
+   "october": 185,
+   "across": 29
+  }
+ },
+ "selfcheck": {
+  "dev": {
+   "ex": 1.0,
+   "ex_extra_columns_ok": 1.0,
+   "correct": 177,
+   "questions": 177
+  },
+  "test": {
+   "ex": 1.0,
+   "ex_extra_columns_ok": 1.0,
+   "correct": 328,
+   "questions": 328
+  }
+ },
+ "linking": {
+  "multi": {
+   "dev": {
+    "mentions_strict": {
+     "precision": 0.956,
+     "recall": 0.985,
+     "f1": 0.97,
+     "tp": 196,
+     "pred": 205,
+     "gold": 199
+    },
+    "entity_accuracy_at_1": {
+     "accuracy": 0.984,
+     "hits": 188,
+     "total": 191
+    },
+    "class_accuracy": {
+     "accuracy": 1.0,
+     "hits": 28,
+     "total": 28
+    },
+    "properties": {
+     "precision": 0.998,
+     "recall": 0.995,
+     "f1": 0.997,
+     "tp": 430,
+     "pred": 431,
+     "gold": 432
+    },
+    "time_accuracy": {
+     "accuracy": 1.0,
+     "hits": 177,
+     "total": 177
+    },
+    "nil_accuracy": {
+     "accuracy": 1.0,
+     "hits": 8,
+     "total": 8
+    }
+   },
+   "test": {
+    "mentions_strict": {
+     "precision": 0.965,
+     "recall": 0.98,
+     "f1": 0.972,
+     "tp": 300,
+     "pred": 311,
+     "gold": 306
+    },
+    "entity_accuracy_at_1": {
+     "accuracy": 0.979,
+     "hits": 284,
+     "total": 290
+    },
+    "class_accuracy": {
+     "accuracy": 1.0,
+     "hits": 42,
+     "total": 42
+    },
+    "properties": {
+     "precision": 0.96,
+     "recall": 0.957,
+     "f1": 0.958,
+     "tp": 715,
+     "pred": 745,
+     "gold": 747
+    },
+    "time_accuracy": {
+     "accuracy": 1.0,
+     "hits": 328,
+     "total": 328
+    },
+    "nil_accuracy": {
+     "accuracy": 1.0,
+     "hits": 16,
+     "total": 16
+    }
+   }
+  },
+  "sept": {
+   "dev": {
+    "mentions_strict": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 199,
+     "pred": 199,
+     "gold": 199
+    },
+    "entity_accuracy_at_1": {
+     "accuracy": 1.0,
+     "hits": 191,
+     "total": 191
+    },
+    "class_accuracy": {
+     "accuracy": 1.0,
+     "hits": 28,
+     "total": 28
+    },
+    "properties": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 432,
+     "pred": 432,
+     "gold": 432
+    },
+    "time_accuracy": {
+     "accuracy": 1.0,
+     "hits": 177,
+     "total": 177
+    },
+    "nil_accuracy": {
+     "accuracy": 1.0,
+     "hits": 8,
+     "total": 8
+    }
+   },
+   "test": {
+    "mentions_strict": {
+     "precision": 0.974,
+     "recall": 0.99,
+     "f1": 0.982,
+     "tp": 303,
+     "pred": 311,
+     "gold": 306
+    },
+    "entity_accuracy_at_1": {
+     "accuracy": 0.99,
+     "hits": 287,
+     "total": 290
+    },
+    "class_accuracy": {
+     "accuracy": 1.0,
+     "hits": 42,
+     "total": 42
+    },
+    "properties": {
+     "precision": 0.972,
+     "recall": 0.963,
+     "f1": 0.967,
+     "tp": 719,
+     "pred": 740,
+     "gold": 747
+    },
+    "time_accuracy": {
+     "accuracy": 1.0,
+     "hits": 328,
+     "total": 328
+    },
+    "nil_accuracy": {
+     "accuracy": 1.0,
+     "hits": 16,
+     "total": 16
+    }
+   }
+  }
+ },
+ "linking_errors": {
+  "dev": [
+   {
+    "id": "m00050",
+    "template": "address_eth_sent",
+    "kind": "long_name",
+    "gold": [
+     "Coinbase Prime: Custody Deposit Funder 1"
+    ],
+    "pred": [
+     [
+      "Coinbase Prime",
+      "entity"
+     ],
+     [
+      "1",
+      "token"
+     ],
+     [
+      "Deposit Funder",
+      "nil"
+     ],
+     [
+      "Custody",
+      "nil"
+     ]
+    ],
+    "gold_words": [
+     6
+    ]
+   },
+   {
+    "id": "m00086",
+    "template": "token_daily_transfers",
+    "kind": "long_name",
+    "gold": [
+     "Wrapped liquid staked Ether 2.0"
+    ],
+    "pred": [
+     [
+      "liquid staked Ether 2.0",
+      "token"
+     ],
+     [
+      "Wrapped",
+      "nil"
+     ]
+    ],
+    "gold_words": [
+     6
+    ]
+   },
+   {
+    "id": "m00112",
+    "template": "class_token_received",
+    "kind": "long_name",
+    "gold": [
+     "SPDR S&P 500 ETF (Ondo Tokenized)"
+    ],
+    "pred": [
+     [
+      "SPDR S&P 500 ETF",
+      "nil"
+     ],
+     [
+      "Tokenized",
+      "nil"
+     ],
+     [
+      "Ondo",
+      "entity"
+     ]
+    ],
+    "gold_words": [
+     7
+    ]
+   }
+  ],
+  "test": [
+   {
+    "id": "m00253",
+    "template": "address_eth_received",
+    "kind": "long_name",
+    "gold": [
+     "Across Protocol: Ethereum Spoke Pool V2"
+    ],
+    "pred": [
+     [
+      "V2",
+      "nil"
+     ],
+     [
+      "Across Protocol",
+      "entity"
+     ],
+     [
+      "Pool",
+      "token"
+     ],
+     [
+      "Ethereum Spoke",
+      "nil"
+     ]
+    ],
+    "gold_words": [
+     6
+    ]
+   },
+   {
+    "id": "m00313",
+    "template": "token_top_receivers",
+    "kind": "type",
+    "gold": [
+     "SHIBA INU"
+    ],
+    "pred": [
+     [
+      "SHIBA INU",
+      "entity"
+     ]
+    ],
+    "gold_words": [
+     2
+    ]
+   },
+   {
+    "id": "m00368",
+    "template": "class_top_contracts",
+    "kind": "rank",
+    "gold": [],
+    "pred": [
+     [
+      "Rank",
+      "nil"
+     ]
+    ],
+    "gold_words": []
+   },
+   {
+    "id": "m00374",
+    "template": "class_top_contracts",
+    "kind": "rank",
+    "gold": [],
+    "pred": [
+     [
+      "Rank",
+      "nil"
+     ]
+    ],
+    "gold_words": []
+   },
+   {
+    "id": "m00385",
+    "template": "ambiguous_volume",
+    "kind": "type",
+    "gold": [
+     "Morpho"
+    ],
+    "pred": [
+     [
+      "Morpho",
+      "token"
+     ]
+    ],
+    "gold_words": [
+     1
+    ]
+   },
+   {
+    "id": "m00396",
+    "template": "ambiguous_times",
+    "kind": "type",
+    "gold": [
+     "Balancer"
+    ],
+    "pred": [
+     [
+      "Balancer",
+      "token"
+     ]
+    ],
+    "gold_words": [
+     1
+    ]
+   },
+   {
+    "id": "m00397",
+    "template": "ambiguous_times",
+    "kind": "type",
+    "gold": [
+     "Sushi"
+    ],
+    "pred": [
+     [
+      "Sushi",
+      "token"
+     ]
+    ],
+    "gold_words": [
+     1
+    ]
+   },
+   {
+    "id": "m00413",
+    "template": "ambiguous_users",
+    "kind": "type",
+    "gold": [
+     "Uniswap"
+    ],
+    "pred": [
+     [
+      "Uniswap",
+      "entity"
+     ]
+    ],
+    "gold_words": [
+     1
+    ]
+   }
+  ],
+  "by_kind": {
+   "long_name": 4,
+   "type": 5,
+   "rank": 2
+  }
+ },
+ "runs": {
+  "runtime_check": "the 177 replies are identical to the S6 dev run",
+  "minutes": 162,
+  "ex": {
+   "3b": {
+    "dev": {
+     "ex": 0.9096045197740112,
+     "ex_extra_columns_ok": 0.9096045197740112,
+     "correct": 161,
+     "questions": 177
+    },
+    "test": {
+     "ex": 0.7713414634146342,
+     "ex_extra_columns_ok": 0.774390243902439,
+     "correct": 253,
+     "questions": 328
+    },
+    "sept_test": {
+     "ex": 0.7682926829268293,
+     "ex_extra_columns_ok": 0.7804878048780488,
+     "correct": 252,
+     "questions": 328
+    },
+    "dev_strata": {
+     "september": {
+      "correct": 58,
+      "questions": 62,
+      "ex": 0.935
+     },
+     "october": {
+      "correct": 57,
+      "questions": 62,
+      "ex": 0.919
+     },
+     "across": {
+      "correct": 4,
+      "questions": 6,
+      "ex": 0.667
+     },
+     "all_data": {
+      "correct": 26,
+      "questions": 31,
+      "ex": 0.839
+     }
+    },
+    "dev_near_far": {
+     "near": {
+      "correct": 109,
+      "questions": 123,
+      "ex": 0.886
+     },
+     "far": {
+      "correct": 36,
+      "questions": 38,
+      "ex": 0.947
+     },
+     "answerable": {
+      "correct": 145,
+      "questions": 161,
+      "ex": 0.901
+     }
+    },
+    "dev_near_strata": {
+     "september": {
+      "correct": 41,
+      "questions": 44,
+      "ex": 0.932
+     },
+     "october": {
+      "correct": 44,
+      "questions": 49,
+      "ex": 0.898
+     },
+     "across": {
+      "correct": 4,
+      "questions": 6,
+      "ex": 0.667
+     },
+     "all_data": {
+      "correct": 20,
+      "questions": 24,
+      "ex": 0.833
+     }
+    },
+    "test_strata": {
+     "september": {
+      "correct": 88,
+      "questions": 114,
+      "ex": 0.772
+     },
+     "october": {
+      "correct": 94,
+      "questions": 123,
+      "ex": 0.764
+     },
+     "across": {
+      "correct": 17,
+      "questions": 23,
+      "ex": 0.739
+     },
+     "all_data": {
+      "correct": 22,
+      "questions": 36,
+      "ex": 0.611
+     }
+    },
+    "test_near_far": {
+     "near": {
+      "correct": 155,
+      "questions": 180,
+      "ex": 0.861
+     },
+     "far": {
+      "correct": 66,
+      "questions": 116,
+      "ex": 0.569
+     },
+     "answerable": {
+      "correct": 221,
+      "questions": 296,
+      "ex": 0.747
+     }
+    },
+    "test_near_strata": {
+     "september": {
+      "correct": 58,
+      "questions": 68,
+      "ex": 0.853
+     },
+     "october": {
+      "correct": 72,
+      "questions": 82,
+      "ex": 0.878
+     },
+     "across": {
+      "correct": 10,
+      "questions": 11,
+      "ex": 0.909
+     },
+     "all_data": {
+      "correct": 15,
+      "questions": 19,
+      "ex": 0.789
+     }
+    }
+   },
+   "3b_lora": {
+    "dev": {
+     "ex": 0.9661016949152542,
+     "ex_extra_columns_ok": 0.9661016949152542,
+     "correct": 171,
+     "questions": 177
+    },
+    "test": {
+     "ex": 0.8079268292682927,
+     "ex_extra_columns_ok": 0.8079268292682927,
+     "correct": 265,
+     "questions": 328
+    },
+    "sept_test": {
+     "ex": 0.8140243902439024,
+     "ex_extra_columns_ok": 0.8140243902439024,
+     "correct": 267,
+     "questions": 328
+    },
+    "dev_strata": {
+     "september": {
+      "correct": 59,
+      "questions": 62,
+      "ex": 0.952
+     },
+     "october": {
+      "correct": 60,
+      "questions": 62,
+      "ex": 0.968
+     },
+     "across": {
+      "correct": 5,
+      "questions": 6,
+      "ex": 0.833
+     },
+     "all_data": {
+      "correct": 31,
+      "questions": 31,
+      "ex": 1.0
+     }
+    },
+    "dev_near_far": {
+     "near": {
+      "correct": 120,
+      "questions": 123,
+      "ex": 0.976
+     },
+     "far": {
+      "correct": 35,
+      "questions": 38,
+      "ex": 0.921
+     },
+     "answerable": {
+      "correct": 155,
+      "questions": 161,
+      "ex": 0.963
+     }
+    },
+    "dev_near_strata": {
+     "september": {
+      "correct": 43,
+      "questions": 44,
+      "ex": 0.977
+     },
+     "october": {
+      "correct": 48,
+      "questions": 49,
+      "ex": 0.98
+     },
+     "across": {
+      "correct": 5,
+      "questions": 6,
+      "ex": 0.833
+     },
+     "all_data": {
+      "correct": 24,
+      "questions": 24,
+      "ex": 1.0
+     }
+    },
+    "test_strata": {
+     "september": {
+      "correct": 95,
+      "questions": 114,
+      "ex": 0.833
+     },
+     "october": {
+      "correct": 100,
+      "questions": 123,
+      "ex": 0.813
+     },
+     "across": {
+      "correct": 18,
+      "questions": 23,
+      "ex": 0.783
+     },
+     "all_data": {
+      "correct": 20,
+      "questions": 36,
+      "ex": 0.556
+     }
+    },
+    "test_near_far": {
+     "near": {
+      "correct": 170,
+      "questions": 180,
+      "ex": 0.944
+     },
+     "far": {
+      "correct": 63,
+      "questions": 116,
+      "ex": 0.543
+     },
+     "answerable": {
+      "correct": 233,
+      "questions": 296,
+      "ex": 0.787
+     }
+    },
+    "test_near_strata": {
+     "september": {
+      "correct": 63,
+      "questions": 68,
+      "ex": 0.926
+     },
+     "october": {
+      "correct": 79,
+      "questions": 82,
+      "ex": 0.963
+     },
+     "across": {
+      "correct": 11,
+      "questions": 11,
+      "ex": 1.0
+     },
+     "all_data": {
+      "correct": 17,
+      "questions": 19,
+      "ex": 0.895
+     }
+    }
+   },
+   "1.5b": {
+    "dev": {
+     "ex": 0.6497175141242938,
+     "ex_extra_columns_ok": 0.6497175141242938,
+     "correct": 115,
+     "questions": 177
+    },
+    "test": {
+     "ex": 0.6615853658536586,
+     "ex_extra_columns_ok": 0.6615853658536586,
+     "correct": 217,
+     "questions": 328
+    },
+    "sept_test": {
+     "ex": 0.6128048780487805,
+     "ex_extra_columns_ok": 0.6189024390243902,
+     "correct": 201,
+     "questions": 328
+    },
+    "dev_strata": {
+     "september": {
+      "correct": 41,
+      "questions": 62,
+      "ex": 0.661
+     },
+     "october": {
+      "correct": 36,
+      "questions": 62,
+      "ex": 0.581
+     },
+     "across": {
+      "correct": 2,
+      "questions": 6,
+      "ex": 0.333
+     },
+     "all_data": {
+      "correct": 20,
+      "questions": 31,
+      "ex": 0.645
+     }
+    },
+    "dev_near_far": {
+     "near": {
+      "correct": 77,
+      "questions": 123,
+      "ex": 0.626
+     },
+     "far": {
+      "correct": 22,
+      "questions": 38,
+      "ex": 0.579
+     },
+     "answerable": {
+      "correct": 99,
+      "questions": 161,
+      "ex": 0.615
+     }
+    },
+    "dev_near_strata": {
+     "september": {
+      "correct": 29,
+      "questions": 44,
+      "ex": 0.659
+     },
+     "october": {
+      "correct": 29,
+      "questions": 49,
+      "ex": 0.592
+     },
+     "across": {
+      "correct": 2,
+      "questions": 6,
+      "ex": 0.333
+     },
+     "all_data": {
+      "correct": 17,
+      "questions": 24,
+      "ex": 0.708
+     }
+    },
+    "test_strata": {
+     "september": {
+      "correct": 78,
+      "questions": 114,
+      "ex": 0.684
+     },
+     "october": {
+      "correct": 78,
+      "questions": 123,
+      "ex": 0.634
+     },
+     "across": {
+      "correct": 12,
+      "questions": 23,
+      "ex": 0.522
+     },
+     "all_data": {
+      "correct": 17,
+      "questions": 36,
+      "ex": 0.472
+     }
+    },
+    "test_near_far": {
+     "near": {
+      "correct": 127,
+      "questions": 180,
+      "ex": 0.706
+     },
+     "far": {
+      "correct": 58,
+      "questions": 116,
+      "ex": 0.5
+     },
+     "answerable": {
+      "correct": 185,
+      "questions": 296,
+      "ex": 0.625
+     }
+    },
+    "test_near_strata": {
+     "september": {
+      "correct": 50,
+      "questions": 68,
+      "ex": 0.735
+     },
+     "october": {
+      "correct": 59,
+      "questions": 82,
+      "ex": 0.72
+     },
+     "across": {
+      "correct": 6,
+      "questions": 11,
+      "ex": 0.545
+     },
+     "all_data": {
+      "correct": 12,
+      "questions": 19,
+      "ex": 0.632
+     }
+    }
+   },
+   "1.5b_lora": {
+    "dev": {
+     "ex": 0.9548022598870056,
+     "ex_extra_columns_ok": 0.9548022598870056,
+     "correct": 169,
+     "questions": 177
+    },
+    "test": {
+     "ex": 0.7987804878048781,
+     "ex_extra_columns_ok": 0.8048780487804879,
+     "correct": 262,
+     "questions": 328
+    },
+    "sept_test": {
+     "ex": 0.8079268292682927,
+     "ex_extra_columns_ok": 0.8079268292682927,
+     "correct": 265,
+     "questions": 328
+    },
+    "dev_strata": {
+     "september": {
+      "correct": 57,
+      "questions": 62,
+      "ex": 0.919
+     },
+     "october": {
+      "correct": 60,
+      "questions": 62,
+      "ex": 0.968
+     },
+     "across": {
+      "correct": 5,
+      "questions": 6,
+      "ex": 0.833
+     },
+     "all_data": {
+      "correct": 31,
+      "questions": 31,
+      "ex": 1.0
+     }
+    },
+    "dev_near_far": {
+     "near": {
+      "correct": 120,
+      "questions": 123,
+      "ex": 0.976
+     },
+     "far": {
+      "correct": 33,
+      "questions": 38,
+      "ex": 0.868
+     },
+     "answerable": {
+      "correct": 153,
+      "questions": 161,
+      "ex": 0.95
+     }
+    },
+    "dev_near_strata": {
+     "september": {
+      "correct": 43,
+      "questions": 44,
+      "ex": 0.977
+     },
+     "october": {
+      "correct": 48,
+      "questions": 49,
+      "ex": 0.98
+     },
+     "across": {
+      "correct": 5,
+      "questions": 6,
+      "ex": 0.833
+     },
+     "all_data": {
+      "correct": 24,
+      "questions": 24,
+      "ex": 1.0
+     }
+    },
+    "test_strata": {
+     "september": {
+      "correct": 93,
+      "questions": 114,
+      "ex": 0.816
+     },
+     "october": {
+      "correct": 100,
+      "questions": 123,
+      "ex": 0.813
+     },
+     "across": {
+      "correct": 17,
+      "questions": 23,
+      "ex": 0.739
+     },
+     "all_data": {
+      "correct": 20,
+      "questions": 36,
+      "ex": 0.556
+     }
+    },
+    "test_near_far": {
+     "near": {
+      "correct": 167,
+      "questions": 180,
+      "ex": 0.928
+     },
+     "far": {
+      "correct": 63,
+      "questions": 116,
+      "ex": 0.543
+     },
+     "answerable": {
+      "correct": 230,
+      "questions": 296,
+      "ex": 0.777
+     }
+    },
+    "test_near_strata": {
+     "september": {
+      "correct": 61,
+      "questions": 68,
+      "ex": 0.897
+     },
+     "october": {
+      "correct": 79,
+      "questions": 82,
+      "ex": 0.963
+     },
+     "across": {
+      "correct": 10,
+      "questions": 11,
+      "ex": 0.909
+     },
+     "all_data": {
+      "correct": 17,
+      "questions": 19,
+      "ex": 0.895
+     }
+    }
+   }
+  },
+  "mcnemar": {
+   "dev": {
+    "3b_lora_vs_3b": {
+     "all": {
+      "better": 12,
+      "worse": 2,
+      "p": 0.0129
+     },
+     "september": {
+      "better": 2,
+      "worse": 1,
+      "p": 1.0
+     },
+     "october": {
+      "better": 4,
+      "worse": 1,
+      "p": 0.375
+     },
+     "across": {
+      "better": 1,
+      "worse": 0,
+      "p": 1.0
+     },
+     "all_data": {
+      "better": 5,
+      "worse": 0,
+      "p": 0.0625
+     }
+    },
+    "1.5b_lora_vs_1.5b": {
+     "all": {
+      "better": 54,
+      "worse": 0,
+      "p": 0.0
+     },
+     "september": {
+      "better": 16,
+      "worse": 0,
+      "p": 0.0
+     },
+     "october": {
+      "better": 24,
+      "worse": 0,
+      "p": 0.0
+     },
+     "across": {
+      "better": 3,
+      "worse": 0,
+      "p": 0.25
+     },
+     "all_data": {
+      "better": 11,
+      "worse": 0,
+      "p": 0.001
+     }
+    },
+    "3b_lora_vs_1.5b_lora": {
+     "all": {
+      "better": 4,
+      "worse": 2,
+      "p": 0.6875
+     }
+    }
+   },
+   "test": {
+    "3b_lora_vs_3b": {
+     "all": {
+      "better": 26,
+      "worse": 14,
+      "p": 0.0807
+     },
+     "september": {
+      "better": 10,
+      "worse": 3,
+      "p": 0.0923
+     },
+     "october": {
+      "better": 11,
+      "worse": 5,
+      "p": 0.2101
+     },
+     "across": {
+      "better": 2,
+      "worse": 1,
+      "p": 1.0
+     },
+     "all_data": {
+      "better": 3,
+      "worse": 5,
+      "p": 0.7266
+     }
+    },
+    "1.5b_lora_vs_1.5b": {
+     "all": {
+      "better": 48,
+      "worse": 3,
+      "p": 0.0
+     },
+     "september": {
+      "better": 15,
+      "worse": 0,
+      "p": 0.0001
+     },
+     "october": {
+      "better": 22,
+      "worse": 0,
+      "p": 0.0
+     },
+     "across": {
+      "better": 6,
+      "worse": 1,
+      "p": 0.125
+     },
+     "all_data": {
+      "better": 5,
+      "worse": 2,
+      "p": 0.4531
+     }
+    },
+    "3b_lora_vs_1.5b_lora": {
+     "all": {
+      "better": 3,
+      "worse": 0,
+      "p": 0.25
+     }
+    }
+   }
+  },
+  "time_use": {
+   "1.5b:exact": 447,
+   "1.5b:none": 9,
+   "1.5b:other": 1,
+   "1.5b_lora:exact": 450,
+   "1.5b_lora:none": 7,
+   "3b:exact": 449,
+   "3b:none": 8,
+   "3b_lora:exact": 451,
+   "3b_lora:none": 6
+  },
+  "templates": {
+   "max_abs_diff": {
+    "3b": 3,
+    "3b_lora": 1,
+    "1.5b": 6,
+    "1.5b_lora": 1
+   },
+   "changed": {
+    "3b": {
+     "address_eth_received": [
+      7,
+      9
+     ],
+     "ambiguous_times": [
+      14,
+      11
+     ],
+     "ambiguous_users": [
+      8,
+      6
+     ],
+     "class_distinct_callers": [
+      12,
+      14
+     ],
+     "daily_avg_gas_price": [
+      4,
+      5
+     ],
+     "token_amount_total": [
+      13,
+      12
+     ],
+     "token_top_receivers": [
+      5,
+      7
+     ]
+    },
+    "3b_lora": {
+     "address_eth_received": [
+      13,
+      12
+     ],
+     "ambiguous_times": [
+      14,
+      13
+     ]
+    },
+    "1.5b": {
+     "address_eth_received": [
+      13,
+      12
+     ],
+     "ambiguous_times": [
+      9,
+      8
+     ],
+     "ambiguous_users": [
+      5,
+      7
+     ],
+     "ambiguous_volume": [
+      13,
+      12
+     ],
+     "class_call_count": [
+      9,
+      6
+     ],
+     "class_distinct_callers": [
+      3,
+      9
+     ],
+     "daily_avg_gas_price": [
+      2,
+      5
+     ],
+     "entity_call_count": [
+      12,
+      13
+     ],
+     "entity_daily_calls": [
+      9,
+      11
+     ],
+     "entity_eth_received": [
+      9,
+      14
+     ],
+     "entity_failed_calls": [
+      13,
+      14
+     ],
+     "literal_eth_received": [
+      11,
+      12
+     ],
+     "token_amount_total": [
+      12,
+      13
+     ],
+     "token_top_receivers": [
+      0,
+      2
+     ],
+     "token_transfer_count": [
+      10,
+      8
+     ]
+    },
+    "1.5b_lora": {
+     "address_eth_received": [
+      13,
+      12
+     ],
+     "ambiguous_times": [
+      14,
+      13
+     ],
+     "ambiguous_users": [
+      7,
+      6
+     ]
+    }
+   },
+   "no_frame_lora": {
+    "address_largest_eth_sent": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "token_top_receivers": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "token_largest_transfer": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "class_top_contracts": [
+     [
+      0,
+      0
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "all_data_test": {
+   "questions": 36,
+   "far": 17,
+   "no_frame": 14,
+   "no_frame_by_template": {
+    "address_largest_eth_sent": 6,
+    "token_top_receivers": 4,
+    "token_largest_transfer": 3,
+    "class_top_contracts": 1
+   },
+   "changes": {
+    "3b_lora_vs_3b": {
+     "better": [
+      "m00207",
+      "m00306",
+      "m00405"
+     ],
+     "worse": [
+      "m00275",
+      "m00315",
+      "m00318",
+      "m00322",
+      "m00369"
+     ]
+    },
+    "1.5b_lora_vs_1.5b": {
+     "better": [
+      "m00239",
+      "m00291",
+      "m00295",
+      "m00299",
+      "m00403"
+     ],
+     "worse": [
+      "m00318",
+      "m00322"
+     ]
+    }
+   },
+   "worse_templates": {
+    "3b_lora_vs_3b": [
+     "address_largest_eth_sent",
+     "class_top_contracts",
+     "token_top_receivers"
+    ],
+    "1.5b_lora_vs_1.5b": [
+     "token_top_receivers"
+    ]
+   }
+  },
+  "far_share_test": {
+   "september": [
+    46,
+    114
+   ],
+   "october": [
+    41,
+    123
+   ],
+   "across": [
+    12,
+    23
+   ],
+   "all_data": [
+    17,
+    36
+   ],
+   "answerable": [
+    116,
+    296
+   ]
+  },
+  "across_wrong_3b_lora": [
+   [
+    "dev",
+    "m00050",
+    "address_eth_sent",
+    "abstained"
+   ],
+   [
+    "test",
+    "m00321",
+    "token_top_receivers",
+    "unknown_placeholder"
+   ],
+   [
+    "test",
+    "m00323",
+    "token_top_receivers",
+    "unknown_placeholder"
+   ],
+   [
+    "test",
+    "m00328",
+    "token_largest_transfer",
+    "wrong_result"
+   ],
+   [
+    "test",
+    "m00336",
+    "token_largest_transfer",
+    "wrong_result"
+   ],
+   [
+    "test",
+    "m00367",
+    "class_top_contracts",
+    "execution"
+   ]
+  ],
+  "across_test": 23
+ }
+}

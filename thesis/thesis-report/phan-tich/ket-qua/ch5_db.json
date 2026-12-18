@@ -1,0 +1,178 @@
+{
+ "db": "/home/khoavd/WORKSPACE/thesis/eth-nl2sql/data/db/ethereum.duckdb",
+ "timezone": "UTC",
+ "access_mode": "read_only",
+ "largest_side_measure": {
+  "questions": 26,
+  "amount_only": [
+   "q00275",
+   "q00281",
+   "q00283",
+   "q00326",
+   "q00328",
+   "q00332",
+   "q00333",
+   "q00334",
+   "q00335",
+   "q00338"
+  ],
+  "amount_only_n": 10,
+  "runs": {
+   "p1_3b": {
+    "official": [
+     252,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283",
+     "q00333",
+     "q00335"
+    ],
+    "side_ex": [
+     257,
+     328
+    ],
+    "side_ex_value": 0.7835,
+    "amount_only_with_amount": 5
+   },
+   "p1_oracle": {
+    "official": [
+     259,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283",
+     "q00335"
+    ],
+    "side_ex": [
+     263,
+     328
+    ],
+    "side_ex_value": 0.8018,
+    "amount_only_with_amount": 4
+   },
+   "p1_linked": {
+    "official": [
+     263,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283",
+     "q00333",
+     "q00335"
+    ],
+    "side_ex": [
+     268,
+     328
+    ],
+    "side_ex_value": 0.8171,
+    "amount_only_with_amount": 5
+   },
+   "p1_1.5b": {
+    "official": [
+     201,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283",
+     "q00333",
+     "q00335"
+    ],
+    "side_ex": [
+     206,
+     328
+    ],
+    "side_ex_value": 0.628,
+    "amount_only_with_amount": 5
+   },
+   "p2_3b": {
+    "official": [
+     267,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283"
+    ],
+    "side_ex": [
+     270,
+     328
+    ],
+    "side_ex_value": 0.8232,
+    "amount_only_with_amount": 3
+   },
+   "p2_oracle": {
+    "official": [
+     270,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283"
+    ],
+    "side_ex": [
+     273,
+     328
+    ],
+    "side_ex_value": 0.8323,
+    "amount_only_with_amount": 3
+   },
+   "p2_1.5b": {
+    "official": [
+     265,
+     328
+    ],
+    "amount_only_correct_official": 0,
+    "extra_with_gold_amount": [
+     "q00275",
+     "q00281",
+     "q00283",
+     "q00333",
+     "q00335"
+    ],
+    "side_ex": [
+     270,
+     328
+    ],
+    "side_ex_value": 0.8232,
+    "amount_only_with_amount": 5
+   }
+  }
+ },
+ "self_check_dev": [
+  177,
+  177
+ ],
+ "self_check_test": [
+  328,
+  328
+ ],
+ "transform_dev": {
+  "reorder_rename": [
+   161,
+   161
+  ],
+  "divisor_1e17": [
+   72,
+   72
+  ],
+  "divisor_same_result": []
+ },
+ "seconds": 438.0
+}

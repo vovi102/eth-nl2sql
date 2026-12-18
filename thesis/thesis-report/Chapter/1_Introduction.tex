@@ -1,0 +1,57 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Chương này giới thiệu bài toán của đồ án, các giải pháp hiện có cùng hạn chế của chúng, mục tiêu và định hướng giải pháp, các đóng góp, và bố cục của báo cáo. Tên đề tài đã đăng ký, ``Phân tích dữ liệu Blockchain và ứng dụng'', rộng hơn nội dung thực hiện: ứng dụng mà đồ án xây dựng là một hệ thống hỏi đáp Text-to-SQL, tức hệ thống chuyển câu hỏi bằng ngôn ngữ tự nhiên thành câu truy vấn \gls{SQL}, trên dữ liệu Ethereum của một hay nhiều tháng liền nhau.
+
+\section{Đặt vấn đề}
+\label{sec:problem}
+
+Dữ liệu của chuỗi khối Ethereum là công khai: mọi giao dịch, mọi lượt chuyển token và mọi contract đều có thể đọc lại, và các bộ dữ liệu như \nolinkurl{crypto_ethereum} trên BigQuery đã đưa chúng về dạng bảng. Người phân tích dùng dữ liệu này để theo dõi dòng tiền, đo mức sử dụng của một giao thức hay hoạt động của một sàn giao dịch. Tuy vậy, để tự trả lời một câu hỏi, họ phải (i) viết được \gls{SQL}, (ii) hiểu lược đồ (schema) của các bảng như \texttt{transactions} và \nolinkurl{token_transfers}, (iii) biết các đơn vị như wei hay số chữ số thập phân của từng token, và quan trọng nhất, (iv) biết một cái tên ứng với những địa chỉ nào, vì cơ sở dữ liệu chỉ lưu địa chỉ.
+
+Câu hỏi ``Tornado Cash nhận bao nhiêu ETH trong tuần đầu tháng 9?'' cho thấy khó khăn cuối cùng. Để trả lời, cần biết rằng giao thức Tornado.Cash có 63 địa chỉ trong \gls{KB} của đồ án, rồi cộng lượng ETH mà cả 63 địa chỉ nhận trong các giao dịch thành công của tuần đó: kết quả là 17.112,6 ETH trên 3.378 giao dịch. Không có danh sách địa chỉ, câu hỏi không thể trả lời; với một danh sách thiếu hay sai, câu \gls{SQL} vẫn chạy và vẫn trả về một con số, nhưng con số đó sai mà không có dấu hiệu nào.
+
+Đồ án chọn ứng dụng sau: người dùng đặt câu hỏi bằng tiếng Việt hoặc tiếng Anh về dữ liệu Ethereum, hệ thống tự sinh câu \gls{SQL}, thực thi và trả kết quả, và toàn bộ chạy cục bộ trên một máy cá nhân. Ý nghĩa của bài toán nằm ở hai điểm: hạ rào cản cho người phân tích không thành thạo \gls{SQL} hay không nắm được địa chỉ, và cho thấy việc này làm được với một mô hình nhỏ, không phụ thuộc dịch vụ \gls{LLM} trả phí.
+
+\section{Các giải pháp hiện tại và hạn chế}
+\label{sec:existing}
+
+Hướng nghiên cứu Text-to-SQL đã có nhiều kết quả, nhưng các giải pháp hiện có gặp bốn hạn chế khi áp vào bài toán trên. Thứ nhất, các hệ thống cho chất lượng cao, như CHESS~\cite{talaei2024chess}, CHASE-SQL~\cite{pourreza2025chasesql} hay XiYan-SQL~\cite{liu2026xiyansql}, là những quy trình nhiều bước dựa trên \gls{LLM} mạnh, gọi mô hình nhiều lần cho mỗi câu hỏi, nên không phù hợp với một mô hình vài tỉ tham số trên \gls{GPU} 4~GB. Các mô hình mở cỡ nhỏ được tinh chỉnh (fine-tune) cho Text-to-SQL, như OmniSQL~\cite{li2025omnisql} hay SLM-SQL~\cite{sheng2025slmsql}, gần với điều kiện đó hơn, nhưng kết quả tốt của chúng đi kèm mô hình 7B hoặc việc sinh nhiều câu \gls{SQL} cho mỗi câu hỏi.
+
+Thứ hai, để xử lý tên riêng trong câu hỏi, các hệ thống như CHESS và CHASE-SQL dùng liên kết giá trị (value linking), tức tìm trong cơ sở dữ liệu các giá trị khớp với cụm từ của câu hỏi. Giả định rằng giá trị cần tìm có mặt trong cơ sở dữ liệu và tìm được bằng cách khớp chuỗi sai với dữ liệu Ethereum theo ba cách: tên của sàn hay giao thức không có trong cơ sở dữ liệu, vì nó chỉ lưu địa chỉ; symbol của token có trong cơ sở dữ liệu nhưng bị dùng lại, như 1.200 token cùng mang symbol USDT trong tháng 9/2026, nên khớp chuỗi trả về nhiều token; và câu hỏi theo lớp, như ``các DEX lớn'', không ứng với giá trị nào.
+
+Thứ ba, các bộ đánh giá (benchmark) mà đồ án đã khảo sát hầu như không kiểm tra bước tìm địa chỉ từ tên. Spider 2.0~\cite{lei2025spider2} có dữ liệu crypto: theo phép đếm của đồ án trên kho mã của bộ đánh giá ngày 1/11/2026, bản Lite có 27 trong 547 bài trên các cơ sở dữ liệu crypto, nhưng các bài này hầu như luôn cho sẵn địa chỉ trong câu hỏi. Thứ tư, tiếng Việt đã có bộ đánh giá Text-to-SQL riêng là ViText2SQL~\cite{nguyen2020vitext2sql}, nhưng trong các nguồn đã đọc, đồ án chưa tìm thấy công trình liên kết giá trị hay liên kết thực thể (entity linking) nào cho câu hỏi song ngữ Việt và Anh.
+
+\section{Mục tiêu và định hướng giải pháp}
+\label{sec:goals}
+
+Mục tiêu của đồ án là xây dựng và đánh giá một hệ thống Text-to-SQL trả lời được câu hỏi tiếng Việt và tiếng Anh có nhắc tới tên riêng trên dữ liệu Ethereum, với một mô hình nhỏ chạy cục bộ. Phạm vi gồm các tháng trọn vẹn và liền nhau theo \gls{UTC}, trong đó các thực nghiệm chính dùng tháng 9/2026 và một đánh giá bổ sung dùng hai tháng 9 và 10/2026, sáu bảng của bộ dữ liệu \nolinkurl{crypto_ethereum}, câu hỏi về các thực thể có tên như giao thức, ví có tên, token và lớp, và một máy có \gls{GPU} GTX 1650 4~GB để chạy hệ thống; riêng bước tinh chỉnh và một thí nghiệm chạy mô hình 16 bit dùng một \gls{GPU} T4 16~GB của Kaggle.
+
+Đồ án theo năm định hướng, cùng nhắm vào bốn hạn chế ở mục~\ref{sec:existing}. (i) Tên riêng được giải quyết bằng một bộ liên kết thực thể và thuộc tính dựa trên \gls{KB} đã duyệt, không dùng \gls{LLM}, thay cho liên kết giá trị vốn giả định giá trị có trong cơ sở dữ liệu. (ii) Kết quả liên kết được đưa vào prompt dưới dạng khối gợi ý (evidence) có ký hiệu giữ chỗ (placeholder) thay cho danh sách địa chỉ, và mỗi câu hỏi chỉ gọi mô hình một lần, cộng tối đa một lần hỏi lại, thay cho các quy trình nhiều lượt gọi. (iii) Giai đoạn 1 dùng prompting với hai mô hình nhỏ Qwen2.5-Coder 1,5B và 3B đã lượng tử hoá (quantization), vừa với \gls{GPU} 4~GB. (iv) Giai đoạn 2 tinh chỉnh bằng \gls{LoRA} chính hai mô hình đó, và so với giai đoạn 1 trên cùng bộ đánh giá. (v) Một bộ đánh giá song ngữ Việt và Anh có \gls{SQL} chuẩn (gold SQL) và nhãn liên kết chuẩn được xây dựng, để đo được cả bước tìm địa chỉ từ tên.
+
+\section{Đóng góp của đồ án}
+\label{sec:contributions}
+
+Đồ án có bốn đóng góp chính:
+\begin{enumerate}
+\item Một cơ sở dữ liệu DuckDB gồm sáu bảng, nạp được một hay nhiều tháng liền nhau, với hai bản tháng 9/2026 và tháng 9--10/2026, được kiểm chứng khớp với BigQuery và không mất mát dữ liệu khi nạp, cùng một \gls{KB} gồm 169 thực thể và 21 lớp đã duyệt, 43.717 địa chỉ và 47.535 bí danh (alias) sinh tự động từ nguồn nhãn cho các thực thể đó, và 36 nghĩa thuộc tính (property sense).
+\item Một phương pháp liên kết thực thể và thuộc tính cho bốn đặc thù của dữ liệu blockchain, cùng cách đưa kết quả liên kết vào prompt bằng ký hiệu giữ chỗ.
+\item Một bộ đánh giá song ngữ 505 câu sinh từ 40 mẫu câu hỏi (template), có \gls{SQL} chuẩn và nhãn liên kết chuẩn, gồm cả câu \gls{NIL}, tức câu nhắc tới một tên không có trong \gls{KB}, và câu không hỗ trợ.
+\item Một đánh giá thực nghiệm hai giai đoạn: sau tinh chỉnh \gls{LoRA}, \gls{EX} trên tập kiểm tra (test) của mô hình 1,5B tăng từ 0,613 lên 0,808 và của mô hình 3B từ 0,768 lên 0,814; với 3B, toàn bộ mức tăng nằm ở các mẫu câu hỏi gần với dữ liệu huấn luyện. Trên một bộ đánh giá thứ hai sinh từ dữ liệu hai tháng, \gls{EX} kiểm tra của mỗi cấu hình chênh với tháng 9 không quá 0,01, trừ 1,5B gốc cao hơn 0,049, và không thấy loại lỗi mới nào gắn với việc dữ liệu có nhiều tháng.
+\end{enumerate}
+
+\section{Bố cục đồ án}
+\label{sec:organization}
+
+Phần còn lại của báo cáo được tổ chức như sau. Chương~\ref{chap:background} trình bày kiến thức nền và các nghiên cứu liên quan: dữ liệu Ethereum, bài toán Text-to-SQL và cách đánh giá, các phương pháp dựa trên \gls{LLM} với liên kết lược đồ (schema linking) và liên kết giá trị, khuôn liên kết thực thể cổ điển, mô hình nhỏ cùng lượng tử hoá và \gls{LoRA}, và khoảng trống nghiên cứu mà đồ án nhắm tới.
+
+Chương~\ref{chap:method} trình bày phương pháp đề xuất: bốn đặc thù của dữ liệu blockchain, thiết kế \gls{KB}, bộ liên kết thực thể và thuộc tính gồm năm bước, khối gợi ý có ký hiệu giữ chỗ và cách dựng prompt, bước sinh \gls{SQL} và hậu xử lý, và giai đoạn tinh chỉnh \gls{LoRA}.
+
+Chương~\ref{chap:data} trình bày bốn khối dữ liệu mà phương pháp cần: cơ sở dữ liệu tháng 9/2026 và cách kiểm chứng nó với BigQuery, quy trình xây dựng và duyệt \gls{KB}, bộ đánh giá song ngữ với cách chia tập và kiểm chứng, và dữ liệu huấn luyện cùng các kiểm tra chống rò rỉ; chương cũng mở rộng cơ sở dữ liệu và bộ đánh giá sang hai tháng 9 và 10/2026.
+
+Chương~\ref{chap:results} trình bày thiết lập và kết quả thực nghiệm: kết quả của bộ liên kết, của giai đoạn 1 kèm các thí nghiệm bỏ thành phần (ablation), của giai đoạn 2 tách theo mẫu gần (near template) và mẫu xa (far template), ảnh hưởng của lượng tử hoá, kết quả trên dữ liệu hai tháng, và phân tích lỗi cùng các yếu tố đe doạ tính hợp lệ.
+
+Chương~\ref{chap:conclusion} tổng kết đồ án, các vấn đề còn tồn đọng và hướng phát triển.
+
+Tóm lại, bài toán của đồ án là trả lời câu hỏi tiếng Việt và tiếng Anh về dữ liệu Ethereum bằng \gls{SQL} sinh tự động, nơi khó khăn chính là tìm địa chỉ từ tên riêng. Các giải pháp Text-to-SQL đã khảo sát chưa phù hợp vì phần lớn dựa vào \gls{LLM} mạnh với nhiều lượt gọi, và giả định giá trị cần tìm có sẵn trong cơ sở dữ liệu, còn các bộ đánh giá đã khảo sát hầu như không kiểm tra bước tìm địa chỉ. Đồ án vì vậy giao việc tìm địa chỉ cho một bộ liên kết dựa trên \gls{KB} đã duyệt, đưa kết quả vào prompt của một mô hình nhỏ qua ký hiệu giữ chỗ, xây một bộ đánh giá song ngữ để đo, và so sánh prompting với tinh chỉnh \gls{LoRA}. Chương~\ref{chap:background} trình bày kiến thức nền và các nghiên cứu liên quan làm cơ sở cho các lựa chọn này.
+
+\end{document}

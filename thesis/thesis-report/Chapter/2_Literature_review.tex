@@ -1,0 +1,114 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chap:intro} đã đặt bài toán trả lời câu hỏi tiếng Việt và tiếng Anh về dữ liệu Ethereum bằng câu truy vấn \gls{SQL}. Để giải bài toán đó cần hiểu bốn nhóm kiến thức: dữ liệu mà hệ thống truy vấn, bài toán Text-to-SQL cùng các phương pháp hiện có, liên kết thực thể để tìm thực thể từ tên gọi, và các kỹ thuật cho phép một mô hình nhỏ chạy được trên phần cứng hạn chế. Chương này lần lượt trình bày (i) dữ liệu Ethereum ở mục~\ref{sec:eth-data}, (ii) bài toán Text-to-SQL và cách đánh giá ở mục~\ref{sec:text2sql}, (iii) các phương pháp dựa trên \gls{LLM} ở mục~\ref{sec:llm-text2sql}, (iv) liên kết thực thể ở mục~\ref{sec:entity-linking}, (v) mô hình nhỏ, lượng tử hoá và \gls{LoRA} ở mục~\ref{sec:small-lm}, và (vi) khoảng trống nghiên cứu ở mục~\ref{sec:gap}. Chương chỉ trình bày những kiến thức mà các chương sau dùng trực tiếp.
+
+\section{Dữ liệu Ethereum}
+\label{sec:eth-data}
+
+Ethereum có hai loại tài khoản~\cite{wood2025yellowpaper}: \gls{EOA}, do người giữ khoá riêng điều khiển, và tài khoản hợp đồng (contract), mang mã chương trình và chỉ hoạt động khi được gọi. Mỗi tài khoản được định danh bằng một địa chỉ 20 byte, thường viết thành \texttt{0x} kèm 40 chữ số hệ mười sáu. Một giao dịch do một \gls{EOA} ký, có người gửi, người nhận và lượng ETH chuyển đi tính bằng wei, với 1 ETH bằng $10^{18}$ wei; người nhận là một \gls{EOA}, một contract được gọi, hoặc để trống khi giao dịch tạo contract mới. Người gửi trả phí bằng lượng gas mà giao dịch tiêu thụ nhân với giá gas. Sau khi thực thi, biên nhận (receipt) của giao dịch ghi trạng thái thành công hay thất bại; giao dịch thất bại vẫn nằm trong chuỗi và vẫn bị tính phí, nhưng không chuyển ETH. Các giao dịch được gom vào block, mỗi block có số thứ tự và thời điểm.
+
+Theo \gls{ERC20}~\cite{vogelsteller2015erc20}, một token là một contract giữ số dư của các địa chỉ và phát sự kiện Transfer, gồm người gửi, người nhận và lượng, mỗi khi token được chuyển. Lượng là số nguyên không dấu 256 bit, nên có thể dài tới 78 chữ số, và được tính theo đơn vị nhỏ nhất; phương thức tuỳ chọn \texttt{decimals} cho biết cần chia cho $10^{\mathit{decimals}}$ để ra lượng mà người dùng quen thuộc. Tên và symbol cũng chỉ là phương thức tuỳ chọn, trả về giá trị do người triển khai tự đặt, nên đặc tả không ngăn nhiều token dùng chung một symbol; tháng 9/2026 có 1.200 token mang symbol USDT (mục~\ref{sec:kb-sources}). Lượt chuyển token không nằm trong lượng ETH của giao dịch mà nằm trong sự kiện do contract của token phát ra.
+
+Dự án Ethereum ETL xuất dữ liệu chuỗi khối thành các bảng như block, giao dịch, lượt chuyển token, contract và token, và tài liệu của dự án mô tả lược đồ của chúng~\cite{medvedev2024ethereumetl}; các bảng chính của bộ dữ liệu công khai \nolinkurl{bigquery-public-data.crypto_ethereum} trên BigQuery mang cùng tên. Khi trích xuất, đồ án thấy bộ dữ liệu có 11 bảng; con số này và các bảng như \nolinkurl{amended_tokens} hay \nolinkurl{tokens_latest} là quan sát của đồ án, không có trong tài liệu của Ethereum ETL. Đồ án dùng sáu bảng \texttt{blocks}, \texttt{transactions}, \nolinkurl{token_transfers}, \texttt{contracts}, \texttt{tokens} (lấy từ \nolinkurl{tokens_latest}) và \nolinkurl{amended_tokens}; số dòng của chúng ở Bảng~\ref{tab:db-tables}, lý do loại các bảng còn lại ở mục~\ref{sec:database}.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Figure/eth-schema.pdf}
+\caption[Sáu bảng của cơ sở dữ liệu và quan hệ giữa chúng]{Sáu bảng của cơ sở dữ liệu với một số cột chính và quan hệ giữa chúng}
+\label{fig:eth-schema}
+\end{figure}
+
+Hình~\ref{fig:eth-schema} cho quan hệ giữa sáu bảng. Ba quan hệ nét liền được kiểm khi nạp dữ liệu: mọi giao dịch và mọi lượt chuyển token đều có block tương ứng qua \nolinkurl{block_number}, và mọi lượt chuyển token đều thuộc một giao dịch qua \nolinkurl{transaction_hash} (mục~\ref{sec:database}). Các quan hệ nét đứt là phép nối theo địa chỉ: \nolinkurl{token_address} của một lượt chuyển trỏ tới địa chỉ của token, và \nolinkurl{to_address} của một giao dịch có thể là địa chỉ của một contract. Điểm quan trọng với đồ án là không bảng nào lưu tên của ví, sàn hay giao thức: cơ sở dữ liệu chỉ biết địa chỉ, và chỉ token mới có symbol và tên, mà các trường này lại không duy nhất.
+
+\section{Bài toán Text-to-SQL và cách đánh giá}
+\label{sec:text2sql}
+
+Bài toán Text-to-SQL nhận một câu hỏi bằng ngôn ngữ tự nhiên và lược đồ của một \gls{CSDL}, và sinh một câu \gls{SQL} mà kết quả thực thi trả lời câu hỏi. Spider~\cite{yu2018spider} là một bộ đánh giá phổ biến cho bài toán khi lược đồ thay đổi: câu hỏi trải trên nhiều \gls{CSDL} thuộc nhiều lĩnh vực, và tập kiểm tra dùng \gls{CSDL} không có trong tập huấn luyện. BIRD~\cite{li2023bird} chuyển sang \gls{CSDL} lớn với giá trị thực tế, và kèm mỗi câu hỏi một khối gợi ý: tri thức ngoài do người gán nhãn viết, cho biết cách nói trong câu hỏi ứng với giá trị hay biểu thức nào trên \gls{CSDL}. Spider 2.0~\cite{lei2025spider2} hướng tới quy trình dữ liệu của doanh nghiệp, với lược đồ rất lớn và nhiều phương ngữ \gls{SQL}, trong đó có BigQuery. Theo phép đếm của đồ án trên kho mã \nolinkurl{xlang-ai/Spider2} của bộ đánh giá ngày 1/11/2026, bản Lite của Spider 2.0 có 27 trong 547 bài trên các \gls{CSDL} về crypto; đây là số tự đếm, không phải số do bài báo công bố.
+
+Có hai độ đo chính. Spider dùng \gls{EM}, so cấu trúc câu \gls{SQL} dự đoán với câu \gls{SQL} chuẩn, nên một câu viết khác mà vẫn đúng nghĩa vẫn bị tính sai. Độ chính xác thực thi (\gls{EX}), độ đo chính của BIRD, so kết quả thực thi của hai câu. Đồ án dùng \gls{EX} vì một câu hỏi thường có nhiều câu \gls{SQL} đúng, khác nhau ở thứ tự phép nối hay cách viết điều kiện, và \gls{EM} sẽ tính sai các câu đó. Cách so kết quả cụ thể của đồ án được định nghĩa ở mục~\ref{sec:metrics}.
+
+\section{Text-to-SQL dựa trên mô hình ngôn ngữ lớn}
+\label{sec:llm-text2sql}
+
+Các bài khảo sát gần đây~\cite{hong2025survey,liu2025survey} tổng hợp nhiều hướng giải bài toán Text-to-SQL bằng \gls{LLM}, và xếp việc tìm giá trị trong \gls{CSDL} chung vào bước liên kết lược đồ hoặc bước truy hồi thông tin. Mục này chỉ xét ba hướng gắn với đồ án: quy trình prompting nhiều bước, liên kết lược đồ và liên kết giá trị, và mô hình mã nguồn mở được tinh chỉnh. Mục~\ref{sec:schema-value-linking} trình bày riêng việc chọn bảng và cột và việc tìm giá trị, vì việc tìm giá trị là chỗ dữ liệu blockchain khác các bộ đánh giá thông thường.
+
+\subsection{Prompting và quy trình nhiều bước}
+\label{sec:prompting}
+
+Nhóm phương pháp đầu tiên dùng một \gls{LLM} mạnh, thường là dịch vụ thương mại như GPT-4, qua prompt và chia bài toán thành nhiều bước. DIN-SQL~\cite{pourreza2023dinsql} phân rã việc sinh \gls{SQL} thành liên kết lược đồ, phân loại độ khó, sinh câu truy vấn và tự sửa lỗi. C3~\cite{dong2023c3} chỉ dùng prompting không cần ví dụ (zero-shot) với ChatGPT, chọn bảng rồi chọn cột trước khi sinh \gls{SQL}. MAC-SQL~\cite{wang2025macsql} giao các bước cho nhiều tác tử: một tác tử cắt bớt lược đồ, một tác tử phân rã câu hỏi và một tác tử sửa câu \gls{SQL} lỗi. CHESS~\cite{talaei2024chess} thêm một tác tử truy hồi tìm giá trị và mô tả cột liên quan tới câu hỏi, một tác tử chọn lược đồ, một tác tử sinh ứng viên (candidate) và một tác tử kiểm thử. CHASE-SQL~\cite{pourreza2025chasesql} sinh nhiều câu \gls{SQL} ứng viên theo nhiều cách suy luận khác nhau rồi dùng một tác tử so từng cặp để chọn, còn XiYan-SQL~\cite{liu2026xiyansql} kết hợp nhiều bộ sinh, trong đó có các mô hình được tinh chỉnh, với một bước chọn. Các hệ thống này cho chất lượng cao, nhưng chủ yếu dựa vào \gls{LLM} có hàng chục tỉ tham số trở lên hoặc dịch vụ thương mại, và nhiều lượt gọi cho mỗi câu hỏi, nên không phù hợp với một mô hình vài tỉ tham số chạy trên \gls{GPU} 4~GB.
+
+\subsection{Liên kết lược đồ và liên kết giá trị}
+\label{sec:schema-value-linking}
+
+Liên kết lược đồ chọn các bảng và cột mà câu hỏi cần. RESDSQL~\cite{li2023resdsql} huấn luyện một bộ phân loại chấm điểm từng bảng và cột rồi chỉ giữ các phần tử điểm cao, và CodeS~\cite{li2024codes} dùng lại bộ phân loại này. E-SQL~\cite{caferoglu2025esql} không lọc lược đồ mà làm giàu câu hỏi, tức chèn thẳng bảng, cột, giá trị và điều kiện liên quan vào câu hỏi. RSL-SQL~\cite{cao2024rslsql} liên kết theo hai chiều, vừa chọn cột từ lược đồ đầy đủ vừa trích cột từ một câu \gls{SQL} nháp, và TA-SQL~\cite{qu2024tasql} cũng trích bảng và cột từ một câu \gls{SQL} nháp. ExSL~\cite{glass2025exsl} tinh chỉnh một mô hình để dự đoán cả vai trò của từng cột trong câu truy vấn, như cột được chọn, cột điều kiện hay cột nhóm.
+
+Lợi ích của việc lọc lược đồ phụ thuộc vào mô hình. Maamari và cộng sự~\cite{maamari2024death} cho thấy lọc lược đồ làm giảm \gls{EX} của các mô hình mạnh, như hai cách lọc làm \gls{EX} của ft:GPT-4o giảm 4,77 và 11,57 điểm, còn các mô hình yếu hơn vẫn được lợi. Ngược lại, Nahid và cộng sự~\cite{nahid2026rethinking} lọc lược đồ bằng truy hồi hai chiều và tăng \gls{EX} cho cả bốn \gls{LLM} họ thử, từ 3,00 đến 5,77 điểm. Với mô hình nhỏ, việc đưa sẵn kết quả liên kết vào đầu vào có thể giúp nhiều: trong một thí nghiệm của E-SQL, Qwen2.5-Coder-1.5B không tinh chỉnh tăng từ 11,21 lên 36,90 \gls{EX} trên tập phát triển (dev) của BIRD khi nhận câu hỏi đã được GPT-4o làm giàu.
+
+Liên kết giá trị tìm trong \gls{CSDL} các giá trị khớp với cụm từ của câu hỏi, như tên một thành phố hay một mã sản phẩm. ValueNet~\cite{brunner2021valuenet} trích các cụm có thể là giá trị, sinh ứng viên bằng khoảng cách chuỗi và heuristic, rồi kiểm tra ứng viên bằng cách tra trong \gls{CSDL}. Các hệ thống dựa trên \gls{LLM} dựng một chỉ mục tra nhanh trên giá trị của \gls{CSDL} rồi xếp hạng lại: CHESS và CHASE-SQL trích từ khoá bằng \gls{LLM}, tra chỉ mục \gls{LSH} rồi xếp hạng bằng biểu diễn vector và khoảng cách chuỗi, còn CodeS tra chỉ mục BM25 và đưa thêm vào prompt các giá trị đại diện của mỗi cột. Các phương pháp này khác nhau ở cách tìm, nhưng có chung một giả định: giá trị cần tìm có mặt dưới dạng chuỗi trong \gls{CSDL}. Với dữ liệu Ethereum, giả định này không đúng, vì \gls{CSDL} không lưu tên ví, sàn hay giao thức (mục~\ref{sec:eth-data}).
+
+\subsection{Mô hình mã nguồn mở được tinh chỉnh}
+\label{sec:finetuned-models}
+
+Hướng thứ ba tinh chỉnh các mô hình mở cỡ nhỏ trên dữ liệu Text-to-SQL. OmniSQL~\cite{li2025omnisql} tinh chỉnh các mô hình Qwen2.5-Coder trên dữ liệu tổng hợp quy mô lớn, và bản 7B đạt 63,9 \gls{EX} trên tập phát triển của BIRD. SLM-SQL~\cite{sheng2025slmsql} đưa mô hình Qwen2.5-Coder 1,5B lên 67,08 \gls{EX} trên cùng tập, nhưng cần sinh 64 câu \gls{SQL} cho mỗi câu hỏi rồi chọn. Các kết quả này cho thấy mô hình mở cùng họ với mô hình của đồ án có thể cạnh tranh sau khi tinh chỉnh, nhưng với mô hình 7B hoặc với chi phí sinh nhiều mẫu, và vẫn trên các bộ đánh giá mà giá trị cần tìm có trong \gls{CSDL}.
+
+\section{Liên kết thực thể}
+\label{sec:entity-linking}
+
+Liên kết thực thể gán mỗi cụm đề cập (mention) trong văn bản với một thực thể trong một \gls{KB}, hoặc kết luận rằng không có thực thể phù hợp. ReFinED~\cite{ayoola2022refined} là một hệ thống liên kết thực thể dùng bốn kỹ thuật mà đồ án kế thừa: (i) bảng bí danh ghi các tên gọi khác nhau của mỗi thực thể; (ii) sinh ứng viên bằng cách tra bảng bí danh; (iii) xếp hạng ứng viên bằng điểm ưu tiên (prior) $P(e \mid m)$, tức mức phổ biến của thực thể $e$ khi gặp cụm $m$, kết hợp với thông tin kiểu của thực thể; và (iv) cho phép kết quả \gls{NIL} khi không ứng viên nào phù hợp. Điểm ưu tiên được đưa vào để xử lý các ngữ cảnh ngắn như một câu hỏi, nơi văn bản quanh cụm đề cập có ít thông tin.
+
+BLINK~\cite{wu2020blink} dùng khuôn hai bước: một bộ mã hoá kép (bi-encoder) truy hồi nhanh các ứng viên trong không gian vector, rồi một bộ mã hoá chéo (cross-encoder) xếp hạng lại các ứng viên đó. BLINK chỉ xét trường hợp thực thể đúng có trong \gls{KB} và để việc dự đoán \gls{NIL} cho nghiên cứu sau. Cả hai hệ thống đều được xây cho văn bản thông thường với một \gls{KB} lớn và một mô hình học; chúng không gắn với việc sinh \gls{SQL}.
+
+Câu hỏi về dữ liệu còn có một khó khăn mà liên kết thực thể không giải quyết: câu hỏi mơ hồ. AMBROSIA~\cite{saparina2024ambrosia} xây bộ đánh giá Text-to-SQL cho ba loại mơ hồ là mơ hồ phạm vi, mơ hồ gắn kết và mơ hồ do từ ngữ không xác định, và cho thấy ngay các \gls{LLM} mạnh nhất vẫn khó nhận ra và diễn giải các câu hỏi như vậy. Đồ án coi các cách nói như ``các DEX lớn'' hay ``khối lượng'' là trường hợp của loại cuối; cách ánh xạ này là diễn giải của đồ án.
+
+\section{Mô hình ngôn ngữ nhỏ: lượng tử hoá và tinh chỉnh LoRA}
+\label{sec:small-lm}
+
+Qwen2.5-Coder~\cite{hui2024qwen25coder} là họ mô hình ngôn ngữ chuyên về mã nguồn, có bản Instruct đã được tinh chỉnh để làm theo chỉ dẫn ở nhiều cỡ, trong đó có hai cỡ 1,5 và 3 tỉ tham số mà đồ án dùng. Ở dạng dấu phẩy động 16 bit, riêng trọng số của mô hình 3B đã chiếm khoảng 6,2~GB, vượt bộ nhớ của \gls{GPU} 4~GB. Lượng tử hoá lưu trọng số bằng ít bit hơn để giảm bộ nhớ, đổi lại sai số trong tính toán; ảnh hưởng của nó tới kết quả của đồ án được ước lượng ở mục~\ref{sec:res-quant}, lẫn với khác biệt về runtime và phần cứng. llama.cpp~\cite{ggml2026llamacpp} là thư viện suy luận hỗ trợ các kiểu lượng tử hoá như \nolinkurl{Q4_K_M}, và lưu mô hình trong \gls{GGUF}~\cite{ggml2026gguf}: một file chứa cả trọng số đã lượng tử hoá lẫn siêu dữ liệu như bộ tách từ và khuôn chat. Ở dạng \nolinkurl{Q4_K_M}, file của mô hình 3B và 1,5B có kích thước 2,10 và 1,12~GB, tức trung bình khoảng 5,5 và 5,8 bit cho mỗi tham số; file của mô hình 3B nhỏ hơn khoảng 2,9 lần so với trọng số 16 bit, và cả hai đủ nhỏ để nạp toàn bộ lên \gls{GPU} 4~GB.
+
+Tinh chỉnh toàn bộ tham số của một mô hình vài tỉ tham số đòi hỏi bộ nhớ lớn. \Gls{LoRA}~\cite{hu2022lora} là một phương pháp \gls{PEFT}: trọng số gốc được giữ nguyên, và với mỗi ma trận trọng số $W \in \mathbb{R}^{d \times k}$ được chọn, chỉ học một bản cập nhật hạng thấp,
+\begin{equation}
+W' = W + \frac{\alpha}{r} B A, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k),
+\label{eq:lora}
+\end{equation}
+trong đó $r$ là hạng và $\alpha$ là hệ số tỉ lệ. Trong Phương trình~\eqref{eq:lora}, $A$ được khởi tạo ngẫu nhiên và $B$ bằng 0, nên lúc bắt đầu huấn luyện $W' = W$; số tham số cần học cho mỗi ma trận giảm từ $dk$ xuống $r(d + k)$. Hai ma trận $A$ và $B$ tạo thành một bộ điều hợp (adapter) tách rời, nạp thêm được lên mô hình gốc lúc suy luận. Cái giá của cách làm này đã được đo trên Text-to-SQL: với OmniSQL~\cite{li2025omnisql}, bản 7B tinh chỉnh bằng \gls{LoRA} đạt 61,5 \gls{EX} trên tập phát triển của BIRD, kém bản tinh chỉnh toàn phần (63,9), với cấu hình \gls{LoRA} riêng của bài (hạng 256 trên các ma trận chiếu q, k, v của khối chú ý), khác cấu hình của đồ án ở mục~\ref{sec:lora}; nhóm tác giả nhận xét rằng mô hình nhỏ được lợi nhiều hơn từ tinh chỉnh toàn phần, còn với mô hình lớn hơn thì \gls{LoRA} là đủ.
+
+\section{Khoảng trống nghiên cứu}
+\label{sec:gap}
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{1.8cm}|}
+\hline
+\textbf{Hướng} & \textbf{Ví dụ} & \textbf{Tên không có trong CSDL} & \textbf{Mô hình nhỏ chạy cục bộ} & \textbf{Câu hỏi Việt, Anh} \\
+\hline\hline
+Prompting nhiều bước & DIN-SQL, MAC-SQL, CHESS, CHASE-SQL & Không: không có bước tìm địa chỉ từ tên & Không: LLM mạnh, nhiều lượt gọi & Không \\
+\hline
+Liên kết lược đồ, làm giàu câu hỏi & RESDSQL, E-SQL, RSL-SQL & Không & Một phần: E-SQL cần LLM mạnh để làm giàu & Không \\
+\hline
+Liên kết giá trị & ValueNet, CodeS & Không: giả định giá trị có trong CSDL & Một phần & Không \\
+\hline
+Mô hình mở tinh chỉnh & OmniSQL, SLM-SQL & Không & Một phần: 7B, hoặc 1,5B với 64 mẫu sinh & Không \\
+\hline
+Liên kết thực thể & BLINK, ReFinED & Có, nhưng cho văn bản, không sinh SQL & Cần huấn luyện mô hình riêng & Không \\
+\hline
+Bộ đánh giá có dữ liệu crypto & Spider 2.0 Lite & Gần như không kiểm tra: địa chỉ thường cho sẵn & -- & Không \\
+\hline
+Text-to-SQL tiếng Việt & ViText2SQL & Không & -- & Chỉ tiếng Việt \\
+\hline
+Đồ án & -- & Có: KB đã duyệt, bộ liên kết không dùng LLM & Có: 1,5B và 3B trên GPU 4~GB & Có \\
+\hline
+\end{tabular}
+\caption{So sánh các hướng nghiên cứu theo ba yêu cầu của đồ án}
+\label{tab:related}
+\end{table}
+
+Đồ án tìm các công trình liên quan bằng hai cách. Thứ nhất, các tìm kiếm trên web ngày 31/10/2026 với các từ khoá ``text-to-SQL Ethereum'', ``blockchain'', ``on-chain'' và ``Dune'' chỉ trả về các bài Text-to-SQL tổng quát; đồ án chưa tìm thấy bộ đánh giá hay bài báo Text-to-SQL nào dành riêng cho dữ liệu Ethereum. Thứ hai, đồ án đọc 27 bài crypto của Spider 2.0 Lite và thấy token và địa chỉ hầu như luôn được cho sẵn bằng địa chỉ hệ mười sáu trong câu hỏi, nên các bài này gần như không kiểm tra việc tìm địa chỉ từ tên. Về tiếng Việt, ViText2SQL~\cite{nguyen2020vitext2sql} là bộ đánh giá Text-to-SQL cho câu hỏi tiếng Việt, nhưng trong các nguồn đã đọc, đồ án chưa tìm thấy công trình liên kết giá trị hay liên kết thực thể nào cho câu hỏi song ngữ Việt và Anh. ``Chưa tìm thấy'' ở đây không có nghĩa là không tồn tại.
+
+Bảng~\ref{tab:related} so các hướng ở trên theo ba yêu cầu của bài toán. Không hướng nào đáp ứng cả ba. Các phương pháp Text-to-SQL đã khảo sát có bước tìm giá trị đều tìm trong chính \gls{CSDL}, nên không tìm được địa chỉ từ tên của một sàn hay một giao thức; các hệ thống mạnh nhất cần \gls{LLM} cỡ hàng chục tỉ tham số hoặc dịch vụ thương mại; còn liên kết thực thể giải quyết được việc tìm thực thể từ tên nhưng chưa được gắn với việc sinh \gls{SQL} trên dữ liệu blockchain. Bộ đánh giá gần nhất với dữ liệu của đồ án là Spider 2.0 Lite, nhưng các bài crypto của nó hầu như cho sẵn địa chỉ, và đồ án chưa tìm thấy bộ đánh giá song ngữ Việt và Anh cho dữ liệu này. Đây là khoảng trống mà đồ án nhắm tới.
+
+Chương này đã cho thấy ba điều. Thứ nhất, dữ liệu Ethereum chỉ lưu địa chỉ, còn symbol của token không duy nhất, nên liên kết giá trị theo kiểu tìm chuỗi trong \gls{CSDL}, vốn là giả định chung của các phương pháp liên kết giá trị đã khảo sát, không dùng được cho tên của ví, sàn hay giao thức. Thứ hai, các phương pháp có chất lượng cao nhất dựa vào \gls{LLM} mạnh và nhiều lượt gọi, trong khi mô hình nhỏ có thể được lợi nhiều khi được đưa sẵn kết quả liên kết vào prompt, và có thể được tinh chỉnh tiết kiệm bằng \gls{LoRA} rồi chạy ở dạng lượng tử hoá. Thứ ba, khuôn liên kết thực thể cổ điển với bảng bí danh, điểm ưu tiên, thông tin kiểu và \gls{NIL} là điểm xuất phát phù hợp để tìm địa chỉ từ tên. Chương~\ref{chap:method} trình bày phương pháp đề xuất dựa trên các nhận định này.
+
+\end{document}

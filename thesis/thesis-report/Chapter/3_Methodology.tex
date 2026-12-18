@@ -1,0 +1,339 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chap:background} đã cho thấy các phương pháp Text-to-SQL dựa trên \gls{LLM} xử lý tên riêng trong câu hỏi bằng liên kết giá trị, tức so khớp cụm từ của câu hỏi với các giá trị đang có trong \gls{CSDL}. Giả định này không đúng với dữ liệu Ethereum: \gls{CSDL} chỉ lưu địa chỉ, nên tên của một sàn hay một giao thức không có gì để so khớp, còn một symbol như USDT bị hơn một nghìn token khác dùng lại. Chương này trình bày phương pháp của đồ án cho vấn đề đó: một bộ liên kết thực thể dựa trên \gls{KB} đã duyệt, không dùng \gls{LLM}, và một cách đưa kết quả liên kết vào prompt qua khối gợi ý có ký hiệu giữ chỗ, để một mô hình nhỏ chạy cục bộ sinh được câu \gls{SQL} đúng.
+
+Chương gồm bảy mục: (i) tổng quan giải pháp ở mục~\ref{sec:overview}; (ii) bốn đặc thù của dữ liệu blockchain mà phương pháp phải xử lý, ở mục~\ref{sec:specifics}; (iii) thiết kế \gls{KB} ở mục~\ref{sec:kb-design}; (iv) bộ liên kết thực thể và thuộc tính ở mục~\ref{sec:linking}; (v) khối gợi ý có ký hiệu giữ chỗ và cách dựng prompt ở mục~\ref{sec:prompt}; (vi) bước sinh \gls{SQL} và hậu xử lý ở mục~\ref{sec:generation}; (vii) giai đoạn tinh chỉnh bằng \gls{LoRA} ở mục~\ref{sec:lora}. Cách xây dựng \gls{CSDL}, \gls{KB} và bộ đánh giá mà phương pháp dùng được trình bày riêng ở Chương~\ref{chap:data}.
+
+\section{Tổng quan giải pháp}
+\label{sec:overview}
+
+Hình~\ref{fig:pipeline} mô tả đường đi của một câu hỏi qua hệ thống. Đầu vào là một câu hỏi tiếng Việt hoặc tiếng Anh về dữ liệu Ethereum trong khoảng thời gian mà \gls{CSDL} chứa, là tháng 9/2026 ở các thực nghiệm chính; đầu ra là kết quả của một câu \gls{SQL} chạy trên DuckDB. Năm bước đầu tạo thành bộ liên kết: chuẩn hoá câu hỏi (B1), phát hiện cụm đề cập và sinh ứng viên (B2), phân giải thực thể kể cả trường hợp \gls{NIL} (B3), mở rộng tham chiếu theo lớp (B4) và xác định nghĩa thuộc tính (B5). Kết quả của chúng là một bản ghi liên kết (mục~\ref{sec:linking}). Từ bản ghi này, B6 chọn các bảng đưa vào lược đồ của prompt và B7 dựng prompt gồm lược đồ, khối gợi ý và câu hỏi. Mô hình Qwen2.5-Coder sinh một câu \gls{SQL} còn ký hiệu giữ chỗ; B8 tách và kiểm tra câu \gls{SQL}, thay ký hiệu giữ chỗ bằng danh sách địa chỉ rồi thực thi.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{Figure/pipeline.pdf}
+\caption{Các bước B1--B8 của hệ thống, tài nguyên dùng ở mỗi bước và chỗ gọi mô hình}
+\label{fig:pipeline}
+\end{figure}
+
+Cột bên phải của Hình~\ref{fig:pipeline} ghi tài nguyên mà mỗi bước đọc, phần lớn thuộc lược đồ \texttt{link} chứa bảng bí danh, thực thể, token và từ điển nghĩa thuộc tính; dữ liệu giao dịch trong lược đồ \texttt{main} chỉ được bộ liên kết đọc một lần khi khởi động, để đếm lượt gọi theo từng ngày của các địa chỉ trong \gls{KB}, và được B8 truy vấn cho từng câu. Cột bên trái ghi hai nhánh rẽ: câu có cụm đề cập \gls{NIL}, hỏi điều dữ liệu không trả lời được, hỏi về một khoảng thời gian nằm hoàn toàn ngoài dữ liệu, hoặc không có tên, thuộc tính hay thời gian nào được nhận ra thì được trả lời ngay sau B5 mà không gọi mô hình, còn câu \gls{SQL} lỗi hoặc thiếu ký hiệu giữ chỗ thì được hỏi lại mô hình tối đa một lần.
+
+Thiết kế tuân theo bốn nguyên tắc. Thứ nhất, bộ liên kết không dùng \gls{LLM}: tập tên mà hệ thống biết là tập đóng gồm bí danh của các thực thể đã duyệt, nên tra từ điển kèm điểm ưu tiên là đủ; cách này rẻ, tất định và cho phép đo lỗi liên kết tách khỏi lỗi sinh \gls{SQL}. Thứ hai, mỗi câu hỏi gọi mô hình một lần, cộng tối đa một lần hỏi lại, phù hợp với mô hình 1,5 hoặc 3 tỉ tham số chạy trên \gls{GPU} 4~GB. Thứ ba, câu \gls{SQL} cuối cùng chỉ cần lược đồ \texttt{main}: địa chỉ được chèn dưới dạng danh sách hằng thay vì nối (JOIN) với các bảng của \gls{KB}, nên câu truy vấn không phụ thuộc vào \gls{KB} và chỉ dùng sáu bảng giữ tên cột của BigQuery. Thứ tư, giai đoạn 1 (prompting) và giai đoạn 2 (tinh chỉnh \gls{LoRA}) dùng chung prompt, môi trường chạy (runtime), bước B8 và bộ chấm; như ô nét đứt trong Hình~\ref{fig:pipeline}, giai đoạn 2 chỉ thêm một bộ điều hợp vào đúng file mô hình của giai đoạn 1, nên chênh lệch giữa hai giai đoạn chỉ đến từ bộ điều hợp.
+
+Chương này mô tả hệ thống ở phiên bản cuối. Sau các thực nghiệm, đồ án thử hệ thống với các câu hỏi diễn đạt khác mẫu của bộ đánh giá và bổ sung một số quy tắc: từ tiếng Việt có dấu không được đọc thành tên, biểu thức chỉ cả một năm (mục~\ref{sec:mention}), nghĩa nhận cho cách nói ``gửi tới'' (mục~\ref{sec:property}), bảng chính và cột thời gian cho câu hỏi về block (mục~\ref{sec:prompt-structure} và~\ref{sec:evidence}), việc trả lời ngay khi khoảng thời gian nằm hoàn toàn ngoài dữ liệu hoặc khi không nhận ra gì trong câu, cùng 19 cụm từ thuộc tính (mục~\ref{sec:kb-result}). Bản ghi liên kết và prompt của mọi câu trong bộ đánh giá và dữ liệu huấn luyện giống hệt trước và sau các bổ sung này, với một ngoại lệ. Hai quy tắc gắn ký hiệu giữ chỗ được thêm sau cùng, một cho câu nhắc nhiều token hoặc nhiều thực thể và một cho nghĩa cần địa chỉ ở câu không nêu địa chỉ nào (mục~\ref{sec:evidence}); quy tắc sau làm đổi prompt của 13 câu thuộc tập kiểm tra tháng 9 và 15 câu thuộc tập kiểm tra hai tháng, còn prompt của tập phát triển và dữ liệu huấn luyện vẫn giống hệt. Các kết quả ở Chương~\ref{chap:results} được chạy với prompt trước các bổ sung này và không chạy lại; ảnh hưởng của ngoại lệ trên được bàn ở mục~\ref{sec:res-near-far}.
+
+\section{Bốn đặc thù của dữ liệu blockchain}
+\label{sec:specifics}
+
+Các phương pháp liên kết giá trị ở mục~\ref{sec:schema-value-linking} tìm trong \gls{CSDL} những giá trị giống cụm từ của câu hỏi. Trên bộ dữ liệu Ethereum, cách làm này gặp bốn đặc thù, tóm tắt ở Bảng~\ref{tab:specifics}.
+
+Đặc thù thứ nhất là một thực thể có nhiều địa chỉ. Giao thức Tornado.Cash triển khai nhiều contract, và \gls{KB} ghi 63 địa chỉ cho nó, nên câu hỏi ``Tornado Cash nhận bao nhiêu ETH?'' phải được tính trên cả 63 địa chỉ. Tập này được coi là đóng, vì về nguyên tắc các contract của một giao thức liệt kê được đủ, dù độ đầy đủ của nhãn chưa được kiểm. Ngược lại, sàn giao dịch tập trung liên tục sinh ví nạp tiền mới và nguồn nhãn chỉ biết một phần, nên tập địa chỉ của sàn là tập mở. Câu hỏi về cả một thực thể chỉ có đáp án đúng khi tập địa chỉ đóng; với sàn, đồ án chỉ hỏi qua từng ví có tên như ``Coinbase 10'', và khi người dùng vẫn hỏi về cả sàn thì khối gợi ý ghi rằng kết quả là cận dưới.
+
+Đặc thù thứ hai là một thực thể có nhiều bí danh: Tornado.Cash còn được gọi là ``TC'', ``the mixer'' hay ``máy trộn Tornado'', còn Velora được gọi bằng tên cũ ParaSwap. Có cả nhập nhằng có chủ đích giữa tên giao thức hoặc công ty và tên token: ``Uniswap'' có thể là giao thức hoặc token UNI, ``Tether'' có thể là công ty hoặc token USDT. Chính symbol cũng nhập nhằng: tháng 9/2026 có 1.200 token mang symbol USDT mà chỉ một token là USDT thật (mục~\ref{sec:kb-sources}), nên lọc theo \texttt{symbol = 'USDT'} cho đáp án sai.
+
+Đặc thù thứ ba là tham chiếu theo lớp, như ``các DEX lớn''. Cụm này không ứng với giá trị nào trong \gls{CSDL}; muốn trả lời phải biết thực thể nào thuộc lớp, chúng có những địa chỉ nào, và ``lớn'' theo tiêu chí gì.
+
+Đặc thù thứ tư là thuộc tính nhập nhằng. Cùng cách nói ``khối lượng'' với Tornado Cash là lượng ETH nhận được, tức \texttt{transactions.value} chia $10^{18}$, nhưng với USDT là lượng token được chuyển, tức \nolinkurl{token_transfers.value} chia $10^{\mathit{decimals}}$. Vì nghĩa của thuộc tính phụ thuộc kết quả liên kết thực thể, đồ án làm liên kết thực thể và liên kết lược đồ cùng nhau thay vì tách thành hai bước độc lập.
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{2.3cm}|}
+\hline
+\textbf{Đặc thù} & \textbf{Ví dụ} & \textbf{Thành phần xử lý} & \textbf{Mục} \\
+\hline\hline
+Một thực thể, nhiều địa chỉ & ``Tornado Cash nhận bao nhiêu ETH?'' (63 địa chỉ) & Thực thể ánh xạ tới tập địa chỉ đóng hoặc mở; ký hiệu giữ chỗ thay cho danh sách địa chỉ & \ref{sec:kb-design}, \ref{sec:prompt} \\
+\hline
+Nhiều bí danh, symbol trùng & ``the mixer'', ``TC''; 1.200 token mang symbol USDT & Bảng bí danh đã chuẩn hoá; sinh ứng viên; xếp hạng bằng khớp chuỗi, điểm ưu tiên, kiểu; cho phép NIL & \ref{sec:normalize}--\ref{sec:resolve} \\
+\hline
+Tham chiếu theo lớp & ``các DEX lớn'', ``top 3 bridges'' & Lớp $\rightarrow$ thành viên $\rightarrow$ tập địa chỉ; top-N theo lượt được gọi, N ghi trong khối gợi ý & \ref{sec:class-expansion} \\
+\hline
+Thuộc tính nhập nhằng & ``khối lượng'', ``giá trị'', ``volume'' & Từ điển nghĩa thuộc tính; loại của đích đã liên kết quyết định nghĩa & \ref{sec:property} \\
+\hline
+\end{tabular}
+\caption{Bốn đặc thù của dữ liệu Ethereum và thành phần xử lý mỗi đặc thù}
+\label{tab:specifics}
+\end{table}
+
+Bảng~\ref{tab:specifics} cho thấy mỗi đặc thù có một thành phần riêng, nhưng các thành phần dựa vào nhau: tập địa chỉ chỉ dùng được khi tên đã được liên kết đúng, và nghĩa thuộc tính chỉ chọn được khi đã biết loại của đích. Bộ đánh giá ở Chương~\ref{chap:data} đếm số câu thể hiện mỗi đặc thù này (mục~\ref{sec:benchmark-templates}).
+
+\section{Thiết kế cơ sở tri thức}
+\label{sec:kb-design}
+
+\Gls{KB} là nơi duy nhất lưu tên, bí danh và lớp của các địa chỉ. Nó nằm trong lược đồ \texttt{link} của cùng file DuckDB với dữ liệu giao dịch, chỉ gồm các dòng được nạp theo quy trình duyệt (mục~\ref{sec:kb-review}), và được bộ liên kết đọc một lần khi khởi động, kèm số giao dịch theo từng ngày gửi tới mỗi địa chỉ có trong \gls{KB}. Bảng~\ref{tab:kb-tables} liệt kê các bảng và bước dùng chúng. Mục này giải thích các quyết định thiết kế; quy mô và cách điền \gls{KB} ở mục~\ref{sec:kb-build}.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{7.8cm}|>{\raggedright\arraybackslash}p{1.5cm}|}
+\hline
+\textbf{Bảng} & \textbf{Nội dung} & \textbf{Bước} \\
+\hline\hline
+\nolinkurl{entity_aliases} & Bí danh, dạng chuẩn hoá, đích, ngôn ngữ, loại, nguồn & B2 \\
+\hline
+\nolinkurl{entities} & Thực thể: mã chuẩn, thực thể cha, loại, lớp, tập đóng hay mở & B3, B4, B7 \\
+\hline
+\nolinkurl{entity_addresses} & Địa chỉ: tên hiển thị, vai trò, lớp, bằng chứng contract & B3, B4, B7, B8 \\
+\hline
+\nolinkurl{entity_classes} & Lớp: tên tiếng Anh, tên tiếng Việt, nhãn nguồn tương ứng & B7 \\
+\hline
+\nolinkurl{token_stats} & Token: symbol, tên, decimals, số ví gọi, lượt gọi, lượt chuyển & B2--B4, B7 \\
+\hline
+\nolinkurl{property_senses} & Nghĩa: loại, đối tượng, bảng, biểu thức SQL, đơn vị, gợi ý & B5, B6, B7 \\
+\hline
+\nolinkurl{property_phrases} & Cụm từ tiếng Việt, tiếng Anh và nghĩa mà chúng trỏ tới & B5 \\
+\hline
+\nolinkurl{meta.tables}, \nolinkurl{meta.columns} & Mô tả bảng, mô tả cột; hai giá trị ví dụ mỗi cột & B7 \\
+\hline
+\end{tabular}
+\caption{Các bảng của lược đồ link (không ghi tiền tố) và meta mà phương pháp dùng}
+\label{tab:kb-tables}
+\end{table}
+
+Đơn vị trung tâm của \gls{KB} là thực thể, như một giao thức, một sàn hay một công ty phát hành token. Mỗi thực thể có mã chuẩn, loại, các lớp và cờ cho biết tập địa chỉ là đóng hay mở; các thực thể trùng nhau được gộp về một mã. Thực thể con trỏ tới thực thể cha, như Uniswap V2, V3 và V4 là con của Uniswap, và câu hỏi về thực thể cha được tính trên địa chỉ của cả cha lẫn các con. Cờ tập mở không chặn câu hỏi mà quyết định cách trả lời: khối gợi ý ghi rằng chỉ các địa chỉ đã biết được liệt kê và kết quả là cận dưới. Các nhãn chỉ một nhóm địa chỉ cùng kiểu, như ``MEV Bot: 0x...'', được gom thành thực thể nhóm (group entity): địa chỉ của nhóm vẫn làm thành viên của lớp, nhưng tên nhóm chỉ trỏ tới lớp, vì ``MEV Bot'' không phải tên của một tổ chức.
+
+Lớp như \texttt{dex}, \texttt{bridge} hay \texttt{lending} được người duyệt gán ở mức thực thể; nhãn lớp ở mức địa chỉ của nguồn nhãn chỉ dùng cho thực thể nhóm. Nhờ vậy nhãn tự động không ghi đè quyết định duyệt: MetaMask không thuộc lớp \texttt{dex} dù router hoán đổi của nó mang nhãn \texttt{dex} trong nguồn. Một lớp chỉ gồm thành viên không gây tranh cãi, chẳng hạn các mạng lớp 2 như Arbitrum chỉ thuộc \texttt{layer-2} chứ không thuộc lớp cầu nối chuỗi, để câu hỏi theo lớp có một đáp án mà người đọc chấp nhận được.
+
+Bảng \nolinkurl{link.token_stats} có một dòng cho mỗi token có lượt chuyển trong dữ liệu, không chỉ token có nhãn, nên mọi token cùng symbol với tên trong câu hỏi đều có mặt để được xếp hạng. Số ví khác nhau gọi trực tiếp contract của token được chọn làm điểm ưu tiên để phân biệt token thật với các token cùng symbol, vì số lượt chuyển không phân biệt được hai loại này còn token giả mạo hầu như không có ai gọi (mục~\ref{sec:kb-sources}).
+
+Mỗi dòng của \nolinkurl{link.property_senses} là một nghĩa thuộc tính, gồm (i) loại nghĩa: đại lượng (measure), điều kiện lọc (filter), phép đếm (aggregate), chiều nhóm (dimension) hoặc không hỗ trợ (unsupported); (ii) loại đối tượng mà nghĩa áp dụng, như ETH, token, địa chỉ, contract hay giao dịch; (iii) các bảng của lược đồ \texttt{main} mà nghĩa dùng được; (iv) biểu thức \gls{SQL}, có thể chứa \texttt{\{E\}} cho tập địa chỉ đã liên kết và \texttt{\{decimals\}} cho số chữ số thập phân của token; (v) đơn vị và một gợi ý tuỳ chọn. Ví dụ, nghĩa \nolinkurl{token_amount} có biểu thức \texttt{CAST(value AS DECIMAL(38,0)) / 1e\{decimals\}} trên \nolinkurl{token_transfers}. Bảng \nolinkurl{link.property_phrases} ánh xạ cụm từ tiếng Việt và tiếng Anh tới nghĩa; một cụm trỏ tới nhiều nghĩa chính là một thuộc tính nhập nhằng. Khi nạp, mỗi biểu thức được DuckDB kiểm tra tên và kiểu trên bảng thật bằng \texttt{EXPLAIN}, nên biểu thức sai tên hay sai kiểu không thể lọt vào prompt. Lược đồ \texttt{meta} lưu mô tả chính thức của BigQuery cho từng cột, trừ ba cột do bản trích xuất suy ra, một dòng mô tả do đồ án viết cho mỗi bảng vì BigQuery không công bố mô tả bảng, và hai giá trị xuất hiện nhiều nhất của mỗi cột trong 200.000 dòng đầu của bảng.
+
+\section{Liên kết thực thể và thuộc tính}
+\label{sec:linking}
+
+Bộ liên kết nhận một câu hỏi và trả về một bản ghi liên kết, gồm các cụm đề cập với loại (thực thể, ví hoặc contract có tên, token, lớp, địa chỉ gõ sẵn, hoặc \gls{NIL}), đích, ký hiệu giữ chỗ và năm ứng viên đầu; các nghĩa thuộc tính; khoảng thời gian; các nghĩa không hỗ trợ và các cảnh báo. Ký hiệu giữ chỗ được đánh số \texttt{E1}, \texttt{E2}, ... theo thứ tự xuất hiện, và các cụm cùng đích dùng chung một ký hiệu. Nhãn chuẩn của bộ đánh giá có cùng định dạng (mục~\ref{sec:benchmark-gold}); Phụ lục~\ref{app:prompt} có một bản ghi đầy đủ.
+
+Bộ liên kết theo khuôn liên kết thực thể của ReFinED~\cite{ayoola2022refined}: tra bảng bí danh để sinh ứng viên, xếp hạng ứng viên bằng điểm ưu tiên và thông tin kiểu, và cho phép kết quả \gls{NIL} khi không có thực thể phù hợp. Khác với ReFinED, các thành phần được tính bằng quy tắc với trọng số cố định thay vì một mô hình học, vì tập tên là tập đóng và không có dữ liệu huấn luyện cho bước liên kết. Các tiểu mục dưới đây trình bày B1--B5 trên một ví dụ chạy xuyên suốt, câu q00014 của tập phát triển: ``How many users interacted with the mixer on September 19?''.
+
+\subsection{Chuẩn hoá câu hỏi}
+\label{sec:normalize}
+
+Bước B1 đưa câu hỏi và bí danh về cùng một dạng. Câu hỏi được đưa về \gls{NFC}, vị trí của cụm đề cập được tính trên chuỗi này, rồi câu được tách thành các từ, mỗi từ là một dãy ký tự liên tiếp không phải dấu câu hay khoảng trắng. Mỗi từ được chuẩn hoá bằng đúng hàm đã tạo dạng chuẩn hoá của bí danh trong \gls{KB}: (i) áp \gls{NFKC}~\cite{whistler2024uax15}, đưa các ký tự tương thích như chữ toàn độ rộng về dạng thông thường; (ii) chuyển về chữ thường; (iii) đổi ``đ'' thành ``d'' và bỏ mọi dấu phụ; (iv) đổi dấu câu thành khoảng trắng. Nhờ dùng chung hàm, câu gõ không dấu vẫn khớp bí danh tiếng Việt có dấu, và ``Tornado.Cash'' khớp ``tornado cash''. Ngoài các bước trên, hàm không quy đổi gì thêm: ký hiệu và các ký tự đồng dạng (homoglyph) mà \gls{NFKC} giữ nguyên, như chữ Kirin trông giống chữ Latinh, vẫn khác chữ Latinh. Đây là lựa chọn có chủ đích: token giả mạo dùng ký tự đồng dạng để bắt chước symbol USDT, và nếu các ký tự này bị quy về chữ Latinh gần giống, token giả sẽ bị gộp với token thật. Với câu ví dụ, B1 cho mười từ \texttt{how many users interacted with the mixer on september 19}.
+
+\subsection{Phát hiện cụm đề cập và sinh ứng viên}
+\label{sec:mention}
+
+Bước B2 bắt đầu bằng các biểu thức chính quy cho những đoạn có dạng cố định. Địa chỉ \texttt{0x} kèm 40 chữ số hệ mười sáu trở thành cụm đề cập loại địa chỉ gõ sẵn, giữ nguyên dạng hằng và không có ký hiệu giữ chỗ. Mã giao dịch và số block được đánh dấu để không bị đọc thành tên. Biểu thức thời gian tiếng Việt và tiếng Anh, như ``tuần đầu tháng 9'' hay ``from September 24 to 28'', được chuyển thành một khoảng nửa mở theo \gls{UTC}; khi có nhiều biểu thức thì biểu thức dài nhất được chọn. Năm mặc định là 2026, và khoảng có thể vắt qua hai tháng, như ``từ 25/9 đến 5/10''; ``năm 2024'' hay ``in 2024'' là cả năm đó, trừ khi năm đi sau một tháng, như ``tháng 9 năm 2026'', vì khi đó biểu thức tháng dài hơn và được chọn; nếu khoảng nằm hoàn toàn hay một phần ngoài khoảng thời gian của \gls{CSDL}, bản ghi liên kết nhận một cảnh báo tương ứng. Tiếp theo, các cụm từ của từ điển nghĩa thuộc tính được tìm như ở mục~\ref{sec:property}, để các từ đã thuộc một cụm thuộc tính không bị khớp mờ thành tên.
+
+Với các từ không thuộc địa chỉ, mã giao dịch, số block hay biểu thức thời gian, B2 tra dạng chuẩn hoá của mọi dãy 1 đến 5 từ liên tiếp trong bảng bí danh. Mỗi khớp chính xác cho một ứng viên với điểm khớp chuỗi bằng 1; bí danh của lớp được tra thêm ở dạng số ít của từ tiếng Anh, để ``DEXs'' khớp tên lớp. Khi một bí danh trỏ tới token, mọi token có symbol hoặc tên chuẩn hoá trùng dãy từ đều thành ứng viên, nên ``USDT'' kéo theo mọi token mang symbol USDT và việc chọn token được dồn sang B3. Một từ có ký tự ngoài ASCII mà không khớp bí danh nào cũng được tra trong chỉ mục symbol và tên token, để token giả dùng ký tự đồng dạng được liên kết tới chính nó, không bao giờ tới token thật. Việc tách sinh ứng viên khỏi xếp hạng giống khuôn hai bước của BLINK~\cite{wu2020blink}, nhưng ứng viên được sinh bằng tra bảng bí danh thay vì bằng bộ mã hoá; bảng bí danh đóng vai trò chỉ mục rẻ tiền mà CHESS~\cite{talaei2024chess} xây trên giá trị của \gls{CSDL}.
+
+Một dãy chỉ gồm từ thông dụng, như symbol SEND hay tên giao thức Curve, thường chỉ được giữ khi có bằng chứng chữ hoa. Một từ đơn mang dấu tiếng Việt mà không viết hoa toàn bộ không bao giờ được giữ làm token, vì symbol và tên token không có dấu: ``tốn'' không thành token TON, ``Giờ'' ở đầu câu không thành token Gio. Các từ chỉ loại như ``sàn'', ``ví'', ``token'', ``đồng'', ``giao thức'', ``exchange'' hay ``wallet'' không được tra như tên mà làm gợi ý kiểu cho B3 khi đứng ngay cạnh một cụm đề cập; một từ chỉ lượng hay động từ chuyển đứng ngay trước tên, như ``bao nhiêu'', ``how much'' hay ``chuyển'', là gợi ý rằng tên đó là token.
+
+Dãy không khớp chính xác được thử khớp mờ bằng RapidFuzz~\cite{bachmann2026rapidfuzz}: điểm khớp là độ tương tự \texttt{fuzz.ratio} của hai dạng chuẩn hoá chia cho 100, và chỉ bí danh đạt từ 80 trở lên được giữ, tối đa 10 bí danh mỗi dãy, với bốn giới hạn: (i) chỉ áp dụng cho bí danh dài từ 5 ký tự của thực thể, ví, contract và lớp, không cho token, vì symbol ngắn và một chữ sai có thể trỏ sang token khác; (ii) dãy dài từ 5 ký tự, không mở đầu hay kết thúc bằng từ thông dụng hoặc từ chỉ loại, và không chứa từ của cụm thuộc tính; (iii) các số trong dãy phải trùng đúng các số trong bí danh, để ``Coinbase 99'' không khớp ``Coinbase 9''; (iv) dãy không được nhiều từ hơn bí danh. Ứng viên mờ dưới ngưỡng 0,9 của B3 chỉ có thể trở thành \gls{NIL}, nên chỉ được giữ khi dãy có chữ hoa như một tên riêng và không chứa một khớp chính xác.
+
+B2 còn sinh ứng viên \gls{NIL} trực tiếp: một dãy khớp chính xác bí danh của thực thể chưa duyệt, đọc từ file \gls{CSV} của \gls{KB}, cho \gls{NIL} với lý do chưa duyệt, còn một ví đánh số mà \gls{KB} không có, như ``Coinbase'' kèm một số lạ, cho \gls{NIL} với lý do không có trong \gls{KB}. Các ứng viên chồng nhau được giải quyết theo luật cụm dài nhất: cụm phủ nhiều từ hơn thắng; cùng độ dài thì khớp chính xác thắng khớp mờ, khớp mờ thắng \gls{NIL}; sau cùng, cụm đứng trước thắng. Một cụm thuộc tính phủ trọn một ứng viên, như ``bao nhiêu ETH'', thì giữ các từ của nó, trừ khi hai cụm trùng nhau và ứng viên là một tên riêng. Cuối cùng, các từ còn lại trông giống tên riêng, tức có chữ hoa hoặc ký tự ngoài ASCII mà không phải từ thông dụng, con số hay từ tiếng Việt có dấu chưa viết hoa toàn bộ như ``vừa'', được gom thành cụm đề cập \gls{NIL} với lý do không có trong \gls{KB}.
+
+Với câu ví dụ, B2 nhận ra ``on September 19'' là khoảng từ 0 giờ ngày 19/9 đến trước 0 giờ ngày 20/9, cùng hai cụm thuộc tính ``How many users'' và ``interacted with''. Trong các từ còn lại, ``mixer'' khớp tên lớp \texttt{mixer}, còn ``the mixer'' khớp một bí danh mô tả của Tornado.Cash; theo luật cụm dài nhất, chỉ ``the mixer'' được giữ. Thuật toán~\ref{alg:link} tóm tắt B2 cùng bước phân giải B3 ở mục tiếp theo.
+
+\begin{algorithm}[!htb]
+\SetKwInOut{Vao}{Đầu vào}
+\SetKwInOut{Ra}{Đầu ra}
+\DontPrintSemicolon
+\Vao{câu hỏi $q$; bảng bí danh $A$; chỉ mục token theo symbol và tên $T$}
+\Ra{danh sách cụm đề cập, mỗi cụm có đích và ký hiệu giữ chỗ, hoặc là NIL}
+$W \leftarrow$ các từ của $q$ sau B1\;
+đánh dấu trong $W$ địa chỉ, mã giao dịch, số block và biểu thức thời gian; tìm các cụm thuộc tính\;
+$U \leftarrow \emptyset$\;
+\ForEach{dãy $u$ gồm 1 đến 5 từ liên tiếp chưa bị đánh dấu}{
+  \uIf{$u \in A$}{
+    thêm $u$ vào $U$ với các đích $A[u]$ và $s = 1$\;
+    \lIf{có đích là token}{thêm mọi token trong $T[u]$, cũng với $s = 1$}
+  }
+  \uElseIf{$u$ là bí danh của thực thể chưa duyệt}{thêm $u$ vào $U$ là NIL, lý do chưa duyệt\;}
+  \ElseIf{$u$ không chứa từ của cụm thuộc tính}{thêm $u$ vào $U$ với các bí danh $a$ có $\mathrm{ratio}(u, a) \geq 80$ và $s = \mathrm{ratio}(u, a) / 100$\;}
+}
+$M \leftarrow$ các cụm không chồng nhau của $U$: ưu tiên cụm dài hơn, rồi khớp chính xác hơn khớp mờ, rồi cụm đứng trước\;
+bỏ khỏi $M$ cụm bị một cụm thuộc tính phủ trọn; thêm các từ giống tên còn lại vào $M$ là NIL\;
+\ForEach{$m \in M$ không phải NIL}{
+  tính $\mathrm{score}(m, t)$ theo~\eqref{eq:score} cho mọi ứng viên $t \in C(m)$\;
+  $t^{*} \leftarrow \arg\max_{t} \mathrm{score}(m, t)$; giữ năm ứng viên đầu\;
+  \leIf{$s(m, t^{*}) < \theta$}{$m$ là NIL}{$m$ được liên kết tới $t^{*}$}
+}
+gán \texttt{E1}, \texttt{E2}, \ldots{} theo thứ tự xuất hiện; cụm cùng đích dùng chung ký hiệu\;
+\Return{$M$}
+\caption{Phát hiện cụm đề cập và phân giải thực thể (B2--B3)}
+\label{alg:link}
+\end{algorithm}
+
+\subsection{Phân giải thực thể và trường hợp NIL}
+\label{sec:resolve}
+
+Mỗi cụm đề cập $m$ còn lại sau B2 có một tập ứng viên $C(m)$ gồm các đích thuộc bốn kiểu: thực thể, địa chỉ có tên, token hoặc lớp. Bước B3 cho mỗi ứng viên $t \in C(m)$ một điểm bằng tổng năm thành phần:
+\begin{equation}
+\mathrm{score}(m, t) = s(m, t) + b_{\tau(t)} + w_p \, \frac{\pi(t)}{\max\limits_{t' \in C(m),\; \tau(t') = \tau(t)} \pi(t')} + w_h \, h(m, t) + w_c \, c(q, t),
+\label{eq:score}
+\end{equation}
+trong đó $\tau(t)$ là kiểu của $t$ và $q$ là câu hỏi. Thành phần đầu, $s(m, t)$, là điểm khớp chuỗi của B2: bằng 1 với khớp chính xác, từ 0,8 tới dưới 1 với khớp mờ. Thành phần thứ hai là khoản thưởng theo kiểu, $b$ bằng 0,1 với thực thể và lớp, 0,05 với địa chỉ và 0 với token, để khi các thành phần khác bằng nhau thì tên được hiểu là thực thể trước token. Thành phần thứ ba là điểm ưu tiên $\pi(t)$, chia cho điểm ưu tiên lớn nhất trong các ứng viên cùng kiểu rồi nhân với $w_p = 0{,}2$; nó bằng 0 khi mọi ứng viên cùng kiểu có điểm ưu tiên 0. Thành phần thứ tư dùng gợi ý kiểu của B2, với $w_h = 0{,}5$: $h(m, t)$ bằng $+1$ khi từ chỉ loại cạnh cụm đề cập tương thích với $\tau(t)$, chẳng hạn ``sàn'' với thực thể hay ``ví'' với địa chỉ, bằng $-1$ khi không tương thích và bằng 0 khi không có từ chỉ loại; từ chỉ lượng hay động từ chuyển đứng trước tên được tính là gợi ý token. Thành phần cuối, với $w_c = 0{,}3$, dùng ngữ cảnh: $c(q, t) = 1$ khi các nghĩa thuộc tính trong câu ưu tiên kiểu của $t$, và bằng 0 trong trường hợp khác. Nghĩa về token, như lượng hay số lượt chuyển token, ưu tiên token, trừ khi câu đã có một cụm đề cập khác chỉ có thể là token, khi đó các cụm còn lại được ưu tiên là thực thể; nghĩa về ETH, giao dịch, địa chỉ hay contract ưu tiên thực thể, địa chỉ và lớp.
+
+Điểm ưu tiên của một đích là logarit của mức hoạt động trên toàn bộ dữ liệu của \gls{CSDL}, tức tháng 9 ở các thực nghiệm chính:
+\begin{equation}
+\pi(t) = \ln\bigl(1 + a(t)\bigr),
+\label{eq:prior}
+\end{equation}
+với $a(t)$ là số ví khác nhau gọi trực tiếp contract khi $t$ là token, số giao dịch gửi tới các địa chỉ của thực thể và của các thực thể con khi $t$ là thực thể, số giao dịch gửi tới chính địa chỉ đó khi $t$ là địa chỉ, và bằng 0 khi $t$ là lớp. Logarit trong Phương trình~\eqref{eq:prior} nén khoảng cách hàng triệu lần giữa các mức hoạt động, còn phép chia trong Phương trình~\eqref{eq:score} đưa thành phần ưu tiên về đoạn từ 0 tới 0,2; điểm ưu tiên vì vậy quyết định thứ tự giữa các ứng viên khớp chuỗi như nhau, như các token cùng symbol, nhưng nhẹ hơn gợi ý kiểu.
+
+Ứng viên có điểm cao nhất được chọn; khi bằng điểm, thực thể đứng trước lớp, lớp trước địa chỉ, địa chỉ trước token, sau đó xét mã đích. Nếu điểm khớp chuỗi của ứng viên được chọn nhỏ hơn ngưỡng $\theta = 0{,}9$, cụm đề cập là \gls{NIL} với lý do không có trong \gls{KB}, và năm ứng viên đầu vẫn được giữ để đánh giá. Ngưỡng áp lên điểm khớp chuỗi chứ không lên tổng điểm, nên khớp chính xác luôn được liên kết và chỉ khớp mờ quá xa mới thành \gls{NIL}. Giống ReFinED~\cite{ayoola2022refined}, việc cho phép \gls{NIL} là có chủ đích: câu nhắc tới một tên mà hệ thống không biết được trả lời là không nhận ra tên, thay vì được gán cho thực thể gần nhất rồi sinh một câu \gls{SQL} chạy được nhưng sai.
+
+Với câu ví dụ, ``the mixer'' chỉ có một ứng viên là thực thể Tornado.Cash, với điểm khớp 1, thưởng kiểu 0,1, điểm ưu tiên đóng góp trọn 0,2 và ngữ cảnh 0,3, vì hai nghĩa ``users'' và ``interacted with'' áp dụng cho địa chỉ và contract; tổng điểm là 1,6. Ba câu khác của tập phát triển cho thấy tác dụng của ngữ cảnh và điểm ưu tiên. Tên Mantle ứng với cả một giao thức lẫn một token: ở câu ``Có bao nhiêu địa chỉ gửi khác nhau đã gọi Mantle?'', nghĩa ``gọi'' cho thực thể 1,6 và token 1,2, còn ở câu hỏi số lượt chuyển của Mantle theo ngày, token được 1,5 và thực thể 1,3. Ở câu ``Liệt kê 5 ví gọi Tether nhiều nhất trong nửa đầu tháng 9 kèm số giao dịch.'', bí danh ``Tether'' trỏ tới công ty Tether, USDT và các token khác mang tên Tether; công ty được 1,6 nhờ ngữ cảnh, USDT thật được 1,2, còn token kế tiếp, với 53 ví gọi, chỉ được 1,0531, vì $0{,}2 \cdot \ln 54 / \ln 3.380.089 \approx 0{,}053$.
+
+\subsection{Mở rộng tham chiếu theo lớp}
+\label{sec:class-expansion}
+
+Bước B4 xử lý cụm đề cập loại lớp. Phạm vi của cụm được mở rộng để gồm các từ chỉ cỡ quanh tên lớp: phía trước là ``major'', ``largest'', ``top'' hay một con số, kể cả số viết bằng chữ tiếng Anh; phía sau là ``lớn nhất'', ``hàng đầu'', ``lớn'' hay ``chính''. Nếu các từ chỉ cỡ phía trước có một con số thì số đó là N và được ghi là do câu hỏi cho; nếu không, N mặc định bằng 5.
+
+Thành viên của một lớp là các thực thể mang lớp đó ở mức thực thể; thực thể nhóm góp các địa chỉ mang lớp đó ở mức địa chỉ. Thực thể con được gộp lên tổ tiên cao nhất cũng mang lớp: Uniswap V2, V3 và V4 tính là một thành viên Uniswap, còn Circle CCTP là thành viên riêng của lớp cầu nối chuỗi vì công ty Circle không thuộc lớp này. Tập địa chỉ của một thành viên chỉ gồm địa chỉ của các thực thể trong cây có mang lớp, nên contract USDC của công ty Circle không được tính cho Circle CCTP; contract của token cũng bị loại, chẳng hạn DAI, USDS và SKY không được tính cho Sky trong lớp cho vay. Thành viên được xếp theo số giao dịch có \nolinkurl{to_address} thuộc tập địa chỉ của thành viên, tức số lượt được gọi, bằng nhau thì xếp theo mã thực thể; tiêu chí này đo mức sử dụng giao thức mà không tính giao dịch do các ví vận hành của chính giao thức gửi đi. Lượt gọi được đếm trong khoảng thời gian của câu hỏi, cắt theo khoảng của \gls{CSDL}, và trên toàn bộ dữ liệu khi câu không nêu thời gian, để ``các DEX lớn'' của một tuần là các DEX lớn trong chính tuần đó. Quy tắc này có từ khi hệ thống hỗ trợ nhiều tháng; các thực nghiệm trên tháng 9 dùng quy tắc trước đó, đếm trên toàn bộ dữ liệu cho mọi câu, để kết quả của chúng tái lập được. Ký hiệu giữ chỗ của cụm lớp ứng với hợp các tập địa chỉ của N thành viên đầu. Ví dụ, với câu ``Tổng lượng ETH các cầu nối chuỗi lớn nhận là bao nhiêu?'' của tập phát triển, N = 5 và năm thành viên đầu là MetaMask, Across Protocol, Layer Zero, Circle CCTP và Mayan, với tổng cộng 54 địa chỉ.
+
+Từ ``lớn'' tự nó không có nghĩa xác định, và như đã nêu ở mục~\ref{sec:entity-linking}, câu hỏi mơ hồ khó ngay cả với các \gls{LLM} mạnh nhất~\cite{saparina2024ambrosia}. Đồ án vì vậy không để mô hình tự hiểu ``lớn'' mà cố định một cách hiểu, và ghi N, lý do chọn N cùng tên các thành viên vào khối gợi ý (mục~\ref{sec:prompt}), để cả mô hình lẫn người đọc kết quả đều thấy cách hiểu đó.
+
+\subsection{Xác định nghĩa thuộc tính}
+\label{sec:property}
+
+Bước B5 tìm các cụm từ chỉ thuộc tính và chọn nghĩa cho chúng. Từ điển có 165 cụm từ tiếng Việt và tiếng Anh trỏ tới 36 nghĩa (Bảng~\ref{tab:kb-stats}), gồm 12 đại lượng, 12 điều kiện lọc, 6 phép đếm, 3 chiều nhóm và 3 nghĩa không hỗ trợ. Cụm từ được so khớp trên dạng chuẩn hoá của B1 sau khi cắt các hậu tố tiếng Anh đơn giản, để ``received'' và ``receive'' trùng nhau. Cụm của nghĩa loại phép đếm còn được chấp nhận với nhiều lượng từ, nên ``số lượt chuyển'' cũng khớp ``bao nhiêu lượt chuyển'' và ``users'' khớp ``How many users''; khi các cụm chồng nhau, cụm dài hơn được chọn trước.
+
+Một cụm trỏ tới nhiều nghĩa, như ``giá trị'', ``khối lượng'', ``value'' hay ``volume'', được giải bằng kiểu của các cụm đề cập đã liên kết: nếu câu có một token đã liên kết thì chọn nghĩa áp dụng cho token, tức lượng token \nolinkurl{token_amount}; nếu không thì chọn lượng ETH \nolinkurl{eth_amount}. Một từ chỉ lượng đứng ngay trước tên token, như trong ``nhận bao nhiêu Ondo'', cũng được đọc là \nolinkurl{token_amount}. Nghĩa gửi \nolinkurl{sent_by}, tức \texttt{from\_address IN \{E\}}, được đổi thành nghĩa nhận \nolinkurl{received_by}, tức \texttt{to\_address IN \{E\}}, khi câu chưa có nghĩa nhận, mọi cụm đề cập mang địa chỉ đứng ngay sau ``to'', ``into'', ``tới'', ``đến'' hoặc ``vào'', và không cụm nào đứng sau ``from'' hay ``từ'': câu ``sent the most transactions to Aave'' hỏi về các giao dịch mà Aave nhận. B5 còn thêm hai nghĩa ngầm (implicit sense) theo quy ước của \gls{SQL} chuẩn. Nghĩa \nolinkurl{tx_success}, tức \texttt{receipt\_status = 1}, được thêm khi câu có một cụm đề cập đã liên kết, hỏi lượng ETH theo chiều nhận, gửi hoặc liên quan, và chưa nói rõ thành công hay thất bại, vì ETH chỉ thực sự được chuyển trong giao dịch thành công. Nghĩa \nolinkurl{of_token}, tức \texttt{token\_address IN \{E\}}, được thêm khi câu có một token đã liên kết mà chưa nói ra quan hệ ``của token''. Câu có nghĩa không hỗ trợ, như số dư, giá trị quy ra USD hay ETH chuyển qua giao dịch nội bộ, không nhận nghĩa ngầm nào, vì sẽ không có câu \gls{SQL} nào được sinh.
+
+Với câu ví dụ, ``How many users'' cho nghĩa \nolinkurl{distinct_senders}, tức \texttt{COUNT(DISTINCT from\_address)}, và ``interacted with'' cho nghĩa \nolinkurl{contract_called}, tức \texttt{to\_address IN \{E\}}; câu không hỏi lượng ETH hay token nên không có nghĩa ngầm. Vì mỗi nghĩa gắn với bảng và biểu thức của lược đồ \texttt{main}, B5 đồng thời là bước liên kết lược đồ: kết quả liên kết thực thể quyết định nghĩa, và nghĩa quyết định bảng và cột mà câu \gls{SQL} cần.
+
+\section{Khối gợi ý có ký hiệu giữ chỗ và dựng prompt}
+\label{sec:prompt}
+
+Mục này trình bày đóng góp chính của đồ án: cách đưa bản ghi liên kết vào prompt. BIRD~\cite{li2023bird} đưa ra khái niệm khối gợi ý, tức tri thức ngoài đi kèm mỗi câu hỏi để mô hình biết cách ánh xạ cách nói của người dùng sang giá trị và biểu thức trên \gls{CSDL}. Ở BIRD, khối gợi ý do người gán nhãn viết; ở đồ án, khối gợi ý được sinh tự động từ bản ghi liên kết và \gls{KB}, và thay cho danh sách địa chỉ, nó đưa cho mô hình một ký hiệu giữ chỗ như \texttt{\{E1\}}. Cách làm này gần với ý làm giàu câu hỏi của E-SQL~\cite{caferoglu2025esql}, nhưng phần làm giàu đến từ \gls{KB} chứ không từ chính \gls{CSDL}.
+
+\subsection{Cấu trúc prompt}
+\label{sec:prompt-structure}
+
+Prompt gồm hai tin nhắn theo khuôn chat của mô hình. Tin nhắn hệ thống (system prompt), viết bằng tiếng Anh, yêu cầu mô hình viết một câu \gls{SQL} DuckDB cho dữ liệu Ethereum của khoảng thời gian mà \gls{CSDL} chứa, đọc từ siêu dữ liệu của \gls{CSDL} (``September 2026'' ở các thực nghiệm chính, ``September--October 2026'' với \gls{CSDL} hai tháng), kèm sáu quy tắc: (i) chỉ dùng các bảng của lược đồ, không ghi tên lược đồ; (ii) thời gian theo \gls{UTC}; (iii) không bao giờ lọc token hay thực thể theo symbol hoặc tên, mà dùng địa chỉ do khối gợi ý cho; (iv) chỉ dùng cú pháp \gls{SQL} thông dụng, không dùng \texttt{QUALIFY}, \texttt{EXCLUDE} hay hàm danh sách; (v) trả lời bằng đúng một khối mã \texttt{sql}; (vi) viết nguyên văn ký hiệu giữ chỗ ở chỗ cần danh sách địa chỉ, vì nó sẽ được thay bằng địa chỉ sau khi sinh. Quy tắc cuối chỉ có khi prompt dùng ký hiệu giữ chỗ. Tin nhắn người dùng gồm ba phần: lược đồ, khối gợi ý và câu hỏi gốc, giữ nguyên tiếng Việt hoặc tiếng Anh. Hình~\ref{fig:evidence} cho nguyên văn prompt của câu ví dụ, với phần lược đồ được lược bớt.
+
+Phần lược đồ gồm câu lệnh \texttt{CREATE TABLE} của sáu bảng của lược đồ \texttt{main}, mỗi cột kèm kiểu dữ liệu, mô tả và hai giá trị ví dụ từ lược đồ \texttt{meta}; giá trị ví dụ cho mô hình biết dạng của dữ liệu, như \nolinkurl{receipt_status} nhận 1 và 0, tương tự cách CodeS~\cite{li2024codes} đưa giá trị đại diện của cột vào prompt. Tin nhắn hệ thống và phần lược đồ giống nhau ở mọi câu; tính theo bộ tách từ của Qwen2.5-Coder và kể cả khuôn chat, phần đầu chung của các prompt mặc định dài 4.195 token ở tập phát triển (4.193 ở tập kiểm tra). Bước B6 có một biến thể lược đồ rút gọn: nếu mọi nghĩa thuộc tính của câu dùng chung đúng một bảng thì chỉ giữ bảng đó, gọi là bảng chính, nếu không thì giữ hợp các bảng mà các nghĩa dùng. Khi tìm bảng chính, các nghĩa áp dụng cho mọi loại đối tượng, như chiều nhóm theo ngày \nolinkurl{day} hay theo giờ \nolinkurl{hour}, chỉ được xét nếu câu không có nghĩa nào khác, để câu ``mỗi ngày có bao nhiêu block'' có bảng chính là \texttt{blocks} của phép đếm block. Lọc lược đồ có thể có lợi hoặc có hại tuỳ mô hình (mục~\ref{sec:schema-value-linking}); cấu hình mặc định dùng đủ sáu bảng vì prompt đầy đủ vẫn vừa ngữ cảnh, còn biến thể rút gọn được so sánh ở Chương~\ref{chap:results}.
+
+\subsection{Khối gợi ý}
+\label{sec:evidence}
+
+Khối gợi ý được dựng từ bản ghi liên kết, mỗi dòng là một chú thích \gls{SQL}, theo thứ tự cố định: (i) bảng chính, nếu có (mục~\ref{sec:prompt-structure}); (ii) mỗi đích không phải \gls{NIL} một dòng, gồm cụm từ trong câu, ký hiệu giữ chỗ và mô tả của đích; (iii) mỗi nghĩa thuộc tính một dòng, gồm cụm từ và biểu thức \gls{SQL}; (iv) điều kiện thời gian; (v) cảnh báo khi có thực thể tập mở, hoặc khi khoảng thời gian của câu nằm một phần ngoài dữ liệu. Câu có khoảng thời gian nằm hoàn toàn ngoài dữ liệu không có khối gợi ý: hệ thống trả lời ngay sau B5 rằng \gls{CSDL} không có dòng nào trong khoảng đó, thay vì để mô hình sinh một câu \gls{SQL} trả về 0 hay kết quả rỗng như thể đó là câu trả lời thật. Mô tả của đích tuỳ theo loại: thực thể ghi số địa chỉ, loại, các lớp, cùng chữ ``all'' với tập đóng hay ``the known'' với tập mở; ví hoặc contract ghi tên và thực thể sở hữu; token ghi tên, symbol và decimals; lớp ghi số địa chỉ, N, lý do chọn N, khoảng thời gian dùng để xếp hạng (như ``by calls in September'' hay ``by calls from 2026-09-24 to 2026-09-30'') và tên các thành viên theo thứ tự xếp hạng; địa chỉ gõ sẵn được ghi là dùng nguyên dạng hằng.
+
+Trong dòng nghĩa thuộc tính, \texttt{\{E\}} được thay bằng ký hiệu giữ chỗ của cụm token với nghĩa về token, của cụm mang địa chỉ với các nghĩa khác, và \texttt{\{decimals\}} được thay bằng số chữ số thập phân của token; với địa chỉ gõ sẵn, \texttt{IN \{E\}} được thay bằng phép so sánh bằng. Khi câu nhắc từ hai token trở lên, hoặc từ hai thực thể, ví, contract hay lớp trở lên, như ``Tether USD và USD Coin'', bộ liên kết thêm một ký hiệu giữ chỗ gộp, đánh số tiếp sau các ký hiệu của câu, như \texttt{\{E3\}} cho hợp các địa chỉ của \texttt{\{E1\}} và \texttt{\{E2\}}. Dòng nghĩa khi đó lọc theo ký hiệu gộp, như \texttt{token\_address IN \{E3\}}, còn dòng mô tả của mỗi đích ghi thêm \texttt{part of \{E3\}} và bỏ ký hiệu riêng của đích, trừ khi các token có số chữ số thập phân khác nhau: khi đó \texttt{1e\{decimals\}} được thay bằng một biểu thức \texttt{CASE} theo ký hiệu riêng của từng token. Nhiều địa chỉ gõ sẵn được ghi thành một danh sách hằng, và câu có nhiều token với nghĩa ``của token'' nhận thêm một dòng nhắc chọn và nhóm theo \nolinkurl{token_address}. Hai cách viết khác đã được thử và bị loại vì mô hình làm hỏng câu \gls{SQL}: với các điều kiện nối bằng \texttt{OR} trong ngoặc, mô hình bỏ ngoặc nên câu vẫn chạy nhưng cho kết quả sai; với \texttt{IN (\{E1\}, \{E2\})}, mô hình viết thành \texttt{IN \{E1\}, \{E2\}} và câu lỗi cú pháp. Khi một nghĩa cần địa chỉ, như ``nhận'' hay ``received'', mà câu không có cụm nào mang địa chỉ, dòng nghĩa không giữ \texttt{\{E\}}: nếu câu hỏi xếp hạng, nhận ra qua các từ như ``nhiều \ldots{} nhất'', ``lớn nhất'', ``top'' hay ``most'', dòng ghi rằng không có địa chỉ nào được nêu và cần nhóm theo cột đó, như \texttt{one row per to\_address, GROUP BY to\_address}; nếu không, dòng ghi rằng không lọc theo cột đó. ``Ít nhất'' và ``at least'' không được tính là xếp hạng vì thường chỉ một ngưỡng dưới. Nghĩa ngầm được ghi với tiền tố \texttt{(implied: ...)}. Sau biểu thức, trong ngoặc, là đơn vị nếu nghĩa thuộc loại đại lượng và gợi ý riêng của nghĩa nếu có. Hiện hai nghĩa có gợi ý riêng (evidence hint): \nolinkurl{contract_called} với ``\texttt{from\_address is the caller; list or count callers by from\_address}'' và \nolinkurl{token_amount} với ``\texttt{per transfer; SUM it for a total}''. Gợi ý gắn vào nghĩa thay vì vào tin nhắn hệ thống nên chỉ xuất hiện ở câu có nghĩa đó, không ảnh hưởng tới các câu khác; quá trình chọn câu chữ của hai gợi ý được trình bày ở Chương~\ref{chap:results}. Điều kiện thời gian được viết sẵn thành vị từ \gls{SQL} trên cột \nolinkurl{block_timestamp}, trừ hai trường hợp dùng cột \texttt{timestamp} của bảng \texttt{blocks}: bảng chính là \texttt{blocks}, khi đó cột này cũng thay \nolinkurl{block_timestamp} trong biểu thức của nghĩa theo ngày hay theo giờ; hoặc câu nhắc tới block (``block'', hay ``khối'' nhưng không phải ``khối lượng''), không có cụm đề cập nào và không có bảng chính nào khác \texttt{transactions}, như ``Block nào có nhiều giao dịch nhất tháng 9'', vì câu \gls{SQL} của nó phải đọc bảng \texttt{blocks}; câu không giới hạn thời gian nhận một dòng ghi rằng dữ liệu chỉ gồm khoảng thời gian của \gls{CSDL}, như tháng 9/2026, và mọi dòng đều được dùng.
+
+\begin{figure}[!htb]
+\centering
+\begin{lstlisting}[basicstyle=\footnotesize\ttfamily, columns=fullflexible, frame=single, keepspaces=true, breaklines=true, upquote=true]
+[system]
+You write one DuckDB SQL query that answers a question about Ethereum mainnet data of September 2026.
+Rules:
+- Use only the tables of the schema, without a schema prefix.
+- Timestamps are UTC.
+- Never filter tokens or entities by symbol or name; use the addresses the evidence gives.
+- Use standard SQL: no QUALIFY, no EXCLUDE, no list functions.
+- Reply with the query in a ```sql code block and nothing else.
+- Write a placeholder such as {E1} exactly as the evidence gives it, where a list of addresses goes (to_address IN {E1}); it is replaced by the addresses after generation.
+[user]
+### Schema
+(...)
+CREATE TABLE transactions (
+(...)
+  receipt_status BIGINT,  -- Either 1 (success) or 0 (failure) (post Byzantium). Examples: '1', '0'
+(...)
+### Evidence
+-- Table: transactions
+-- "the mixer": {E1} = all 63 addresses of Tornado.Cash (protocol; mixer, sanctioned)
+-- "How many users": COUNT(DISTINCT from_address)
+-- "interacted with": to_address IN {E1} (from_address is the caller; list or count callers by from_address)
+-- "on September 19": block_timestamp >= TIMESTAMP '2026-09-19 00:00:00' AND block_timestamp < TIMESTAMP '2026-09-20 00:00:00'
+
+### Question
+How many users interacted with the mixer on September 19?
+\end{lstlisting}
+\caption[Prompt của câu q00014 trong tập phát triển]{Prompt của câu q00014 trong tập phát triển, dựng từ bản ghi của bộ liên kết. Hai nhãn \texttt{[system]}, \texttt{[user]} đánh dấu hai tin nhắn; mỗi dòng \texttt{(...)} là phần lược đồ được lược bớt: dòng mô tả bảng, các cột còn lại và năm bảng khác}
+\label{fig:evidence}
+\end{figure}
+
+Trong prompt thật của câu ví dụ ở Hình~\ref{fig:evidence}, khối gợi ý có năm dòng: bảng chính là \texttt{transactions}; ``the mixer'' là \texttt{\{E1\}}, ứng với toàn bộ 63 địa chỉ của Tornado.Cash, một giao thức thuộc lớp \texttt{mixer} và \texttt{sanctioned}; hai dòng cho biểu thức của hai nghĩa, trong đó dòng ``interacted with'' kèm gợi ý rằng người gọi là \nolinkurl{from_address}; và dòng điều kiện thời gian. Với khối gợi ý này, mô hình chỉ cần ghép các mảnh đã cho thành một câu truy vấn mà không phải biết Tornado.Cash có những địa chỉ nào. Khi bản ghi có một nghĩa không hỗ trợ hoặc một cụm đề cập \gls{NIL}, B7 không dựng prompt mà trả lời rằng dữ liệu không trả lời được hoặc không nhận ra tên; quyết định từ chối vì vậy nằm hoàn toàn ở bộ liên kết.
+
+\subsection{Ba lý do dùng ký hiệu giữ chỗ}
+\label{sec:placeholder-why}
+
+Cách hiển nhiên để đưa kết quả liên kết vào prompt là chép danh sách địa chỉ vào khối gợi ý. Đồ án dùng ký hiệu giữ chỗ thay cho cách đó vì ba lý do.
+
+Lý do thứ nhất là độ dài prompt. Một thực thể có hàng chục địa chỉ, còn một lớp có thể có hàng nghìn: năm \gls{DEX} lớn nhất trong một câu của tập phát triển có tổng cộng 4.608 địa chỉ, mỗi địa chỉ dài 42 ký tự. Bảng~\ref{tab:prompt-length} so sánh độ dài prompt của bốn biến thể trên tập phát triển. Với ký hiệu giữ chỗ, prompt dài từ 4.253 đến 4.448 token, đều vừa ngữ cảnh 8.192 token sau khi chừa 512 token cho câu trả lời, và phần riêng của mỗi prompt sau 4.195 token chung chỉ dài 58 đến 253 token. Nếu chép địa chỉ, prompt dài nhất lên tới 364.600 token và 40 trong 161 prompt vượt ngữ cảnh, nên không thể chạy với mô hình nhỏ trên \gls{GPU} 4~GB. Biến thể không có khối gợi ý có 177 prompt vì khi đó câu \gls{NIL} và câu không hỗ trợ cũng được gửi cho mô hình.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|p{5.4cm}|r|r|r|r|r|}
+\hline
+\textbf{Biến thể prompt} & \textbf{\shortstack{Số\\prompt}} & \textbf{\shortstack{Nhỏ\\nhất}} & \textbf{\shortstack{Trung\\vị}} & \textbf{\shortstack{Lớn\\nhất}} & \textbf{\shortstack{Vượt\\7.680}} \\
+\hline\hline
+Mặc định: lược đồ đủ, ký hiệu giữ chỗ & 161 & 4.253 & 4.359 & 4.448 & 0 \\
+Lược đồ rút gọn (B6) & 161 & 873 & 1.437 & 1.547 & 0 \\
+Chép địa chỉ thay cho ký hiệu giữ chỗ & 161 & 4.213 & 4.463 & 364.600 & 40 \\
+Không có khối gợi ý & 177 & 4.165 & 4.176 & 4.214 & 0 \\
+\hline
+\end{tabular}
+\caption[Độ dài prompt của tập phát triển theo biến thể]{Độ dài prompt của tập phát triển theo biến thể, tính bằng token của Qwen2.5-Coder kể cả khuôn chat, đo ngày 12/11/2026. Cột cuối đếm prompt dài hơn 8.192 $-$ 512 token}
+\label{tab:prompt-length}
+\end{table}
+
+Lý do thứ hai là lỗi chép địa chỉ không để lại dấu vết. Một địa chỉ là chuỗi 40 chữ số hệ mười sáu không có cấu trúc để mô hình dựa vào. Nếu một mô hình 1,5 hoặc 3 tỉ tham số chép sai hay bỏ sót một ký tự, câu \gls{SQL} vẫn hợp lệ, vẫn chạy và vẫn trả về kết quả, thường là rỗng hoặc nhỏ hơn thực tế; không bước kiểm tra cú pháp hay thực thi nào phát hiện được lỗi im lặng này, nên vòng hỏi lại cũng vô ích. Với ký hiệu giữ chỗ, mô hình chỉ viết \texttt{\{E1\}}, còn địa chỉ được B8 chèn nguyên văn từ \gls{KB}. Ngược lại, lỗi dùng ký hiệu giữ chỗ là lỗi nhìn thấy được: ký hiệu không có trong bản ghi bị B8 báo lỗi, và ký hiệu có trong khối gợi ý mà câu \gls{SQL} bỏ qua bị phát hiện bằng kiểm tra ký hiệu giữ chỗ (mục~\ref{sec:generation}).
+
+Lý do thứ ba là tách được lỗi liên kết khỏi lỗi sinh \gls{SQL}. Khi \texttt{\{E1\}} trỏ sai thực thể, đó là lỗi của bộ liên kết, đo được bằng cách so bản ghi với nhãn chuẩn; khi \texttt{\{E1\}} trỏ đúng mà mô hình dùng sai, như đặt nó vào \nolinkurl{from_address} thay vì \nolinkurl{to_address}, đó là lỗi sinh \gls{SQL}. Vì prompt chỉ phụ thuộc bản ghi liên kết, có thể thay bản ghi của bộ liên kết bằng nhãn chuẩn để có cấu hình liên kết chuẩn (oracle linking) mà không đổi định dạng prompt; khoảng cách giữa hai cấu hình đo phần mà bộ liên kết còn thiếu. Để định dạng thống nhất, token chỉ có một địa chỉ cũng đi qua ký hiệu giữ chỗ.
+
+\section{Sinh SQL và hậu xử lý}
+\label{sec:generation}
+
+Mô hình sinh \gls{SQL} là Qwen2.5-Coder-Instruct~\cite{hui2024qwen25coder} ở hai cỡ 1,5 và 3 tỉ tham số, gọi tắt là 1,5B và 3B, dùng file \gls{GGUF} lượng tử hoá \nolinkurl{Q4_K_M} chính thức của nhóm phát triển Qwen. Mô hình chạy bằng \texttt{llama-server} của llama.cpp~\cite{ggml2026llamacpp} bản b12032, với ngữ cảnh 8.192 token, một luồng phục vụ và mọi lớp nằm trên \gls{GPU}. Bước sinh gọi giao diện chat tương thích OpenAI của máy chủ suy luận này với khuôn chat có sẵn trong file \gls{GGUF} và giải mã tham lam (greedy decoding): nhiệt độ 0, hạt giống 0, tối đa 512 token mỗi câu trả lời. Prompt dài hơn 8.192 $-$ 512 = 7.680 token không được gửi đi.
+
+Bước B8 gồm bốn bước. (i) Tách \gls{SQL}: lấy nội dung khối mã đầu tiên có nhãn \texttt{sql}, nhãn tên phương ngữ hoặc không nhãn, kể cả khối chưa đóng; nếu không có khối mã thì lấy đoạn bắt đầu từ \texttt{SELECT} hoặc \texttt{WITH}. (ii) Kiểm tra ký hiệu giữ chỗ: mọi ký hiệu \texttt{\{E}$n$\texttt{\}} trong câu phải có trong bản ghi liên kết, và không còn cặp ngoặc nhọn nào khác. (iii) Kiểm tra cú pháp bằng SQLGlot~\cite{mao2026sqlglot}: sau khi thay tạm mỗi ký hiệu giữ chỗ bằng một địa chỉ, câu phải phân tích được theo phương ngữ DuckDB và là đúng một câu truy vấn; việc câu có phân tích được theo PostgreSQL chỉ được ghi lại, vì ràng buộc tập con chung của hai phương ngữ chỉ áp cho \gls{SQL} chuẩn. (iv) Thay mỗi ký hiệu giữ chỗ bằng danh sách hằng \texttt{('0x...', '0x...')} gồm địa chỉ của chính bản ghi liên kết đã dùng để dựng prompt, rồi thực thi trên một kết nối DuckDB chỉ đọc, đã tắt truy cập file ngoài, với giới hạn bộ nhớ 4~GB và thời gian chờ 30~giây; tập địa chỉ rỗng được thay bằng \texttt{(NULL)}.
+
+Câu thất bại ở một trong các bước trên, do không có \gls{SQL}, có ký hiệu giữ chỗ lạ, lỗi cú pháp, không phải câu truy vấn, lỗi thực thi hay quá thời gian, được hỏi lại đúng một lần: hội thoại được nối thêm câu trả lời cũ và một tin nhắn nêu loại lỗi và thông báo lỗi; thông báo của DuckDB được rút còn dòng đầu, tối đa 300 ký tự, và bỏ các danh sách địa chỉ. Một câu chạy được nhưng không dùng một ký hiệu giữ chỗ mà khối gợi ý đã đưa ra cũng bị hỏi lại, với thông báo rằng phải viết chính ký hiệu đó thay vì một địa chỉ. Kiểm tra ký hiệu giữ chỗ này nhắm vào trường hợp mô hình tự viết một địa chỉ hoặc lọc theo tên thay cho \texttt{\{E1\}}; với nhãn chuẩn, nó không phạt câu đúng, vì mọi \gls{SQL} chuẩn của tập phát triển dùng đủ các ký hiệu giữ chỗ của bản ghi. Kiểm tra được bật ở cả hai giai đoạn; tác dụng của nó được đo ở Chương~\ref{chap:results}.
+
+Để kết quả tất định, đồ án dùng tiền tố cố định (fixed prefix). \texttt{llama-server} giữ bộ nhớ đệm của prompt trước và chỉ tính lại phần khác nhau; cách chia giữa phần dùng lại và phần tính mới thay đổi theo câu đứng trước, nên các phép tính dấu phẩy động cho kết quả hơi khác nhau và đôi khi giải mã tham lam chọn token khác. Vì vậy, trước mỗi câu hỏi, bộ nhớ đệm được đưa về đúng dãy token mà mọi prompt trong file có chung, gồm tin nhắn hệ thống và lược đồ, dài 4.195 token với prompt mặc định của tập phát triển, bằng một yêu cầu sinh không token nào trên chính dãy đó; lần hỏi lại thì đi tiếp từ lần thử mà nó sửa. Trong một lần chạy, mỗi câu bắt đầu từ cùng một trạng thái nên kết quả không phụ thuộc thứ tự chạy, trong khi phần lược đồ vẫn chỉ phải tính một lần cho cả file.
+
+\section{Tinh chỉnh LoRA}
+\label{sec:lora}
+
+Giai đoạn 2 tinh chỉnh đúng hai mô hình của giai đoạn 1 bằng \gls{LoRA}~\cite{hu2022lora}, một phương pháp \gls{PEFT} chỉ học hai ma trận hạng thấp cho mỗi ma trận trọng số được chọn và giữ nguyên trọng số gốc (mục~\ref{sec:small-lm}). Mục tiêu là để mô hình dùng khối gợi ý và ký hiệu giữ chỗ tốt hơn: ghép đúng biểu thức của các nghĩa, đặt ký hiệu giữ chỗ đúng chỗ và không tự viết địa chỉ. Mô hình không cần học thuộc địa chỉ, vì địa chỉ của các đích đã liên kết không bao giờ xuất hiện trong khối gợi ý; chỉ địa chỉ gõ sẵn và vài địa chỉ ví dụ của lược đồ, như của USDT, có dạng hằng. Dữ liệu huấn luyện được trình bày ở mục~\ref{sec:train-data}.
+
+Mỗi ví dụ huấn luyện là một cặp prompt và câu trả lời. Prompt dựng bằng đúng hàm và cấu hình mặc định của B6 và B7, nên có cùng tin nhắn hệ thống, lược đồ và định dạng khối gợi ý với prompt mà bước sinh \gls{SQL} gửi cho mô hình; câu trả lời là một khối mã \texttt{sql} chứa \gls{SQL} chuẩn còn nguyên ký hiệu giữ chỗ, và không có ví dụ hỏi lại. Khuôn chat của mô hình gốc dùng khi huấn luyện được kiểm tra là cho chuỗi giống hệt khuôn chat trong file \gls{GGUF} của giai đoạn 1 trên cả 1.968 ví dụ, nên mô hình học trên đúng chuỗi token mà \texttt{llama-server} dựng lúc suy luận. Hàm mất mát chỉ tính trên phần trả lời. Với một lô hiệu dụng $\mathcal{B}$ gồm các ví dụ $(x_i, y_i)$, trong đó $x_i$ là prompt đã áp khuôn chat kèm phần mở đầu lượt trả lời và $y_i$ là dãy token trả lời, mất mát là
+\begin{equation}
+\mathcal{L}(\theta) = -\frac{1}{\sum_{i \in \mathcal{B}} |y_i|} \sum_{i \in \mathcal{B}} \sum_{j=1}^{|y_i|} \log p_{\theta}\bigl(y_{i,j} \mid x_i, y_{i,<j}\bigr),
+\label{eq:sft-loss}
+\end{equation}
+với $\theta$ là tham số của bộ điều hợp. Phương trình~\eqref{eq:sft-loss} là trung bình của logarit xác suất âm (negative log-likelihood) trên mọi token trả lời của lô; mọi token của prompt bị che khỏi mất mát. Dãy $y_i$ gồm câu trả lời, token kết thúc lượt \nolinkurl{<|im_end|>} và ký tự xuống dòng mà khuôn chat viết sau nó. Phần prompt được che bằng dạng dữ liệu prompt và câu trả lời của TRL~\cite{vonwerra2026trl}, và đồ án kiểm tra trên mọi ví dụ rằng phần được tính mất mát đúng bằng câu trả lời cộng phần kết thúc lượt. Mỗi ví dụ dài hơn 4.200 token (mục~\ref{sec:train-build}) nhưng phần trả lời chỉ dài 25 đến 141 token, trung vị 89, nên đầu ra trước softmax (logits) chỉ được tính ở các vị trí này thay vì cho cả chuỗi trên bộ từ vựng 151.936 token, để tiết kiệm bộ nhớ \gls{GPU}.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{9.4cm}|}
+\hline
+\textbf{Tham số} & \textbf{Giá trị} \\
+\hline\hline
+Mô hình gốc & Qwen2.5-Coder-1.5B-Instruct và Qwen2.5-Coder-3B-Instruct, ghim phiên bản \\
+Trọng số gốc & Dấu phẩy động 16 bit, đóng băng \\
+Lớp gắn LoRA & \nolinkurl{q_proj}, \nolinkurl{k_proj}, \nolinkurl{v_proj}, \nolinkurl{o_proj}, \nolinkurl{gate_proj}, \nolinkurl{up_proj}, \nolinkurl{down_proj} \\
+Hạng $r$, hệ số $\alpha$, dropout & 16; 32; 0,05 \\
+Tham số huấn luyện & 18.464.768 (1,5B); 29.933.568 (3B) \\
+Tốc độ học & $2 \cdot 10^{-4}$, lịch cosine, khởi động trong 5\% số bước đầu \\
+Lô & 1 ví dụ mỗi lần, tích luỹ gradient 16 bước \\
+Số epoch & 2; lưu bộ điều hợp ở cuối mỗi epoch \\
+Độ dài chuỗi tối đa & 6.144 token \\
+Mất mát & Chỉ trên phần trả lời, Phương trình~\eqref{eq:sft-loss} \\
+Độ chính xác số & Hỗn hợp 16 bit (fp16); tính lại kích hoạt (gradient checkpointing) \\
+Hạt giống & 0 \\
+Thư viện & TRL 1.17.1, PEFT 0.21.2, Transformers 5.22.1 \\
+Phần cứng & Một GPU T4 16~GB trên Kaggle \\
+\hline
+\end{tabular}
+\caption{Cấu hình tinh chỉnh LoRA, giống nhau cho hai mô hình}
+\label{tab:lora-config}
+\end{table}
+
+Bảng~\ref{tab:lora-config} liệt kê cấu hình huấn luyện, chốt trước khi huấn luyện. \Gls{LoRA} được gắn vào mọi lớp tuyến tính của khối chú ý và khối truyền thẳng, với bản cập nhật hạng thấp được nhân với $\alpha / r = 2$; số tham số huấn luyện tương ứng khoảng 1,2\% và 1,0\% số tham số của mô hình 1,5B và 3B. Mỗi bước tối ưu gom 16 ví dụ, nên 1.870 ví dụ huấn luyện cho 117 bước mỗi vòng huấn luyện (epoch); 98 ví dụ còn lại chỉ dùng để theo dõi mất mát. Vì \gls{GPU} T4 không hỗ trợ kiểu bf16, đồ án dùng độ chính xác hỗn hợp fp16, với tham số của bộ điều hợp ở dạng 32 bit; phiên bản của mô hình gốc và các thư viện TRL, PEFT~\cite{mangrulkar2026peft} và Transformers~\cite{wolf2020transformers} được ghim.
+
+Sau khi huấn luyện xong, bộ điều hợp của mỗi epoch được chuyển ngay trên Kaggle sang định dạng \gls{GGUF} 16 bit bằng công cụ \nolinkurl{convert_lora_to_gguf.py} của chính bản llama.cpp dùng lúc suy luận. Lúc đánh giá, \texttt{llama-server} nạp bộ điều hợp chồng lên đúng file \nolinkurl{Q4_K_M} của giai đoạn 1, còn prompt, bộ liên kết, tiền tố cố định, kiểm tra ký hiệu giữ chỗ và vòng hỏi lại giữ nguyên. Bộ điều hợp vì vậy được học trên trọng số 16 bit nhưng được áp lên trọng số đã lượng tử hoá; ảnh hưởng của sự lệch này được ước lượng ở mục~\ref{sec:res-quant}. Trước khi chấm, bộ điều hợp epoch 2 của mỗi mô hình được nạp với hệ số 0 và chạy lại tập phát triển: với cả hai mô hình, cả 177 câu, trong đó 161 câu có gọi mô hình, cho quyết định và câu trả lời giống hệt giai đoạn 1, nên việc nạp bộ điều hợp không làm đổi runtime và mọi khác biệt về sau đến từ chính bộ điều hợp.
+
+Mỗi mô hình có hai điểm lưu (checkpoint), ở cuối epoch 1 và epoch 2; điểm lưu có \gls{EX} cao hơn trên tập phát triển được chọn, bằng nhau thì chọn epoch 2. Tiêu chí dừng cũng được chốt trước: (i) mỗi mô hình được huấn luyện đầy đủ tối đa hai lần, và lần thứ hai chỉ để sửa một lỗi đường ống hoặc lỗi dữ liệu đã được chứng minh; (ii) không chỉnh siêu tham số theo tập phát triển; (iii) chênh lệch dưới khoảng 9 trên 177 câu của tập phát triển, tức khoảng 0,05, không được coi là tăng hay giảm, vì đó là mức dao động giữa hai lần chạy đã thấy trên tập phát triển ở giai đoạn 1 (mục~\ref{sec:variance}); (iv) một lần chạy dừng sớm nếu mất mát là NaN hoặc mất mát trên tập theo dõi tăng liên tục sau epoch 1. Kết quả được báo cáo kể cả khi âm. Dữ liệu và cấu hình huấn luyện được đóng băng trước khi chạy tập kiểm tra của giai đoạn 1 (mục~\ref{sec:train-leakage}).
+
+Chương này đã trình bày một phương pháp Text-to-SQL cho dữ liệu Ethereum, trong đó tên riêng được giải quyết trước khi gọi mô hình và mỗi đặc thù ở mục~\ref{sec:specifics} có một thành phần riêng: tập địa chỉ đóng hoặc mở đi vào câu \gls{SQL} qua ký hiệu giữ chỗ; bảng bí danh, khớp mờ có giới hạn và hàm điểm có điểm ưu tiên, kèm khả năng trả về \gls{NIL}; lớp được mở rộng thành N thành viên được gọi nhiều nhất; nghĩa thuộc tính được chọn theo loại của đích và mang sẵn biểu thức \gls{SQL}. Ở cả hai giai đoạn, mô hình nhỏ chỉ ghép các mảnh đó thành câu truy vấn. Chương~\ref{chap:data} trình bày cách xây dựng \gls{CSDL}, \gls{KB}, bộ đánh giá và dữ liệu huấn luyện mà phương pháp cần.
+
+\end{document}

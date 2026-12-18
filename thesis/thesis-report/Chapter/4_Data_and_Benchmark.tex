@@ -1,0 +1,280 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Chương~\ref{chap:method} đã trình bày phương pháp liên kết thực thể dựa trên \gls{KB} và cách đưa kết quả liên kết vào prompt qua khối gợi ý có ký hiệu giữ chỗ. Chương này trình bày bốn khối dữ liệu mà phương pháp đó cần: (i) \gls{CSDL} Ethereum tháng 9/2026, nơi các câu \gls{SQL} của các thực nghiệm chính được thực thi, ở mục~\ref{sec:database}; (ii) \gls{KB} đã duyệt, cung cấp tên, bí danh, tập địa chỉ và lớp cho bước liên kết, ở mục~\ref{sec:kb-build}; (iii) bộ đánh giá song ngữ với \gls{SQL} chuẩn và nhãn liên kết chuẩn, ở mục~\ref{sec:benchmark}; (iv) dữ liệu huấn luyện cho giai đoạn tinh chỉnh bằng \gls{LoRA}, ở mục~\ref{sec:train-data}. Mục~\ref{sec:multi-month-data} mở rộng \gls{CSDL} và bộ đánh giá sang hai tháng 9 và 10/2026. Với mỗi khối, chương nêu nguồn, cách xây dựng, cách kiểm chứng và những lựa chọn có thể ảnh hưởng tới tính khách quan của kết quả ở Chương~\ref{chap:results}.
+
+\section{Cơ sở dữ liệu Ethereum tháng 9/2026}
+\label{sec:database}
+
+Dữ liệu gốc của đồ án là bộ dữ liệu công khai \nolinkurl{bigquery-public-data.crypto_ethereum} trên Google BigQuery. Tài liệu của dự án Ethereum ETL mô tả lược đồ dữ liệu mà công cụ của dự án xuất ra từ chuỗi khối Ethereum, như block, giao dịch, lượt chuyển token, contract và token~\cite{medvedev2024ethereumetl}; các bảng chính của bộ dữ liệu trên BigQuery mang cùng tên. Ngày 31/10/2026, đồ án trích xuất trọn tháng 9/2026 theo \gls{UTC}, tức khoảng nửa mở từ 00:00 ngày 1/9 đến 00:00 ngày 1/10, sang 64 file Parquet: hai bảng lớn nhất mỗi ngày một file, các bảng khác mỗi bảng một file. Vì dự án BigQuery ở chế độ sandbox bị giới hạn dung lượng lưu trữ, mỗi file được đọc thẳng từ bảng kết quả tạm của truy vấn qua Storage Read API thay vì qua bảng trung gian. Dữ liệu quét bị tính phí là 106,0~GB, gồm 82,2~GB cho truy vấn trích xuất và 23,8~GB cho truy vấn tính giá trị đối chiếu.
+
+Tại thời điểm trích xuất, bộ dữ liệu có 11 bảng; con số này và các bảng \nolinkurl{amended_tokens}, \nolinkurl{tokens_latest}, \texttt{balances}, \nolinkurl{token_supply_latest} là quan sát trực tiếp của đồ án, không có trong tài liệu của Ethereum ETL. Đồ án dùng 6 bảng, liệt kê ở Bảng~\ref{tab:db-tables}.
+
+\begin{table}[!htb]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{4.2cm}|r|}
+\hline
+\textbf{Bảng} & \textbf{Bảng nguồn} & \textbf{Phạm vi trong tháng 9/2026} & \textbf{Số dòng} \\
+\hline\hline
+\texttt{blocks} & \texttt{blocks} & Mọi block & 215.033 \\
+\texttt{transactions} & \texttt{transactions} & Mọi giao dịch; bỏ \texttt{input}, \nolinkurl{block_hash}, \nolinkurl{receipt_root} & 56.880.856 \\
+\nolinkurl{token_transfers} & \nolinkurl{token_transfers} & Mọi sự kiện Transfer đã giải mã của token & 103.638.134 \\
+\texttt{contracts} & \texttt{contracts} & Contract được gọi, được tạo hoặc phát sinh lượt chuyển token; mỗi dòng là một lần triển khai & 309.264 \\
+\texttt{tokens} & \nolinkurl{tokens_latest} & Token có lượt chuyển; thông tin tại thời điểm trích xuất & 95.473 \\
+\nolinkurl{amended_tokens} & \nolinkurl{amended_tokens} & Symbol và số chữ số thập phân đã hiệu chỉnh của cùng các token & 95.473 \\
+\hline
+\multicolumn{3}{|l|}{Tổng} & 161.234.233 \\
+\hline
+\end{tabular}
+\caption{Sáu bảng của cơ sở dữ liệu tháng 9/2026}
+\label{tab:db-tables}
+\end{table}
+
+Theo Bảng~\ref{tab:db-tables}, hai bảng sự kiện chiếm gần hết 161,2 triệu dòng. Bảng \nolinkurl{token_transfers} có 103,6 triệu dòng, gấp khoảng 1,8 lần bảng \texttt{transactions}; bốn bảng còn lại cộng lại chưa tới 0,5\%. Ba bảng cuối không chứa contract hay token không hoạt động trong tháng 9, và \texttt{tokens} là ảnh chụp tại ngày trích xuất.
+
+Năm bảng còn lại bị loại. Bảng \texttt{tokens} gốc trùng lặp với \nolinkurl{tokens_latest}. Bảng \texttt{logs} chứa sự kiện ở dạng hex thô, mà ngoài Transfer thì mỗi loại sự kiện phải được giải mã theo giao diện riêng của từng contract. Bảng \texttt{traces}, ghi các lời gọi nội bộ giữa contract, được đánh giá định tính là vượt ngân sách quét 150~GB cùng tài nguyên tính toán của đồ án; kích thước của nó chưa được đo cho tháng 9. Hai bảng \texttt{balances} và \nolinkurl{token_supply_latest} chỉ có giá trị hiện tại, không có mốc thời gian, nên dùng chúng cho câu hỏi về tháng 9 sẽ cho đáp án sai. Cùng với phạm vi một tháng, các lựa chọn này xác định những loại câu hỏi mà \gls{CSDL} không trả lời được, liệt kê ở Bảng~\ref{tab:out-of-scope}.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{5.3cm}|}
+\hline
+\textbf{Loại câu hỏi} & \textbf{Ví dụ} & \textbf{Nguyên nhân} \\
+\hline\hline
+Số dư tài khoản & ``Số dư ETH của ví X cuối tháng 9?'' & Không có \texttt{balances}; thiếu số dư đầu kỳ \\
+\hline
+Giá trị quy ra USD & ``X nhận bao nhiêu USD trong tháng 9?'' & Không có dữ liệu giá \\
+\hline
+ETH qua giao dịch nội bộ & ``Contract X đã trả ra bao nhiêu ETH?'' & Không có \texttt{traces}; \texttt{transactions.value} chỉ có ETH của lời gọi ngoài cùng \\
+\hline
+Sự kiện khác Transfer & ``Có bao nhiêu lượt swap trên Uniswap?'' & Không có \texttt{logs} \\
+\hline
+Hàm được gọi & ``Giao dịch nào gọi hàm transfer?'' & Đã bỏ cột \texttt{input} \\
+\hline
+Ngoài tháng 9/2026 & ``So sánh phí gas tháng 8 và tháng 9'' & Chỉ trích xuất một tháng \\
+\hline
+Lịch sử contract & ``Có bao nhiêu contract triển khai năm 2025?'' & \texttt{contracts} chỉ có contract hoạt động trong tháng 9 \\
+\hline
+Token theo thời gian & ``Tổng cung USDT ngày 1/9?'' & \texttt{tokens} là ảnh chụp ngày 31/10/2026 \\
+\hline
+\end{tabular}
+\caption{Các loại câu hỏi không trả lời được trên cơ sở dữ liệu tháng 9/2026}
+\label{tab:out-of-scope}
+\end{table}
+
+Phần lớn các dòng của Bảng~\ref{tab:out-of-scope} là hệ quả của một bảng hoặc cột bị loại, hay của phạm vi một tháng; riêng giá trị USD thì bộ dữ liệu không có, còn thông tin token chỉ là ảnh chụp vì \nolinkurl{tokens_latest} chỉ lưu bản mới nhất. Ba loại đầu trở thành nhóm câu không hỗ trợ của bộ đánh giá (mục~\ref{sec:benchmark-templates}), với đáp án đúng là thông báo dữ liệu không đủ chứ không phải một câu truy vấn chạy được nhưng sai.
+
+Các file Parquet được nạp vào DuckDB~\cite{raasveldt2019duckdb} bản 2.0.0, với ba lược đồ. Lược đồ \texttt{main} chứa sáu bảng trên, với tên bảng như Bảng~\ref{tab:db-tables} và tên cột, giá trị như BigQuery; \gls{SQL} chuẩn chỉ chạm lược đồ này. Bản trích xuất chỉ lấy 69 trong 99 cột của sáu bảng nguồn, bỏ các cột như gốc Merkle của block, \texttt{input} của giao dịch, bytecode của contract và các cột siêu dữ liệu của \nolinkurl{tokens_latest}. Lược đồ \texttt{link} chứa \gls{KB} và từ điển nghĩa thuộc tính (mục~\ref{sec:kb-build}). Lược đồ \texttt{meta} chứa mô tả của 69 cột, kèm hai giá trị ví dụ mỗi cột, dùng khi dựng prompt (mục~\ref{sec:prompt}); 66 cột mang mô tả chính thức của BigQuery, còn mô tả của ba cột suy ra và một dòng mô tả cho mỗi bảng do đồ án viết, vì BigQuery không công bố mô tả bảng. Khác biệt với BigQuery nằm ở kiểu dữ liệu và ba cột do bản trích xuất suy ra, chẳng hạn \texttt{transactions.value} có kiểu \texttt{DECIMAL(38,0)} thay cho \texttt{NUMERIC}; riêng \nolinkurl{token_transfers.value} vẫn là chuỗi như trên BigQuery vì có thể dài tới 78 chữ số.
+
+Quá trình nạp chỉ thay file \gls{CSDL} khi sáu kiểm tra đều đạt: (i) giá trị \gls{SHA256} của cả 64 file Parquet khớp danh sách ghi lúc trích xuất; (ii) 553 giá trị tổng hợp tính trên BigQuery lúc trích xuất, như số dòng, số khoá phân biệt và các tổng, tính theo ngày với ba bảng có thời gian và trên cả bảng với ba bảng còn lại, bằng đúng giá trị mà cùng các câu truy vấn cho trên DuckDB; (iii) dấu vân tay (fingerprint) của mỗi bảng, gồm số dòng và tổng giá trị băm của từng dòng, bằng dấu vân tay tính trên file Parquet, nên không giá trị nào bị đổi, mất hay nhân đôi khi chuyển kiểu; (iv) không có dòng treo, tức số block của mọi giao dịch và mọi lượt chuyển token có trong \texttt{blocks}, và mã giao dịch của mọi lượt chuyển token có trong \texttt{transactions}; (v) mọi cột của \texttt{main} có mô tả; (vi) mọi biểu thức của từ điển nghĩa thuộc tính được DuckDB kiểm tra tên và kiểu trên bảng thật. Lần nạp ngày 1/11/2026 đạt cả sáu kiểm tra, với 0 dòng treo ở cả ba quan hệ.
+
+\section{Xây dựng và duyệt cơ sở tri thức}
+\label{sec:kb-build}
+
+Cấu trúc của \gls{KB} đã được mô tả ở mục~\ref{sec:kb-design}; mục này trình bày cách điền nó. Nguyên tắc chung là BigQuery là nguồn chuẩn: thông tin token, tính chất contract và mức hoạt động của địa chỉ đều lấy từ dữ liệu tháng 9. Nguồn ngoài chỉ được dùng để gắn tên cho địa chỉ; khi nguồn ngoài mâu thuẫn với BigQuery thì theo BigQuery, còn tên từ nguồn ngoài trở thành bí danh.
+
+\subsection{Nguồn nhãn và quy tắc nhận nhãn}
+\label{sec:kb-sources}
+
+Nguồn nhãn duy nhất là eth-labels~\cite{botsford2026ethlabels}, một kho nhãn địa chỉ được cào từ label cloud của Etherscan~\cite{etherscan2026labelcloud}. Đồ án ghim phiên bản ngày 10/7/2026 của kho này và lưu giá trị \gls{SHA256} của hai file dữ liệu. Kho phát hành theo giấy phép MIT, còn dữ liệu nhãn được sao chép từ Etherscan, nên đồ án trích dẫn cả hai nguồn. Với mạng Ethereum, file nhãn địa chỉ có 113.194 dòng ứng với 86.924 địa chỉ; mỗi dòng gồm địa chỉ, một nhãn phân loại (slug) và một tên hiển thị (\texttt{nameTag}).
+
+Trên dữ liệu tháng 9, eth-labels đáng tin cậy về nội dung nhưng yếu về độ phủ. Mọi địa chỉ đều đúng định dạng, và trong 7.567 token vừa có nhãn vừa có trong bảng \texttt{tokens}, symbol của nhãn khớp BigQuery ở 98,4\% trường hợp. Ngược lại, chỉ 5.870 trong 86.924 địa chỉ có nhãn xuất hiện ở đầu gửi hoặc đầu nhận của ít nhất một giao dịch tháng 9, và 28,5\% địa chỉ không có \texttt{nameTag}. Trường \texttt{nameTag} đáng tin còn slug thì không: không có slug riêng cho Uniswap, trong khi 5.000 ví mang tên ``Binance Dep'' lại nằm dưới slug \texttt{bilaxy}. Vì vậy thực thể được xác định theo tiền tố của \texttt{nameTag}, ví dụ ``Coinbase 10'' thuộc Coinbase, còn slug chỉ dùng để gợi ý lớp.
+
+Một địa chỉ có nhãn được xét theo năm quy tắc: (i) địa chỉ đúng định dạng và có \texttt{nameTag}; (ii) thực thể chứa địa chỉ có hoạt động trong tháng 9, và khi đó mọi địa chỉ của thực thể đều được giữ để tập địa chỉ đóng không bị thiếu; (iii) nhãn kiểu contract như router hay pool không được gắn cho một \gls{EOA}; (iv) token lấy symbol và tên theo bảng \texttt{tokens}, và chỉ token có ít nhất 100 ví gọi trong tháng mới có bí danh trong bản nháp; (v) một nhãn nằm trên nhiều địa chỉ, có thể do Etherscan đổi tên hoặc đánh số lại ví, thuộc về địa chỉ mang nó làm nhãn duy nhất, và bí danh trên các địa chỉ còn lại bị loại tự động. Khi không phân định được theo quy tắc (v), bí danh được giữ cho mọi địa chỉ nếu chúng cùng một thực thể, còn nếu khác thực thể thì được cảnh báo để người duyệt quyết định. Bốn quy tắc (i), (ii), (iv), (v) được áp khi sinh bản nháp; quy tắc (iii) do bước kiểm tra áp, bằng cách cảnh báo địa chỉ mang nhãn kiểu contract mà đã tự ký giao dịch để người duyệt loại hoặc duyệt kèm ghi chú. Địa chỉ không có trong \texttt{contracts} mà cũng không ký giao dịch nào được coi là chưa đủ bằng chứng, vì \texttt{contracts} chỉ chứa contract hoạt động trong tháng; token dưới 100 ví gọi vẫn có trong \nolinkurl{link.token_stats} để được xếp hạng.
+
+Token cần thêm một tín hiệu phân biệt thật và giả: trong tháng 9 có 1.200 token mang symbol USDT, và 88,4\% lượt chuyển token thuộc các token có symbol trùng với token khác. Tín hiệu được dùng là số ví khác nhau gọi trực tiếp contract của token trong tháng; USDT thật có 3.380.088 ví gọi, còn không token nào khác mang symbol USDT có quá 53. Thống kê này được tính cho 95.473 token, lưu ở \nolinkurl{link.token_stats} và làm điểm ưu tiên ở bước phân giải (mục~\ref{sec:resolve}).
+
+\subsection{Quy trình duyệt}
+\label{sec:kb-review}
+
+Bản nháp và kết quả duyệt nằm trong bốn file \gls{CSV} cho lớp, thực thể, địa chỉ và bí danh. Mỗi dòng mang một trong bốn trạng thái: \texttt{auto} là dòng sinh máy móc từ nguồn đã chấp nhận, \texttt{pending} là đề xuất chờ duyệt, còn \texttt{approved} và \texttt{rejected} là kết quả duyệt. Công cụ sinh bản nháp tạo lại ba file thực thể, địa chỉ và bí danh mà không ghi đè phần đã duyệt: dòng đang chờ duyệt hoặc đã duyệt chỉ được làm mới các cột bằng chứng, còn dòng \texttt{auto} được sinh lại toàn bộ và bị bỏ khi nguồn không còn sinh ra nó; dòng mới mang trạng thái \texttt{pending} với thực thể và \texttt{auto} với địa chỉ, bí danh, trừ bí danh bị loại theo quy tắc (v). File lớp do người duyệt soạn. Bước kiểm tra rà tham chiếu giữa các file và liệt kê những điểm cần xem lại, như nhãn kiểu contract trên địa chỉ tự ký giao dịch hay bí danh trỏ tới nhiều đích. Mọi đề xuất, kể cả về lớp, thực thể cha hay bí danh bổ sung ngoài nguồn nhãn, đều ở trạng thái \texttt{pending} cho tới khi người duyệt quyết định. Lớp và thực thể chỉ được nạp vào lược đồ \texttt{link} khi ở trạng thái \texttt{approved}; địa chỉ và bí danh ở trạng thái \texttt{auto} hoặc \texttt{approved} được nạp khi đích của chúng đã được nạp, riêng bí danh của token không cần thực thể đã duyệt.
+
+Đồ án thực hiện bốn đợt duyệt. Đợt 1 và đợt 2 duyệt 90 thực thể có hoạt động cao nhất, trước khi xây dựng bộ đánh giá. Đợt 3 duyệt 53 thực thể, gồm một phần các ứng viên chờ duyệt mang nhãn của năm lớp sẽ được hỏi và các thực thể con của những thực thể cha đã duyệt, như SushiSwap v2 và v3. Đợt 4 duyệt thêm 26 thực thể hoạt động cao, 16 trong số đó thuộc loại sàn giao dịch. Quá trình duyệt cũng chốt các quy ước như giữ có chủ đích nhập nhằng giữa tên giao thức và tên token (``Uniswap'' có thể chỉ token UNI), hay chỉ xếp vào lớp những thành viên không gây tranh cãi, như không xếp ngân hàng số Revolut vào lớp \gls{CEX}. Theo quy tắc (v), 11 bí danh là nhãn cũ bị loại tự động.
+
+\subsection{Kết quả}
+\label{sec:kb-result}
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|r|r|p{5.6cm}|}
+\hline
+\textbf{Thành phần} & \textbf{File CSV} & \textbf{\texttt{link}} & \textbf{Nguồn} \\
+\hline\hline
+Thực thể & 1.080 & 169 & Tiền tố \texttt{nameTag} của eth-labels; đã duyệt \\
+Địa chỉ & 58.284 & 43.717 & eth-labels; bằng chứng hoạt động và contract từ BigQuery \\
+Bí danh & 63.118 & 47.535 & \texttt{nameTag}; symbol và tên token từ BigQuery; bí danh bổ sung đã duyệt \\
+Lớp & 21 & 21 & Danh mục lớp đã duyệt, đối chiếu slug \\
+Thống kê token & -- & 95.473 & BigQuery, tháng 9/2026 \\
+Nghĩa thuộc tính & 36 & 36 & Từ điển nghĩa đã duyệt \\
+Cụm từ thuộc tính & 165 & 165 & Từ điển cụm từ tiếng Việt, tiếng Anh đã duyệt \\
+\hline
+\end{tabular}
+\caption[Quy mô của cơ sở tri thức sau bốn đợt duyệt]{Quy mô của cơ sở tri thức sau bốn đợt duyệt: số dòng trong file CSV và số dòng nạp vào lược đồ link}
+\label{tab:kb-stats}
+\end{table}
+
+Bảng~\ref{tab:kb-stats} cho thấy chỉ 169 trong 1.080 thực thể ứng viên được duyệt, tức 15,6\%. Tỉ lệ này thấp là có chủ đích: đồ án chỉ duyệt các thực thể hoạt động cao nhất và thành viên của các lớp sẽ được hỏi, còn câu hỏi nhắc tới thực thể chưa duyệt được trả lời là \gls{NIL}. Tuy vậy, vẫn còn 34, 23 và 9 ứng viên chờ duyệt mang nhãn các lớp \texttt{bridge}, \texttt{dex} và \texttt{layer-2}; vì thành viên lớp chỉ gồm các thực thể đã duyệt, các lớp này có thể thiếu thành viên, và top-N của một lớp là top-N trong các thành viên đã duyệt. Trong 169 thực thể đã duyệt, 125 có tập địa chỉ đóng và 44 có tập địa chỉ mở; 32 thực thể trong nhóm sau là sàn giao dịch, chỉ được hỏi qua từng ví có tên. Năm lớp được hỏi có từ 9 đến 15 thành viên sau khi gộp thực thể con lên thực thể cha: \texttt{dex} 12, \texttt{dex-aggregator} 9, \texttt{bridge} 15, \texttt{lending} 10 và \texttt{layer-2} 12. Trong 165 cụm từ chỉ thuộc tính có 86 cụm tiếng Việt, 76 cụm tiếng Anh và 3 cụm dùng chung. Các thực nghiệm chạy với 146 cụm; 19 cụm còn lại, như ``xài'', ``tiền gas'', ``từng ngày'', ``ETH price'' hay ``most ETH'', được duyệt thêm sau khi thử hệ thống với các câu hỏi diễn đạt khác mẫu. Bản ghi liên kết của mọi câu trong bộ đánh giá và dữ liệu huấn luyện giống hệt trước và sau khi thêm 19 cụm này.
+
+\section{Bộ đánh giá song ngữ}
+\label{sec:benchmark}
+
+Bộ đánh giá gồm các câu hỏi tiếng Việt và tiếng Anh về dữ liệu tháng 9/2026, mỗi câu kèm \gls{SQL} chuẩn và nhãn liên kết chuẩn, dùng ở Chương~\ref{chap:results} để đo cả bước liên kết lẫn bước sinh \gls{SQL}. Câu hỏi được sinh từ các mẫu câu hỏi đã duyệt bằng một bộ sinh có hạt giống cố định 20261101; lần sinh hiện hành, ngày 3/11/2026, cho 505 câu.
+
+\subsection{Nguyên tắc chọn câu hỏi và danh mục mẫu câu hỏi}
+\label{sec:benchmark-templates}
+
+Câu hỏi chỉ nhắc tới các đối tượng có đáp án tính được đầy đủ từ \gls{KB}: (i) thực thể có tập địa chỉ đóng; (ii) ví hoặc contract có tên riêng, kể cả ví có tên của sàn như ``Coinbase 10''; (iii) token; (iv) năm lớp mà mọi thành viên đều có tập địa chỉ đóng là \texttt{dex}, \texttt{dex-aggregator}, \texttt{bridge}, \texttt{lending} và \texttt{layer-2}. Bộ đánh giá không có câu hỏi tổng theo cả một sàn, vì tập ví nạp tiền của sàn là tập mở nên đáp án chắc chắn thấp hơn thực tế. Vì lý do tương tự, các lớp có thành viên là tập mở như sàn giao dịch tập trung không được hỏi theo lớp; hai lớp \texttt{liquid-staking} và \texttt{nft-marketplace} cũng bị loại vì chỉ có hai thành viên đã duyệt.
+
+Bốn mươi mẫu câu hỏi chia thành tám nhóm: A về thực thể có tập địa chỉ đóng, B về ví hoặc contract có tên, C về token, D về tham chiếu theo lớp, E về thuộc tính nhập nhằng, F về câu không có tên riêng hoặc chứa địa chỉ gõ sẵn, G là câu \gls{NIL} và H là câu không hỗ trợ. Ở nhóm E, cùng một cách nói như ``khối lượng'' nghĩa là lượng ETH nhận được khi đích là thực thể, nhưng là lượng token được chuyển khi đích là token. Nhóm F kiểm tra bộ liên kết có tạo ra cụm đề cập thừa hay không. Câu \gls{NIL} nhắc tới một tên không khớp bí danh nào hoặc tên của một thực thể chưa được duyệt. Câu không hỗ trợ hỏi ba loại đầu của Bảng~\ref{tab:out-of-scope}. Có 33 mẫu với hai cách diễn đạt cho mỗi ngôn ngữ, 7 mẫu còn lại có một cách. Bộ đánh giá có 505 câu, gồm 260 câu tiếng Việt và 245 câu tiếng Anh, trong đó có 24 câu \gls{NIL} (16 câu tên không khớp bí danh nào, 8 câu tên thực thể chưa duyệt) và 24 câu không hỗ trợ.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|p{2.9cm}|c|c|c|c|c|c|}
+\hline
+\textbf{Nhóm} & \textbf{Nội dung} & \textbf{Mẫu} & \textbf{Câu} & \textbf{\shortstack{Nhiều\\địa chỉ}} & \textbf{Bí danh} & \textbf{Lớp} & \textbf{\shortstack{Nhập\\nhằng}} \\
+\hline\hline
+A & Thực thể tập đóng & 3 + 5 & 42 + 70 & 98 & 51 & 0 & 0 \\
+B & Ví, contract có tên & 2 + 3 & 26 + 39 & 0 & 8 & 0 & 0 \\
+C & Token & 2 + 4 & 26 + 52 & 0 & 52 & 0 & 0 \\
+D & Theo lớp & 2 + 3 & 28 + 42 & 0 & 8 & 70 & 0 \\
+E & Thuộc tính nhập nhằng & 1 + 3 & 15 + 45 & 22 & 32 & 0 & 60 \\
+F & Không có tên, địa chỉ gõ sẵn & 2 + 4 & 24 + 48 & 0 & 0 & 0 & 0 \\
+G & NIL & 1 + 2 & 8 + 16 & 0 & 0 & 0 & 0 \\
+H & Không hỗ trợ & 1 + 2 & 8 + 16 & 16 & 6 & 0 & 0 \\
+\hline
+\multicolumn{2}{|l|}{Tổng} & 14 + 26 & 177 + 328 & 136 & 157 & 70 & 60 \\
+\hline
+\end{tabular}
+\caption[Số mẫu, số câu và đặc thù theo nhóm của bộ đánh giá]{Số mẫu, số câu và đặc thù theo nhóm của bộ đánh giá. Cột Mẫu và Câu ghi tập phát triển + tập kiểm tra; bốn cột cuối đếm số câu có đặc thù tương ứng}
+\label{tab:benchmark-groups}
+\end{table}
+
+Bảng~\ref{tab:benchmark-groups} cho số mẫu, số câu và số câu thể hiện mỗi đặc thù ở mục~\ref{sec:specifics}. Đặc thù được suy ra từ nhãn chuẩn: nhiều địa chỉ khi có cụm đề cập thực thể ứng với từ hai địa chỉ trở lên; bí danh khi tên thực thể trong câu khác tên chính của thực thể, hoặc tên token trong câu là symbol mà nhiều token cùng dùng; lớp khi có cụm đề cập lớp; nhập nhằng với mọi câu nhóm E. Mỗi đặc thù tập trung ở nhóm được thiết kế cho nó nhưng không chỉ nằm ở đó: đặc thù bí danh có ở 157 câu, chủ yếu ở nhóm A, C và E với 135 câu, còn câu nhóm H vẫn nhắc tới thực thể thật nên 16 câu có đặc thù nhiều địa chỉ. Nhóm F và G không có đặc thù nào, đúng với vai trò kiểm tra cụm đề cập thừa và trường hợp \gls{NIL}.
+
+Ví dụ, mẫu \nolinkurl{entity_eth_received} của nhóm A có câu tiếng Việt ``Tornado Cash nhận bao nhiêu ETH trong tuần đầu tháng 9?'' và câu tiếng Anh ``How much ETH did Tornado Cash receive in the first week of September?''. Hai câu có chung \gls{SQL} chuẩn dưới đây, trong đó \texttt{\{E1\}} là ký hiệu giữ chỗ cho tập địa chỉ của Tornado.Cash.
+
+\begin{lstlisting}[language=SQL, basicstyle=\small\ttfamily, columns=fullflexible, frame=single, keepspaces=true, showstringspaces=false, upquote=true]
+SELECT SUM(value) / 1e18 AS eth_received
+FROM transactions
+WHERE to_address IN {E1}
+  AND receipt_status = 1
+  AND block_timestamp >= TIMESTAMP '2026-09-01 00:00:00'
+  AND block_timestamp <  TIMESTAMP '2026-09-08 00:00:00'
+\end{lstlisting}
+
+Nhãn chuẩn của câu tiếng Việt gồm cụm đề cập ``Tornado Cash'' ứng với thực thể \texttt{tornado-cash} và ký hiệu \texttt{E1}; ba nghĩa thuộc tính \nolinkurl{received_by} (``nhận''), \nolinkurl{eth_amount} (``bao nhiêu ETH'') và \nolinkurl{tx_success} ngầm; cùng khoảng thời gian từ 1/9 đến trước 8/9 ứng với cụm ``tuần đầu tháng 9''. Điều kiện \nolinkurl{receipt_status} = 1 đến từ nghĩa ngầm này.
+
+Chỗ trống của mẫu được điền sao cho các đặc thù lộ ra: tên thực thể được rút ngẫu nhiên trong các bí danh của nó, gồm tên chính, tên viết tắt, tên cũ và tên tiếng Việt; token phải có số chữ số thập phân, không phải ERC-721, có ít nhất 1.000 ví gọi và không có lượt chuyển nào dài quá 38 chữ số, với mỗi bí danh chỉ token được gọi nhiều nhất mang bí danh đó được dùng, và một nửa số lần rút lấy trong 30 token có nhiều ví gọi nhất; địa chỉ gõ sẵn được rút trong 200 địa chỉ có nhiều giao dịch nhất ngày 15/9 mà không thuộc \gls{KB} và không phải token; số thành viên N của lớp lấy mặc định là 5 khi câu chỉ nói ``lớn''. Đích được chọn phải có hoạt động ứng với đại lượng được hỏi trong tháng 9; đáp án trong khoảng thời gian của câu được kiểm ở bước kiểm chứng (mục~\ref{sec:benchmark-split}). Danh mục đầy đủ 40 mẫu, kèm câu mẫu và khung \gls{SQL}, ở Phụ lục~\ref{app:templates}.
+
+\subsection{Quy ước SQL chuẩn và nhãn liên kết}
+\label{sec:benchmark-gold}
+
+\Gls{SQL} chuẩn chỉ chạm lược đồ \texttt{main} và được viết trong tập con chung của DuckDB và PostgreSQL, không dùng các cú pháp riêng như \texttt{QUALIFY}, \texttt{EXCLUDE} hay các hàm \nolinkurl{list_*}; thư viện SQLGlot~\cite{mao2026sqlglot} phải phân tích được câu bằng cả hai phương ngữ. Thời gian theo \gls{UTC} và luôn là khoảng nửa mở: ``tuần thứ $k$'' là từ ngày $7k-6$ đến trước ngày $7k+1$, còn ``từ 10/9 đến 15/9'' tính trọn ngày cuối. Ba quy ước khác giữ cho đáp án xác định. Lượng ETH nhận hoặc gửi chỉ tính giao dịch thành công, kể cả khi câu hỏi không nói ra. Lượng token được cộng chính xác bằng kiểu \texttt{DECIMAL(38,0)} rồi chia một lần cho $10^{\mathit{decimals}}$. Câu trả về nhiều dòng có cột phá hoà như địa chỉ, mã giao dịch hoặc ngày, ghi rõ \texttt{NULLS LAST} cho mọi khoá sắp xếp, và có \texttt{LIMIT} khi câu hỏi yêu cầu các giá trị đứng đầu.
+
+Nhãn liên kết chuẩn có cùng định dạng với bản ghi mà bộ liên kết sinh ra (mục~\ref{sec:linking}), trừ danh sách ứng viên, nhờ đó hai bên so sánh được trực tiếp, và nhãn chuẩn có thể thay cho kết quả liên kết thật trong cấu hình liên kết chuẩn. Mỗi bản ghi gồm cụm đề cập với vị trí, loại, đích và ký hiệu giữ chỗ (kèm N với lớp, lý do với \gls{NIL}); nghĩa thuộc tính kèm cờ nghĩa ngầm; khoảng thời gian; danh sách nghĩa không hỗ trợ và danh sách cảnh báo. Nghĩa \nolinkurl{tx_success} ngầm được thêm khi câu hỏi lượng ETH nhận, gửi hoặc liên quan tới một đích đã liên kết mà không nói rõ thành công hay thất bại. Nghĩa \nolinkurl{of_token} ngầm được thêm khi câu có cụm đề cập token nhưng chưa nói ra quan hệ ``của token''. Câu không hỗ trợ không có nghĩa ngầm nào, và câu \gls{NIL} không có \nolinkurl{tx_success} ngầm vì cụm đề cập \gls{NIL} không được tính là đã liên kết. Nhãn chuẩn chỉ lưu đích và N; danh sách địa chỉ, kể cả top-N thành viên của lớp theo quy tắc ở mục~\ref{sec:class-expansion}, được tính lại khi dựng khối gợi ý nên luôn khớp với phiên bản \gls{KB} đang dùng. Mỗi bản ghi mang mã phiên bản \gls{KB}, tính từ giá trị băm của từng file \gls{CSV}.
+
+\subsection{Chia tập và kiểm chứng}
+\label{sec:benchmark-split}
+
+Bộ đánh giá được chia theo mẫu câu hỏi để hai câu sinh từ cùng một mẫu không nằm ở hai tập khác nhau. Tập phát triển có 14 mẫu và 177 câu, gồm 91 câu tiếng Việt và 86 câu tiếng Anh; tập kiểm tra có 26 mẫu và 328 câu, gồm 169 câu tiếng Việt và 159 câu tiếng Anh. Cả hai tập có đủ tám nhóm, bốn đặc thù và hai ngôn ngữ; 161 câu của tập phát triển và 296 câu của tập kiểm tra có \gls{SQL} chuẩn.
+
+Mỗi câu phải qua ba bước kiểm chứng: (i) bản ghi đúng định dạng nhãn, tức vị trí của mọi cụm khớp với văn bản câu hỏi, mỗi loại cụm đề cập có đúng các trường của nó, ký hiệu giữ chỗ đánh số đúng thứ tự xuất hiện và khớp với \gls{SQL} chuẩn, mọi nghĩa thuộc tính có trong từ điển và khoảng thời gian nằm trong tháng 9; (ii) SQLGlot phân tích được \gls{SQL} chuẩn bằng cả hai phương ngữ và câu tuân theo các quy ước ở mục~\ref{sec:benchmark-gold}; (iii) sau khi thay ký hiệu giữ chỗ, \gls{SQL} chuẩn chạy trên DuckDB trong vòng 10~giây với giới hạn bộ nhớ 4~GB và cho kết quả khác rỗng, và nếu là một giá trị đơn thì giá trị đó khác NULL và khác 0. Lỗi ở bước (i) hoặc (ii) là lỗi của mẫu nên làm bộ sinh dừng; câu không đạt bước (iii) bị loại và bộ sinh rút câu khác thay thế. Lần sinh hiện hành loại 62 ứng viên: 27 lần rút mà đích không nhận token nào nên không điền được, 26 câu có kết quả rỗng và 9 câu trùng một câu đã có.
+
+Mỗi câu có \gls{SQL} chuẩn còn được gắn nhãn khả năng phân biệt bằng ba biến thể sai: bỏ điều kiện trạng thái giao dịch; đổi chiều gửi và nhận ở chỗ so với địa chỉ đã liên kết hoặc địa chỉ gõ sẵn; bỏ điều kiện thời gian, trừ khi khoảng thời gian là cả tháng. Câu phân biệt được một loại lỗi khi biến thể tương ứng cho kết quả khác \gls{SQL} chuẩn; bước này chỉ gắn nhãn, không loại câu. Lỗi đổi chiều làm đổi đáp án ở 114/123 câu áp dụng được của tập phát triển và 185/187 câu của tập kiểm tra; lỗi bỏ điều kiện thời gian ở 105/105 và 195/198 câu; lỗi bỏ điều kiện trạng thái ở cả 26/26 câu tập kiểm tra có trạng thái nói rõ trong câu, và ở 31/35 câu tập phát triển, 46/60 câu tập kiểm tra có \nolinkurl{tx_success} ngầm.
+
+Con số cuối có được nhờ một điều chỉnh có chủ đích khi chọn câu. Ở lần sinh đầu, chỉ 13/60 câu của tập kiểm tra và 11/35 câu của tập phát triển có \nolinkurl{tx_success} ngầm phân biệt được lỗi bỏ điều kiện thành công, vì các ví có tên và địa chỉ gõ sẵn hầu như không có giao dịch thất bại mang ETH. Đồ án vì vậy thêm một ưu tiên mềm: câu như vậy được thay bằng câu khác cùng mẫu, cùng biến thể và cùng ngôn ngữ, với cách diễn đạt được rút lại, nếu một trong 20 ứng viên rút thêm phân biệt được lỗi. Ưu tiên này không áp dụng cho mẫu hỏi giao dịch ETH lớn nhất mà một ví gửi, vì giao dịch thất bại hiếm khi là giao dịch lớn nhất. Kết quả là 46/60 câu trên tập kiểm tra và 31/35 câu trên tập phát triển; 14 câu còn lại của tập kiểm tra gồm 13 câu của mẫu giao dịch lớn nhất và một câu có địa chỉ gõ sẵn. Đây là một thiên lệch chọn mẫu có chủ đích: trong bảy mẫu được áp ưu tiên mềm, ví và thực thể được chọn nghiêng về những nơi có giao dịch thất bại mang ETH. Bộ đánh giá vì vậy bắt lỗi bỏ điều kiện thành công nhiều hơn một tập câu hỏi chọn ngẫu nhiên, và kết quả về lỗi này ở Chương~\ref{chap:results} cần được đọc với lưu ý đó.
+
+Điều chỉnh thứ hai loại các câu hoà ở \texttt{LIMIT}. Câu hỏi top-k hay ``lớn nhất'' không nói cách phá hoà, nên khi nhiều dòng bằng nhau ở hạng cuối, một câu \gls{SQL} đúng nhưng phá hoà khác sẽ bị chấm sai, và kết quả chấm có thể đổi giữa các lần chạy vì thứ tự giữa các dòng bằng nhau không được xác định. Câu có kết quả \gls{SQL} chuẩn thay đổi khi đảo chiều khoá phá hoà cuối cùng được thay theo cách giống ưu tiên mềm; nếu không ứng viên nào trong 20 ứng viên hết hoà thì câu cũ được giữ và bộ sinh ghi cảnh báo. Lần sinh lại ngày 3/11/2026 thay 6 câu: 4 câu của tập phát triển thuộc mẫu hỏi các ví gọi một thực thể nhiều nhất và 2 câu của tập kiểm tra thuộc mẫu giao dịch ETH lớn nhất; mọi câu khác giữ nguyên mã và nội dung. Bộ đánh giá còn một hạn chế đã biết và được giữ nguyên: ở hai mẫu hỏi giao dịch hoặc lượt chuyển lớn nhất, \gls{SQL} chuẩn trả cả mã giao dịch lẫn số lượng, trong khi 10/26 câu chỉ hỏi số lượng; ảnh hưởng của điểm này được phân tích ở Chương~\ref{chap:results}.
+
+\section{Dữ liệu huấn luyện cho tinh chỉnh}
+\label{sec:train-data}
+
+Giai đoạn 2 tinh chỉnh \gls{LoRA} cho đúng các mô hình của giai đoạn 1 (mục~\ref{sec:lora}), để mô hình dùng khối gợi ý và ký hiệu giữ chỗ tốt hơn chứ không phải để học thuộc địa chỉ. Dữ liệu huấn luyện vì vậy phải dạy kỹ năng chung mà không làm lộ các mẫu dùng để đánh giá. Tập phát triển và tập kiểm tra được giữ nguyên, lần lượt để chọn điểm lưu và để đánh giá cuối.
+
+\subsection{Mẫu câu hỏi huấn luyện và quan hệ gần}
+\label{sec:train-templates}
+
+Đồ án viết 30 mẫu câu hỏi chỉ dùng để huấn luyện, chia vào sáu nhóm A--F như bộ đánh giá; không có câu \gls{NIL} hay câu không hỗ trợ, vì với các câu đó mô hình không bao giờ được gọi. Mỗi biến thể của một mẫu có một chữ ký gồm ba phần: (i) tập nghĩa thuộc tính kể cả nghĩa ngầm, trong đó mỗi nghĩa được định danh bằng biểu thức \gls{SQL} của nó trên bảng được dùng; (ii) các loại cụm đề cập; (iii) khung \gls{SQL} ở dạng chuẩn, bỏ qua tên cột kết quả, thứ tự các điều kiện và các cách viết tương đương như \texttt{COUNT(1)} với \texttt{COUNT(*)}. Nhờ định danh theo biểu thức, ``nhận'' và ``gọi'' là cùng một nghĩa, vì cả hai đều là điều kiện \texttt{to\_address IN \{E\}} trên bảng \texttt{transactions}. Chữ ký được tính từ mã nguồn của danh mục mẫu, không đọc câu hỏi của tập kiểm tra.
+
+Hai mẫu được coi là gần nhau khi chúng chỉ khác nhau ở một điểm: loại cụm đề cập trong họ ``tập địa chỉ'', gồm thực thể, ví, lớp và địa chỉ gõ sẵn; chiều gửi và nhận; trạng thái thành công và thất bại; mức ngày và mức giờ; loại giao dịch; hoặc một bên là bản ``theo ngày'' hay ``theo giờ'' của câu tổng ở bên kia. Một mẫu của bộ đánh giá là mẫu gần nếu có ít nhất một mẫu huấn luyện gần nó; các mẫu còn lại là mẫu xa. Trên tập phát triển, 9 trong 12 mẫu có \gls{SQL} chuẩn là mẫu gần, với 123 câu, và 3 mẫu xa có 38 câu. Trên tập kiểm tra, 13 trong 22 mẫu có \gls{SQL} chuẩn là mẫu gần, với 180 câu, và 9 mẫu xa có 116 câu. Phần lớn quan hệ gần là bản theo ngày hoặc theo giờ của một câu tổng, với 23 cặp mẫu, và bản đổi chiều, với 17 cặp. Đồ án chủ ý giữ 9 mẫu huấn luyện gần tập kiểm tra và báo cáo kết quả tách theo mẫu gần và mẫu xa. Nhiều mẫu xa cần một kỹ năng mà dữ liệu huấn luyện không có, ví dụ \texttt{LIMIT 1} để lấy dòng lớn nhất, nên so sánh gần và xa cần được đọc theo từng mẫu ở Chương~\ref{chap:results}.
+
+\subsection{Sinh dữ liệu và lọc theo bộ liên kết}
+\label{sec:train-build}
+
+Tập huấn luyện được sinh bằng bộ sinh của bộ đánh giá với hạt giống riêng 20261104: 2.000 câu trước khi lọc, chia xấp xỉ theo tỉ lệ nhóm của bộ đánh giá sau khi bỏ nhóm G và H, tiếng Việt và tiếng Anh theo tỉ lệ 1:1, với cùng ưu tiên mềm, cùng việc loại câu hoà và cùng ba bước kiểm chứng. Thực thể, token, lớp và khoảng thời gian được phép trùng với bộ đánh giá; câu hỏi và chữ ký thì không. Mỗi câu đi qua chính bộ liên kết của hệ thống thay vì dùng nhãn chuẩn, prompt được dựng bằng đúng hàm của bước sinh \gls{SQL}, và đích huấn luyện là khối \gls{SQL} còn ký hiệu giữ chỗ. Bộ lọc L1 chỉ giữ câu khi (i) bộ liên kết quyết định sinh \gls{SQL} cho câu đó, (ii) ký hiệu giữ chỗ của bộ liên kết trùng nhãn chuẩn về đích, thứ tự và N, (iii) không dòng nào của khối gợi ý còn \texttt{\{E\}} chưa được gán ký hiệu, và (iv) \gls{SQL} chuẩn chạy với địa chỉ của chính bản ghi liên kết cho cùng kết quả. Nghĩa thuộc tính và thời gian được phép lệch, vì đó là nhiễu thật mà mô hình gặp khi suy luận.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|c|r|r|r|r|r|}
+\hline
+\textbf{Nhóm} & \textbf{Mẫu} & \textbf{Dự kiến} & \textbf{Giữ lại} & \textbf{\shortstack{Tiếng\\Việt}} & \textbf{\shortstack{Tiếng\\Anh}} & \textbf{\shortstack{Tập\\theo dõi}} \\
+\hline\hline
+A. Thực thể & 7 & 480 & 467 & 235 & 232 & 23 \\
+B. Ví, contract & 4 & 280 & 275 & 136 & 139 & 14 \\
+C. Token & 5 & 340 & 338 & 168 & 170 & 15 \\
+D. Theo lớp & 4 & 300 & 300 & 150 & 150 & 16 \\
+E. Nhập nhằng & 4 & 260 & 248 & 122 & 126 & 12 \\
+F. Không có tên & 6 & 340 & 340 & 170 & 170 & 18 \\
+\hline
+Tổng & 30 & 2.000 & 1.968 & 981 & 987 & 98 \\
+\hline
+\end{tabular}
+\caption{Dữ liệu huấn luyện theo nhóm và ngôn ngữ sau bộ lọc L1}
+\label{tab:train-stats}
+\end{table}
+
+Theo Bảng~\ref{tab:train-stats}, bộ lọc L1 giữ 1.968 trong 2.000 câu, tức 98,4\%, với 981 câu tiếng Việt và 987 câu tiếng Anh; 98 câu được tách riêng chỉ để theo dõi hàm mất mát (cột Tập theo dõi). Cả 32 câu bị loại đều do lỗi thật của bộ liên kết: 20 câu có tên thực thể bị đọc thành token, 11 câu bị trả về \gls{NIL} vì một phần của tên dài không khớp bí danh nào, và 1 câu có bí danh token viết thường không được liên kết. Không mẫu nào mất quá 20\% số câu, và ở cả 1.968 câu được giữ, tập nghĩa thuộc tính mà bộ liên kết đọc được trùng với nhãn chuẩn. Theo bộ tách từ của Qwen2.5-Coder~\cite{hui2024qwen25coder}, mỗi ví dụ dài 4.277 đến 4.624 token, trung vị 4.462, đều dưới độ dài chuỗi tối đa 6.144 token khi huấn luyện.
+
+Tập huấn luyện còn giữ riêng 20 thực thể không được nêu tên trong bất kỳ prompt nào, để kết quả tập kiểm tra tách được theo thực thể đã thấy và chưa thấy khi huấn luyện. Các thực thể giữ riêng (held-out entities) được rút theo hạt giống từ 41 ứng viên thoả ba điều kiện: không nằm trong top-5 của lớp nào, vì khối gợi ý liệt kê tên thành viên lớp; không có thực thể tổ tiên hay con cháu trong tập giá trị điền; và có tên không phải từ thông dụng; 57 ví hoặc contract thuộc hoặc mang tên của chúng và 9 token mang tên của chúng bị bỏ khỏi tập giá trị điền.
+
+\subsection{Kiểm tra rò rỉ và đóng băng}
+\label{sec:train-leakage}
+
+Chín kiểm tra rò rỉ R1--R9 được cài ở các bước khác nhau. R1--R3 chạy trên danh mục mẫu và làm bộ sinh dừng nếu có vi phạm: R1 cấm dùng mã mẫu của bộ đánh giá; R2 cấm trùng chữ ký, kể cả trường hợp cùng cụm đề cập mà chỉ khác tập nghĩa hoặc chỉ khác \gls{SQL}; R3 cấm câu mẫu trùng câu mẫu của bộ đánh giá hay giống một câu mẫu của tập kiểm tra từ 0,8 trở lên. Khi sinh dữ liệu, R4 loại câu hỏi trùng một câu của tập phát triển, và R8 loại câu nêu tên một thực thể giữ riêng trong câu hỏi hay khối gợi ý. R5 ghi lại quan hệ gần ở mục~\ref{sec:train-templates}. R6 là quy tắc tải dữ liệu lên Kaggle: tập kiểm tra không bao giờ được tải lên, và ngoài dữ liệu huấn luyện chỉ prompt tập phát triển được tải lên, cho thí nghiệm lượng tử hoá. R7 là bước đóng băng bằng giá trị \gls{SHA256}. R9 là kiểm thử tự động xác nhận bộ liên kết đọc mọi câu mẫu huấn luyện đúng như thiết kế. Danh mục 30 mẫu có 0 vi phạm; 4 mẫu có câu chữ giống một câu mẫu của tập phát triển với độ giống từ 0,83 đến 0,91 và chỉ được liệt kê.
+
+Có hai điểm về trình tự cần được công bố. Thứ nhất, các mẫu huấn luyện được viết khi đã thấy tập phát triển, và biến thể gần của mẫu tập phát triển được phép, chỉ cần được đánh dấu. Kết quả của giai đoạn 2 trên tập phát triển vì vậy là lạc quan; phép đo đáng tin hơn là tập kiểm tra, đọc tách theo mẫu gần và mẫu xa. Thứ hai, dữ liệu và cấu hình huấn luyện được đóng băng lúc 22 giờ 42 ngày 5/11/2026, trước khi chạy tập kiểm tra của giai đoạn 1 lúc 00 giờ 24 ngày 6/11/2026 (giờ máy, \gls{UTC}+7). File đóng băng ghi giá trị \gls{SHA256} của dữ liệu, cấu hình, mã nguồn và \gls{KB}, cùng xác nhận chưa đọc tập kiểm tra; kịch bản chạy tập kiểm tra đối chiếu lại giá trị băm của dữ liệu và cấu hình huấn luyện trước khi đọc tập kiểm tra, và đến nay giá trị băm của dữ liệu, cấu hình huấn luyện và \gls{KB} vẫn khớp.
+
+\section{Mở rộng sang dữ liệu hai tháng}
+\label{sec:multi-month-data}
+
+Các mục trên mô tả dữ liệu của các thực nghiệm chính, chỉ gồm tháng 9/2026. Để hệ thống chạy được trên dữ liệu nhiều tháng, đồ án trích xuất thêm tháng 10/2026 theo đúng cách ở mục~\ref{sec:database}; lần trích xuất xong ngày 16/11/2026 (\gls{UTC}) cho 66 file Parquet, và dữ liệu quét bị tính phí là 121,9~GB, gồm 94,3~GB cho truy vấn trích xuất và 27,6~GB cho truy vấn tính giá trị đối chiếu. Hai tháng được nạp vào một file DuckDB riêng, nên file tháng 9 của các thực nghiệm chính được giữ nguyên. Bảng~\ref{tab:db-two-months} cho số dòng của từng tháng và của file hai tháng.
+
+\begin{table}[!htb]
+\centering
+\small
+\begin{tabular}{|l|r|r|r|}
+\hline
+\textbf{Bảng} & \textbf{Tháng 9/2026} & \textbf{Tháng 10/2026} & \textbf{\gls{CSDL} hai tháng} \\
+\hline\hline
+\texttt{blocks} & 215.033 & 222.451 & 437.484 \\
+\texttt{transactions} & 56.880.856 & 55.365.081 & 112.245.937 \\
+\nolinkurl{token_transfers} & 103.638.134 & 130.611.631 & 234.249.765 \\
+\texttt{contracts} & 309.264 & 349.803 & 560.020 \\
+\texttt{tokens} & 95.473 & 106.146 & 156.178 \\
+\nolinkurl{amended_tokens} & 95.473 & 106.146 & 156.178 \\
+\hline
+Tổng & 161.234.233 & 186.761.258 & 347.805.562 \\
+\hline
+\end{tabular}
+\caption{Số dòng của hai bản trích xuất và của cơ sở dữ liệu hai tháng}
+\label{tab:db-two-months}
+\end{table}
+
+Lệnh nạp nhận nhiều thư mục tháng, với điều kiện các tháng liền nhau, và gộp từng bảng theo bản chất của nó. Ba bảng có thời gian được nối lại, nên số dòng của chúng ở Bảng~\ref{tab:db-two-months} đúng bằng tổng hai tháng. Bảng \texttt{contracts} của mỗi tháng ghi các lần triển khai mà tháng đó chạm tới, nên một lần triển khai có thể có mặt ở cả hai tháng; bảng gộp lấy hợp không trùng theo khoá gồm địa chỉ và số block, và quá trình nạp dừng nếu một khoá có hai dòng khác nhau. Hai bảng \texttt{tokens} và \nolinkurl{amended_tokens} là ảnh chụp tại ngày trích xuất của mỗi tháng, nên bảng gộp giữ bản của tháng mới nhất cho mỗi địa chỉ. Theo hiệu số giữa tổng hai tháng và bảng gộp, 99.047 lần triển khai và 45.441 token có mặt ở cả hai tháng.
+
+Sáu kiểm tra của mục~\ref{sec:database} được giữ, với một thay đổi và một kiểm tra mới: bảng gộp không còn là bản trích xuất của tháng nào, nên giá trị đối chiếu của \texttt{contracts}, \texttt{tokens} và \nolinkurl{amended_tokens} được kiểm theo từng tháng trên file Parquet, còn bảng đã nạp được kiểm bằng dấu vân tay và bằng điều kiện mỗi khoá một dòng; kiểm tra mới, chạy cả khi chỉ có một tháng, đòi số block trong \texttt{blocks} liên tục, không thiếu số nào. Lần nạp mất 25 phút 53 giây, cho file 22,4~GB, đạt mọi kiểm tra với 0 dòng treo ở cả ba quan hệ. Siêu dữ liệu của file ghi khoảng thời gian mà dữ liệu bao phủ, từ 1/9 đến trước 1/11/2026; bộ liên kết và bước dựng prompt đọc khoảng này thay vì giả định tháng 9 (mục~\ref{sec:class-expansion} và mục~\ref{sec:prompt}). Với file hai tháng, câu hỏi về thời gian ngoài hai tháng vẫn không trả lời được, như dòng tương ứng của Bảng~\ref{tab:out-of-scope}, và câu so sánh hai tháng cũng chưa được hỗ trợ, vì bộ liên kết chỉ giữ một biểu thức thời gian cho mỗi câu.
+
+\Gls{KB} được giữ nguyên, tức các quy tắc nhận nhãn ở mục~\ref{sec:kb-sources} vẫn dựa trên hoạt động của tháng 9; một thực thể chỉ hoạt động từ tháng 10 sẽ không có trong \gls{KB}. Ngược lại, số lượt gọi dùng cho điểm ưu tiên và cho việc xếp hạng thành viên của lớp được đếm lại trên file hai tháng khi bộ liên kết khởi động, và thống kê số ví gọi của token được tính lại khi nạp.
+
+Bộ đánh giá hai tháng được sinh ngày 19/11/2026 bằng cùng bộ sinh, cùng 40 mẫu câu hỏi và cùng cách kiểm chứng ở mục~\ref{sec:benchmark}, với hạt giống mới 20261118 và mã câu từ m00001. Cách chia theo mẫu được giữ như tháng 9, nên tập phát triển vẫn gồm 14 mẫu với 177 câu và tập kiểm tra gồm 26 mẫu với 328 câu, cùng số câu tiếng Việt và tiếng Anh như bộ tháng 9. Phần thời gian của câu được rút theo ba quy tắc: (i) mỗi câu rút đều một tháng neo trong hai tháng, và các biểu thức như ``tuần đầu tháng 10'' được điền trong tháng đó; (ii) khoảng ``từ ngày $a$ đến ngày $b$'' dài 3 đến 7 ngày và, với xác suất 1/2, vắt qua ngày 1/10, như ``từ 25/9 đến 1/10''; (iii) câu không nêu thời gian hỏi trên cả hai tháng. \Gls{SQL} chuẩn của câu hỏi về lớp xếp thành viên theo khoảng thời gian của câu (mục~\ref{sec:class-expansion}). Lần sinh loại 65 ứng viên: 42 câu có kết quả rỗng, 20 lần rút mà đích không nhận token nào và 3 câu trùng một câu đã có.
+
+Theo khoảng thời gian, trong 457 câu có \gls{SQL} chuẩn, 176 câu hỏi về tháng 9, 185 câu về tháng 10, 29 câu vắt qua hai tháng và 67 câu không nêu thời gian; riêng tập kiểm tra có 114, 123, 23 và 36 câu. Tầng vắt tháng ít câu vì chỉ khoảng ``từ ngày $a$ đến ngày $b$'' mới vắt tháng được. Ba kiểm chứng được làm thêm. (i) \Gls{SQL} chuẩn chạy trên file hai tháng tự chấm đúng 177/177 và 328/328 câu. (ii) Với nhãn chuẩn của cả 505 câu, tập địa chỉ mà bộ liên kết tính cho các ký hiệu giữ chỗ, kể cả top-N thành viên của lớp, trùng với tập địa chỉ mà bộ sinh dùng trong \gls{SQL} chuẩn; hai bên có cài đặt xếp hạng riêng, chỉ dùng chung hàm cắt khoảng thời gian. (iii) Với quy tắc xếp hạng lớp cũ, bộ sinh dựng lại trên file tháng 9 đúng từng câu của bộ đánh giá tháng 9, chỉ khác mã phiên bản \gls{KB}, vì file từ điển nghĩa thuộc tính đã được sửa sau lần sinh ngày 3/11/2026.
+
+Chương này đã xây dựng bốn khối dữ liệu cho phương pháp ở Chương~\ref{chap:method}: \gls{CSDL} sáu bảng với 161,2 triệu dòng của tháng 9/2026, đã kiểm chứng khớp với BigQuery; \gls{KB} gồm 169 thực thể đã duyệt; bộ đánh giá 505 câu, chia theo mẫu thành 177 câu phát triển và 328 câu kiểm tra; và 1.968 câu huấn luyện từ 30 mẫu mới, được đóng băng trước khi chạy tập kiểm tra. Ba điểm ảnh hưởng tới tính khách quan đã được công bố: ưu tiên mềm khi chọn câu, mẫu huấn luyện được viết sau khi đã thấy tập phát triển, và 9 mẫu huấn luyện gần tập kiểm tra được giữ lại. Chương cũng mở rộng \gls{CSDL} và bộ đánh giá sang hai tháng 9 và 10/2026, với \gls{CSDL} 347,8 triệu dòng và một bộ đánh giá thứ hai cùng mẫu câu hỏi, trong khi \gls{KB} vẫn giữ như tháng 9. Chương~\ref{chap:results} trình bày kết quả thực nghiệm trên dữ liệu này.
+
+\end{document}

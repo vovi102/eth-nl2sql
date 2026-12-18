@@ -1,0 +1,21 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Mục đích.} Cho người đọc đủ thông tin để chạy lại các kết quả ở Chương~\ref{chap:results}.}
+
+\section{Mã nguồn và dữ liệu}
+\label{sec:app-code-data}
+\khung{\textbf{Nội dung.} Repo GitHub công khai \texttt{vovi102/eth-nl2sql}: mã nguồn, cơ sở tri thức đã duyệt, bộ đánh giá, kết quả. Dữ liệu gốc lấy lại được từ BigQuery bằng lệnh \texttt{extract}. Bộ điều hợp LoRA lưu ở repo Hugging Face riêng tư, cung cấp khi được yêu cầu. Ghi giấy phép và nguồn nhãn (Etherscan, qua eth-labels).\newline
+\textbf{Tư liệu.} README.md.}
+
+\section{Các lệnh tái lập kết quả}
+\label{sec:app-commands}
+\khung{\textbf{Nội dung.} Trình tự lệnh: \texttt{extract}, \texttt{build-db}, \texttt{verify-db}, \texttt{link-question} và \texttt{evaluate-linking}, \texttt{build-prompts}, \texttt{generate-sql}, \texttt{evaluate-sql}; các script \nolinkurl{scripts/phase1_test.sh} và \nolinkurl{scripts/phase2_test.sh}; SHA256 của model và của các file đóng băng.\newline
+\textbf{Tư liệu.} README.md; \nolinkurl{scripts/}.}
+
+\section{Môi trường và chi phí tính toán}
+\label{sec:app-environment}
+\khung{\textbf{Nội dung.} Máy cục bộ dùng GPU GTX 1650 4~GB và RAM 7~GB, chạy WSL2; phiên bản llama.cpp và CUDA; môi trường Kaggle (T4, phiên bản thư viện, các lỗi môi trường đã xử lý). Thời gian chạy tập kiểm tra: giai đoạn 1 mất 233 phút, giai đoạn 2 mất 114 phút. Tổng số giờ GPU trên Kaggle (cần tổng hợp) và chi phí BigQuery (106~GB bị tính phí).\newline
+\textbf{Tư liệu.} README.md; phase2-plan.md \S~4, \S~8.}
+
+\end{document}

@@ -1,0 +1,64 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (tối đa 10 trang theo mẫu SoICT). Nối từ Chương~\ref{chap:intro}: muốn giải bài toán đã nêu cần hiểu dữ liệu Ethereum, bài toán Text-to-SQL và các kỹ thuật liên kết. Chương trình bày (i) dữ liệu Ethereum, (ii) bài toán Text-to-SQL và cách đánh giá, (iii) các phương pháp dựa trên LLM, (iv) liên kết thực thể, (v) model nhỏ, lượng tử hoá và LoRA, (vi) khoảng trống nghiên cứu. Chỉ trình bày kiến thức gắn trực tiếp với đồ án.}
+
+\section{Dữ liệu Ethereum}
+\label{sec:eth-data}
+\khung{\textbf{Mục đích.} Kiến thức nền về dữ liệu mà hệ thống truy vấn.\newline
+\textbf{Nội dung.} Tài khoản ngoài (EOA) và tài khoản hợp đồng (contract). Giao dịch: người gửi, người nhận, \texttt{value} tính bằng wei, gas và phí, \nolinkurl{receipt_status}. Token ERC-20 và sự kiện Transfer: \texttt{value} kiểu uint256 (tới 78 chữ số), \texttt{decimals}. Block. Bộ dữ liệu công khai \nolinkurl{bigquery-public-data.crypto_ethereum} (11 bảng) và 6 bảng đồ án dùng: \texttt{blocks}, \texttt{transactions}, \nolinkurl{token_transfers}, \texttt{contracts}, \texttt{tokens} (lấy từ \nolinkurl{tokens_latest}), \nolinkurl{amended_tokens}.\newline
+\textbf{Hình, bảng.} Hình \texttt{fig:eth-schema}: quan hệ giữa 6 bảng qua \nolinkurl{block_number}, \nolinkurl{transaction_hash}, \nolinkurl{token_address}.\newline
+\textbf{Tư liệu.} data-scope.md; README.md (mục Database DuckDB).\newline
+\textbf{TLTK.} Ethereum yellow paper, bản Shanghai efc5f9a ngày 2025-02-04~\cite{wood2025yellowpaper}; EIP-20~\cite{vogelsteller2015erc20}; tài liệu của Ethereum ETL, dự án công bố bộ dữ liệu \nolinkurl{crypto_ethereum} trên BigQuery~\cite{medvedev2024ethereumetl} (trang Marketplace của Google Cloud không đọc được nội dung nên không trích). Tài liệu này chỉ mô tả 8 bảng và không có \nolinkurl{amended_tokens}; số 11 bảng và bảng \nolinkurl{amended_tokens} là quan sát trực tiếp trên bộ dữ liệu, khi viết phải ghi như vậy.}
+
+\section{Bài toán Text-to-SQL và cách đánh giá}
+\label{sec:text2sql}
+\khung{\textbf{Mục đích.} Định nghĩa bài toán và các độ đo dùng ở Chương~\ref{chap:results}.\newline
+\textbf{Nội dung.} Từ câu hỏi ngôn ngữ tự nhiên và lược đồ CSDL, sinh câu SQL trả lời câu hỏi. Các bộ đánh giá: Spider (nhiều lược đồ, chia theo CSDL); BIRD (CSDL lớn, có khối gợi ý ``evidence'' mang tri thức ngoài); Spider 2.0 (bài toán doanh nghiệp; bản Lite có 27/547 bài về crypto, số tự đếm trên repo xlang-ai/Spider2 ngày 2026-11-01, không phải số trong bài báo). Độ đo EM (so khớp câu SQL) và EX (so kết quả thực thi); lý do đồ án dùng EX.\newline
+\textbf{TLTK.} Spider~\cite{yu2018spider}, BIRD~\cite{li2023bird}, Spider 2.0~\cite{lei2025spider2}.}
+
+\section{Text-to-SQL dựa trên mô hình ngôn ngữ lớn}
+\label{sec:llm-text2sql}
+\khung{\textbf{Mục đích.} Trình bày ba hướng chính và rút ra giả định chung của chúng.\newline
+\textbf{Tư liệu.} research-schema-entity-linking.md \S~2, \S~3, \S~5.\newline
+\textbf{TLTK.} Hai bài khảo sát~\cite{hong2025survey,liu2025survey}, chỉ dùng cho phần phân loại ở đầu mục, không dùng cho số liệu.}
+
+\subsection{Prompting và quy trình nhiều bước}
+\label{sec:prompting}
+\khung{\textbf{Nội dung.} Phân rã câu hỏi và tự sửa (DIN-SQL), prompting không cần ví dụ (C3), hệ nhiều tác tử (MAC-SQL), truy hồi rồi chọn lọc (CHESS), sinh nhiều ứng viên rồi chọn (CHASE-SQL, XiYan-SQL). Nhận xét: chất lượng cao nhưng cần LLM lớn và nhiều lượt gọi.\newline
+\textbf{TLTK.} DIN-SQL~\cite{pourreza2023dinsql}, C3~\cite{dong2023c3}, MAC-SQL~\cite{wang2025macsql}, CHESS~\cite{talaei2024chess}, CHASE-SQL~\cite{pourreza2025chasesql}, XiYan-SQL~\cite{liu2026xiyansql} (bản IEEE TKDE, tức arXiv 2507.04701; bản preview 2411.08599 không trích).}
+
+\subsection{Liên kết lược đồ và liên kết giá trị}
+\label{sec:schema-value-linking}
+\khung{\textbf{Nội dung.} Liên kết lược đồ (schema linking): bộ phân loại (RESDSQL, CodeS), làm giàu câu hỏi (E-SQL; model 1.5B tăng từ 11,21 lên 36,90 EX trên BIRD dev khi câu hỏi được làm giàu), liên kết hai chiều (RSL-SQL), SQL nháp (TA-SQL), dự đoán vai trò cột (ExSL). Lọc lược đồ có lợi cho model yếu nhưng có hại cho model mạnh (2408.07702). Liên kết giá trị: so khớp mờ (ValueNet); index rẻ như LSH, BM25 rồi xếp hạng lại (CHESS, CHASE-SQL, CodeS). Điểm chính của mục: mọi phương pháp này đều giả định giá trị cần tìm có mặt dưới dạng chuỗi trong CSDL.\newline
+\textbf{TLTK.} Liên kết lược đồ: RESDSQL~\cite{li2023resdsql}, CodeS~\cite{li2024codes}, E-SQL~\cite{caferoglu2025esql}, RSL-SQL~\cite{cao2024rslsql}, TA-SQL~\cite{qu2024tasql}, ExSL~\cite{glass2025exsl}. Lọc lược đồ có hại cho model mạnh, có lợi cho model yếu: Maamari và cộng sự~\cite{maamari2024death} (arXiv 2408.07702, \S~4.2, Bảng 2). Bằng chứng ngược chiều: lọc bằng truy hồi hai chiều của Nahid và cộng sự~\cite{nahid2026rethinking} (arXiv 2510.14296, Bảng 2) tăng EX cho cả bốn LLM được thử, từ +3,00 đến +5,77. Liên kết giá trị: ValueNet~\cite{brunner2021valuenet}; CHESS và CHASE-SQL như mục~\ref{sec:prompting}.}
+
+\subsection{Mô hình mã nguồn mở được tinh chỉnh}
+\label{sec:finetuned-models}
+\khung{\textbf{Nội dung.} Model mở cỡ nhỏ sau tinh chỉnh đã đạt mức cạnh tranh: OmniSQL-7B 63,9 EX trên BIRD dev; SLM-SQL 1,5B 67,08 nhưng cần 64 mẫu sinh. Các model này cùng họ Qwen2.5-Coder với model của đồ án. Số XiYanSQL-QwenCoder-3B (55,08) chỉ có trên model card, chỉ nêu nếu tìm được nguồn chính thống.\newline
+\textbf{TLTK.} OmniSQL~\cite{li2025omnisql}, SLM-SQL~\cite{sheng2025slmsql}. Model XiYanSQL-QwenCoder-3B không được trích và số 55,08 của nó không được nêu, vì số này chỉ có trên model card; bản TKDE của XiYan-SQL không báo số này.}
+
+\section{Liên kết thực thể}
+\label{sec:entity-linking}
+\khung{\textbf{Mục đích.} Giới thiệu khuôn liên kết thực thể cổ điển mà Chương~\ref{chap:method} kế thừa.\newline
+\textbf{Nội dung.} Bảng bí danh, sinh ứng viên, xếp hạng có xác suất tiên nghiệm $P(e \mid m)$ và thông tin kiểu, cho phép NIL khi không có thực thể phù hợp; bốn kỹ thuật này theo ReFinED. BLINK chỉ đóng góp khuôn hai bước: truy hồi ứng viên rồi xếp hạng lại; BLINK không xử lý NIL. Câu hỏi mơ hồ trong Text-to-SQL (AMBROSIA) liên quan tới tham chiếu theo lớp và thuộc tính nhập nhằng.\newline
+\textbf{TLTK.} ReFinED~\cite{ayoola2022refined}; BLINK~\cite{wu2020blink} (truy hồi ứng viên bằng bi-encoder, xếp hạng lại bằng cross-encoder); AMBROSIA~\cite{saparina2024ambrosia}.}
+
+\section{Mô hình ngôn ngữ nhỏ: lượng tử hoá và tinh chỉnh LoRA}
+\label{sec:small-lm}
+\khung{\textbf{Mục đích.} Kiến thức nền cho hai giai đoạn thực nghiệm.\newline
+\textbf{Nội dung.} Qwen2.5-Coder (bản Instruct 1.5B và 3B). Lượng tử hoá trọng số, định dạng GGUF (Q4\_K\_M) và suy luận bằng llama.cpp trên GPU 4~GB. LoRA: cập nhật hạng thấp $W + BA$, chỉ huấn luyện $A$ và $B$; tinh chỉnh hiệu quả tham số (PEFT). LoRA kém full fine-tune ở model 7B và khoảng cách thu hẹp ở model lớn hơn (OmniSQL).\newline
+\textbf{Hình, bảng.} Có thể có Phương trình \texttt{eq:lora}.\newline
+\textbf{TLTK.} Báo cáo kỹ thuật Qwen2.5-Coder~\cite{hui2024qwen25coder}, LoRA~\cite{hu2022lora}, llama.cpp~\cite{ggml2026llamacpp} và đặc tả GGUF~\cite{ggml2026gguf}; OmniSQL~\cite{li2025omnisql}.}
+
+\section{Khoảng trống nghiên cứu}
+\label{sec:gap}
+\khung{\textbf{Mục đích.} Từ các mục trên, nêu động lực của đồ án.\newline
+\textbf{Nội dung.} Chưa tìm thấy bộ đánh giá hay bài báo Text-to-SQL nào dành riêng cho dữ liệu Ethereum có kiểm tra liên kết thực thể (Spider 2.0 cho sẵn địa chỉ). Chưa có công trình liên kết thực thể cho câu hỏi song ngữ Việt--Anh. Các hệ thống mạnh cần LLM lớn. Văn phong: ``chưa tìm thấy'' khác ``không tồn tại''; ghi rõ cách đã tìm (từ khoá, ngày tra).\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:related}: so các phương pháp theo ba yêu cầu (tên không có trong CSDL, model nhỏ chạy cục bộ, câu hỏi VI/EN).\newline
+\textbf{Tư liệu.} research-schema-entity-linking.md \S~4.1, \S~5.\newline
+\textbf{TLTK.} ViText2SQL~\cite{nguyen2020vitext2sql}; Spider 2.0~\cite{lei2025spider2}.}
+
+\khung{\textbf{Kết chương.} Tóm tắt ba ý: dữ liệu Ethereum có các đặc thù khiến liên kết giá trị thông thường không dùng được; các phương pháp mạnh cần model lớn; khuôn liên kết thực thể cổ điển là điểm xuất phát phù hợp. Câu nối: Chương~\ref{chap:method} trình bày phương pháp đề xuất dựa trên các nhận định này.}
+
+\end{document}

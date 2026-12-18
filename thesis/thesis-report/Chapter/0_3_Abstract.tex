@@ -1,0 +1,18 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\begin{center}
+    \Large{\textbf{TÓM TẮT NỘI DUNG ĐỒ ÁN}}\\
+\end{center}
+\vspace{1cm}
+Dữ liệu chuỗi khối Ethereum là công khai, nhưng để tự truy vấn, người phân tích phải viết được SQL và biết một tên riêng ứng với những địa chỉ nào, vì cơ sở dữ liệu chỉ lưu địa chỉ. Các hệ thống Text-to-SQL cho chất lượng cao phần lớn dựa vào mô hình ngôn ngữ mạnh với nhiều lượt gọi, và tìm tên riêng bằng khớp chuỗi trong cơ sở dữ liệu; cách này không dùng được với Ethereum, nơi tên sàn hay giao thức không được lưu, còn 1.200 token cùng mang symbol USDT. Đồ án vì vậy kết hợp Text-to-SQL với liên kết thực thể dựa trên cơ sở tri thức đã duyệt, chạy bằng mô hình nhỏ trên máy cá nhân để không phụ thuộc dịch vụ trả phí.
+
+Bộ liên kết, không dùng mô hình ngôn ngữ, phân giải tên trong câu hỏi tiếng Việt hoặc tiếng Anh thành thực thể, token hay lớp, kể cả tên không có trong cơ sở tri thức, và chọn nghĩa cho các cụm thuộc tính nhập nhằng. Kết quả được đưa vào prompt dưới dạng khối gợi ý có ký hiệu giữ chỗ thay cho danh sách địa chỉ; mô hình Qwen2.5-Coder 1,5B hoặc 3B đã lượng tử hoá sinh SQL, rồi ký hiệu được thay bằng địa chỉ. Giai đoạn 1 chỉ dùng prompt, giai đoạn 2 tinh chỉnh LoRA. Đóng góp gồm cơ sở dữ liệu khớp BigQuery, nạp được nhiều tháng liền nhau (tháng 9/2026 và tháng 9--10/2026), cơ sở tri thức 169 thực thể, phương pháp liên kết với khối gợi ý, bộ đánh giá song ngữ 505 câu và đánh giá hai giai đoạn. Trên tập kiểm tra, bộ liên kết đạt F1 0,982 khi nhận diện tên; dùng ký hiệu giữ chỗ cho kết quả tốt hơn chép thẳng địa chỉ. Sau tinh chỉnh, độ chính xác thực thi tăng từ 0,613 lên 0,808 với 1,5B và từ 0,768 lên 0,814 với 3B; mức tăng của 3B chỉ nằm ở các mẫu câu hỏi gần với dữ liệu huấn luyện và có ý nghĩa thống kê chưa vững. Trên một bộ đánh giá thứ hai sinh từ dữ liệu hai tháng, kết quả của các cấu hình có tinh chỉnh gần với tháng 9 và không thấy loại lỗi mới nào do dữ liệu có nhiều tháng.
+\begin{flushright}
+\begin{tabular}{@{}c@{}}
+Sinh viên thực hiện\\
+\textit{(Ký và ghi rõ họ tên)}
+\end{tabular}
+\end{flushright}
+
+\end{document}

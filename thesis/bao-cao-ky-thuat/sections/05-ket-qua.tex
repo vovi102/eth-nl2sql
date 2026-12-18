@@ -1,0 +1,186 @@
+\section{Kết quả chi tiết}
+\label{sec:ket-qua}
+
+\subsection{Bộ liên kết \lv{mục 5.3, Bảng 5.2}}
+\label{sec:kq-lien-ket}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kết quả bộ liên kết trên tập kiểm tra tháng 9}
+\label{tab:kq-lien-ket}
+\begin{tabular}{ll}
+\toprule
+Độ đo & Kết quả \\
+\midrule
+Cụm đề cập P / R / F1 & 0,974 / 0,990 / 0,982 \\
+Accuracy@1 của đích & 0,990 (287/290) \\
+Recall@5 & 0,997 (289/290) \\
+Cụm NIL nhận ra & 16/16 \\
+Cụm lớp đúng cả lớp và $N$ & 42/42 \\
+F1 nghĩa thuộc tính & 0,967 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên dữ liệu hai tháng, F1 cụm đề cập là 0,972, và cả 33 câu vắt tháng được đọc đúng khoảng thời gian.
+
+Các lỗi trên tập kiểm tra:
+
+\begin{itemize}
+  \item \textbf{Lỗi ``Rank'':} 5 câu tiếng Anh có câu thứ hai ``Rank by transaction count.'' Chữ ``Rank'' viết
+        hoa không khớp bí danh nào nên bị gom thành cụm NIL, và hệ thống từ chối cả 5 câu trả lời được.
+  \item \textbf{Sai loại:} ``Tether Gold'' và ``Blur'' là token nhưng bị đọc thành thực thể; ``Morpho'' là giao
+        thức nhưng bị đọc thành token.
+  \item \textbf{Nghĩa:} 37/296 câu có tập nghĩa lệch nhãn chuẩn. Ví dụ ``lượt chuyển'' ở mẫu
+        \code{token\_largest\_transfer} bị đọc thành phép đếm.
+\end{itemize}
+
+Bộ liên kết đã đóng băng trước khi chạy tập kiểm tra, nên các lỗi này được báo cáo mà không sửa.
+
+\subsection{Giai đoạn 1: chọn cấu hình trên tập phát triển \lv{Bảng 5.3}}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các bước chọn cấu hình giai đoạn 1 (mô hình 3B, tập phát triển)}
+\label{tab:chon-cau-hinh}
+\begin{tabularx}{\textwidth}{Lp{5.2cm}}
+\toprule
+Bước & EX phát triển \\
+\midrule
+Lần chạy đầu & 0,729 \\
+Thêm kiểm tra ký hiệu giữ chỗ (17 câu tốt lên, 0 xấu đi) & 0,825 \\
+Tiền tố cố định (không đổi EX, làm kết quả lặp lại được) & 0,825 \\
+Thêm quy tắc chiều gửi/nhận vào tin nhắn hệ thống & \textbf{bị bỏ}: số câu bỏ sót ký hiệu tăng từ 21 lên 78 \\
+Thêm hai gợi ý riêng gắn với nghĩa & 0,847 $\to$ 0,887 \\
+Bỏ các câu có kết quả hoà ở \code{LIMIT} & \textbf{0,898} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Con số 0,898 là lạc quan, vì tập phát triển đã được dùng để chỉnh.
+
+\subsection{Giai đoạn 1: thí nghiệm bỏ thành phần \lv{mục 5.4, Bảng 5.4}}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Giai đoạn 1 trên tập kiểm tra tháng 9. Cột thứ ba đếm số câu bên này đúng mà bên kia sai}
+\label{tab:ablation}
+\begin{tabularx}{\textwidth}{Lccc}
+\toprule
+Cấu hình (3B, trừ dòng cuối) & EX & So với mặc định (hơn / kém) & $p$ \\
+\midrule
+Mặc định & \textbf{0,768} & & \\
+Bỏ kiểm tra ký hiệu giữ chỗ & 0,665 & mặc định hơn 34 / 0 & $< 0{,}0001$ \\
+Bỏ khối gợi ý & \textbf{0,015} & mặc định hơn 247 / 0 & $< 0{,}0001$ \\
+Chép thẳng địa chỉ (261 câu vừa ngữ cảnh) & 180 so với 198 câu đúng & ký hiệu giữ chỗ hơn 27 / 9 & 0,0039 \\
+Lược đồ rút gọn & 0,802 & 20 / 9 & 0,061 \\
+Liên kết chuẩn (oracle) & 0,790 & 9 / 2 & 0,065 \\
+1,5B, mặc định & 0,613 & 3B hơn 63 / 12 & $< 0{,}0001$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cách đọc Bảng~\ref{tab:ablation}:
+
+\begin{itemize}
+  \item \textbf{Kiểm tra ký hiệu giữ chỗ bắt được lỗi im lặng.} Ở lần thử đầu, 42 câu bỏ sót ký hiệu; 41 câu viết
+        địa chỉ cụ thể, trong đó 37 câu chép \textbf{giá trị ví dụ trong lược đồ}. Kiểm tra sửa 34 câu và không
+        làm sai câu nào.
+  \item \textbf{Khối gợi ý mang cả tên lẫn quy ước.} Khi bỏ khối gợi ý, ngay nhóm F (không cần tên) cũng sai 43/48
+        câu, vì thiếu điều kiện giao dịch thành công ngầm, thiếu phép chia $10^{18}$, dùng sai cột giá gas.
+  \item \textbf{Chép thẳng địa chỉ:} 67 câu vượt ngữ cảnh. Trên 261 câu còn lại, 23 câu chép địa chỉ không phân
+        tích được.
+  \item \textbf{Liên kết chuẩn chỉ hơn 0,021 và chưa có ý nghĩa.} Bộ liên kết chỉ còn thiếu ít; phần lớn lỗi nằm
+        ở bước sinh SQL.
+  \item \textbf{1,5B lệch ngôn ngữ} (tiếng Việt 0,533, tiếng Anh 0,698); 3B cân bằng (0,751 và 0,786).
+\end{itemize}
+
+\subsection{Giai đoạn 2 \lv{mục 5.5, Bảng 5.6--5.8}}
+
+Trên tập phát triển, 1,5B tăng từ 0,599 lên 0,960 và 3B từ 0,898 lên 0,977. Số này lạc quan, vì các mẫu huấn
+luyện được viết sau khi đã thấy tập phát triển.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Giai đoạn 2 (GĐ2) so với giai đoạn 1 (GĐ1) trên tập kiểm tra tháng 9}
+\label{tab:giai-doan-2}
+\begin{tabularx}{\textwidth}{Lcccccc}
+\toprule
+Cấu hình & GĐ1 & GĐ2 & Tốt lên / xấu đi & $p$ & Mẫu gần (180) & Mẫu xa (116) \\
+\midrule
+3B, mặc định & 0,768 & \textbf{0,814} & 27 / 12 & 0,024 & 157 $\to$ 172 & 63 $\to$ 63 \\
+3B, liên kết chuẩn & 0,790 & 0,823 & 26 / 15 & 0,117 & 158 $\to$ 175 & 69 $\to$ 63 \\
+1,5B, mặc định & 0,613 & \textbf{0,808} & 64 / 0 & $< 0{,}0001$ & 117 $\to$ 170 & 52 $\to$ 63 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Sau tinh chỉnh hai mô hình gần như bằng nhau:} 267 và 265 câu đúng, $p = 0{,}5$.
+  \item \textbf{Hai thành phần của giai đoạn 1 hết tác dụng.} Không câu nào bỏ sót ký hiệu giữ chỗ nữa. Vòng hỏi
+        lại được gọi ở 34 câu nhưng không sửa được câu nào, vì mô hình lặp lại đúng câu SQL cũ.
+  \item \textbf{Với 3B, mức tăng nằm hoàn toàn ở mẫu gần:} mẫu gần 16 tốt lên / 1 xấu đi ($p = 0{,}0003$); mẫu xa
+        11 / 11 ($p = 1$). Mô hình \textbf{đổi} câu làm đúng ở mẫu xa chứ không \textbf{thêm}.
+  \item \textbf{Chín mẫu xa chia hai nhóm.} 5 mẫu ghép được từ thành phần đã học (đếm, trung bình, nhóm theo ngày)
+        đúng hết sau tinh chỉnh. 4 mẫu cần khung SQL chưa gặp (top-k theo \code{to\_address}, lấy một dòng lớn
+        nhất kèm mã giao dịch) đúng \textbf{0 câu}; 3B mất 11 câu mà giai đoạn 1 đã làm đúng.
+  \item \textbf{Thực thể giữ riêng:} 3B tăng từ 20 lên 25 trên 27 câu (5 / 0). Không thấy dấu hiệu bộ điều hợp
+        chỉ giúp thực thể đã thấy, đúng như thiết kế (địa chỉ đến từ khối gợi ý, không từ trọng số).
+\end{itemize}
+
+Ba kiểu lỗi ở mẫu xa cần khung mới \lv{Hình 5.2}:
+
+\begin{enumerate}
+  \item \code{token\_top\_receivers}: mô hình chép nguyên dòng gợi ý còn \code{\{E\}} chưa gắn vào \code{WHERE}
+        (12/13 câu). Bộ điều hợp đã ``học'' rằng mỗi dòng gợi ý là một điều kiện phải chép.
+  \item \code{address\_largest\_eth\_sent}: mô hình gọi cột mã giao dịch là \code{transaction\_hash} (tên cột của
+        bảng \code{token\_transfers}) thay vì \code{hash}.
+  \item \code{class\_top\_contracts}: mô hình dùng khung top-k theo \code{token\_address} của dữ liệu huấn luyện.
+\end{enumerate}
+
+Em không huấn luyện lại, vì đây là khung SQL thiếu trong dữ liệu huấn luyện chứ không phải lỗi đường ống đã
+chứng minh, và quy tắc chốt trước không cho phép.
+
+\subsection{Lượng tử hoá \lv{mục 5.6, Bảng 5.9}}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Mô hình 3B ở Q4\_K\_M và fp16 (chỉ tập phát triển, một lần thử)}
+\label{tab:luong-tu}
+\begin{tabular}{lcc}
+\toprule
+& Q4\_K\_M (llama.cpp, cục bộ) & fp16 (Transformers, T4) \\
+\midrule
+Mô hình gốc & 0,768 & 0,531 \\
+Có bộ điều hợp & 0,977 & 0,949 (fp16 sai thêm 5 câu, $p = 0{,}0625$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Không thấy việc chạy bộ điều hợp học trên fp16 bằng file Q4\_K\_M làm giảm EX. Kết quả fp16 thấp hơn ở mô hình
+gốc là ngược kỳ vọng. Giả thuyết (chưa kiểm chứng): prompt được chỉnh trên chính Q4\_K\_M nên lợi ích gắn với
+runtime đó. Phép so này lẫn cả runtime và phần cứng.
+
+\subsection{Hai tháng \lv{mục 5.7, Bảng 5.10}}
+
+Số liệu EX hai tháng nằm ở Bảng~\ref{tab:tom-tat}. Bốn điểm cần lưu ý:
+
+\begin{itemize}
+  \item KB giữ nguyên; điểm ưu tiên và xếp hạng lớp được đếm lại trên hai tháng.
+  \item Bộ đánh giá hai tháng sinh lại từ cùng 40 mẫu với hạt giống mới. Đây là \textbf{lần rút câu thứ hai trên
+        cùng mẫu}, không phải một tập kiểm tra sạch.
+  \item Mức tăng của 3B nhờ LoRA: 26 / 14, $p = 0{,}081$, chưa có ý nghĩa thống kê.
+  \item Một lỗi liên kết mới lộ ra: tên dài 6--7 từ vượt cửa sổ 5 từ của B2.
+\end{itemize}
+
+\subsection{Khoảng cách giữa tập phát triển và tập kiểm tra \lv{mục 5.8.4}}
+
+EX của 3B giảm 0,130 ở giai đoạn 1 và 0,163 ở giai đoạn 2 khi chuyển từ tập phát triển sang tập kiểm tra. Có
+hai nguyên nhân: tập phát triển đã được nhìn khi chỉnh, và tập kiểm tra có mẫu cần kỹ năng mà tập phát triển và
+dữ liệu huấn luyện không có. Phần lớn khoảng cách nằm ở mẫu xa: mẫu xa của tập kiểm tra đạt 0,543, mẫu xa của
+tập phát triển đạt 0,974 (giai đoạn 1).

@@ -1,0 +1,51 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+Phụ lục này ghi những gì cần để chạy lại các bước tạo ra kết quả ở Chương~\ref{chap:results}: nơi lưu mã nguồn và dữ liệu, giá trị băm của các file đầu vào, và môi trường cùng chi phí tính toán đã dùng, kèm những phần không tái lập được nguyên vẹn.
+
+\section{Mã nguồn và dữ liệu}
+\label{sec:app-code-data}
+
+Mã nguồn của hệ thống nằm trong kho GitHub công khai \nolinkurl{vovi102/eth-nl2sql}. Mã trong kho đã gồm phần mở rộng sang dữ liệu hai tháng (mục~\ref{sec:multi-month-data} và mục~\ref{sec:res-multi}); với quy tắc xếp hạng lớp cũ (mục~\ref{sec:class-expansion}), mã này cho lại đúng bộ đánh giá tháng 9 (mục~\ref{sec:multi-month-data}), và với cùng các prompt tập phát triển tháng 9, bước sinh \gls{SQL} của nó cho lại đúng các câu trả lời đã chốt (mục~\ref{sec:res-multi}). Các kịch bản tính lại số liệu và vẽ hình của báo cáo từ các file của kho được lưu cùng mã nguồn LaTeX của báo cáo, không nằm trong kho. Kho chứa mã của mọi bước trong Hình~\ref{fig:pipeline}, các file \gls{CSV} của \gls{KB} đã duyệt, từ điển nghĩa thuộc tính, bộ đánh giá với nhãn chuẩn, dữ liệu huấn luyện, các file dự đoán, bản ghi liên kết, báo cáo chấm điểm và các file đóng băng. Những gì lấy lại được thì không lưu trong kho: các file Parquet và file DuckDB được dựng lại từ BigQuery bằng mã trong kho, trừ bảng \texttt{tokens}, vốn là ảnh chụp \nolinkurl{tokens_latest} tại thời điểm trích xuất, nên một lần trích xuất mới có thể cho thông tin token và giá trị băm của file khác bản đã dùng; file mô hình \gls{GGUF} tải lại theo phiên bản đã ghim và được kiểm bằng giá trị \gls{SHA256} ở Bảng~\ref{tab:app-hashes}; bản chụp nhãn của eth-labels tải lại ở đúng phiên bản đã ghim. Các bộ điều hợp \gls{LoRA} đã huấn luyện, gồm điểm lưu sau epoch 1 và epoch 2 của hai mô hình, cùng file kết quả của từng lần huấn luyện (thời gian, phiên bản thư viện, mất mát) được lưu riêng ngoài kho và cung cấp khi được yêu cầu; giá trị \gls{SHA256} của hai bộ điều hợp epoch 2 có ở Bảng~\ref{tab:app-hashes}.
+
+Dữ liệu giao dịch lấy từ bộ dữ liệu công khai \nolinkurl{bigquery-public-data.crypto_ethereum} (mục~\ref{sec:database}). Nhãn địa chỉ lấy từ eth-labels, phát hành theo giấy phép MIT, còn dữ liệu nhãn trong đó được sao chép từ label cloud của Etherscan (mục~\ref{sec:kb-sources}); vì vậy đồ án trích dẫn cả hai nguồn~\cite{botsford2026ethlabels,etherscan2026labelcloud} và không đưa bản chụp nhãn gốc vào kho. Tuy vậy, file địa chỉ của \gls{KB} trong kho vẫn chứa tên nhãn và mã nhãn lấy từ nguồn này cho các địa chỉ của \gls{KB}, và kho chưa có file giấy phép riêng.
+
+Bảng~\ref{tab:app-hashes} cho giá trị \gls{SHA256} của hai file mô hình, hai bộ điều hợp epoch 2 ở dạng \gls{GGUF} và các file đóng băng, để người chạy lại kiểm đúng đầu vào.
+
+\begin{table}[!htb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{14.2cm}|}
+\hline
+\textbf{File} \hfill \textbf{SHA-256} \\
+\hline\hline
+\nolinkurl{qwen2.5-coder-3b-instruct-q4_k_m.gguf} \newline \hspace*{\fill}{\scriptsize\texttt{724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7}} \\
+\hline
+\nolinkurl{qwen2.5-coder-1.5b-instruct-q4_k_m.gguf} \newline \hspace*{\fill}{\scriptsize\texttt{cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046}} \\
+\hline
+Bộ điều hợp 3B, epoch 2 (\nolinkurl{3b-e2.gguf}) \newline \hspace*{\fill}{\scriptsize\texttt{6d306b470b72cdf0b959a1502ec1056d1c5500e0ea20369ba82b158e4c5af396}} \\
+\hline
+Bộ điều hợp 1,5B, epoch 2 (\nolinkurl{1.5b-e2.gguf}) \newline \hspace*{\fill}{\scriptsize\texttt{cbcb59bb64ad3f4d519b8719ae97c068adb08e0f63c28fb3cfb1d44e6f7cecc7}} \\
+\hline
+\nolinkurl{data/predictions/phase1/dev/phase1-freeze.json} \newline \hspace*{\fill}{\scriptsize\texttt{06fe1365fe2c6403b5377de77deb1f4d8aa43889433c2805b42b1f95351af7c3}} \\
+\hline
+\nolinkurl{data/train/freeze.json} \newline \hspace*{\fill}{\scriptsize\texttt{7740aa8fae4ecaba5450f22d5de6ec78569164f6b1dd2957115c3cdabd48e1d4}} \\
+\hline
+\nolinkurl{kaggle/phase2-train/config.json} \newline \hspace*{\fill}{\scriptsize\texttt{6706700b3a4a5230f9069257bc7aec192561df1f7c3ecdfb70c48ffecb7bfae4}} \\
+\hline
+\nolinkurl{data/benchmark/manifest.json} \newline \hspace*{\fill}{\scriptsize\texttt{d45232a74334015d3655b0c99f4f94a8a009200587b386f7ba6db4ba3d074c91}} \\
+\hline
+\end{tabular}
+\caption{Giá trị SHA-256 của file mô hình, bộ điều hợp và các file đóng băng}
+\label{tab:app-hashes}
+\end{table}
+
+\section{Môi trường và chi phí tính toán}
+\label{sec:app-environment}
+
+Phần chạy cục bộ dùng một máy Windows với \gls{GPU} GTX 1650 4~GB, chạy Ubuntu 22.04 trong WSL2. Bản dựng sẵn của llama.cpp đòi glibc mới hơn bản của Ubuntu 22.04, nên llama.cpp bản b12032 được biên dịch từ mã nguồn với CUDA 12.8. Ngoài các thiết lập ở mục~\ref{sec:generation}, \texttt{llama-server} bật tính chú ý nhanh (flash attention) và tắt bộ nhớ đệm prompt trên RAM, vì khi bật thì máy hết bộ nhớ sau khoảng 300 câu; tiền tố cố định chỉ cần bộ nhớ đệm của chính phiên đang chạy. Mã của dự án chạy trên Python 3.14.5 với DuckDB 2.0.0. Lần chạy tập kiểm tra của giai đoạn 1 mất 233 phút cho bảy cấu hình, của giai đoạn 2 mất 114 phút cho bốn cấu hình, và trên bộ đánh giá hai tháng mất 162 phút cho bốn cấu hình trên cả hai tập, kể cả bước chạy lại tập phát triển và bước chấm điểm. Lần nạp \gls{CSDL} hai tháng mất 25 phút 53 giây.
+
+Phần huấn luyện chạy trên Kaggle với một \gls{GPU} T4, Python 3.13.16, PyTorch 2.11.0, TRL 1.17.1, PEFT 0.21.2 và Transformers 5.22.1. Hai vấn đề môi trường được xử lý trong kịch bản huấn luyện: gói torchao 0.10.0 có sẵn trong ảnh của Kaggle không tương thích với PEFT nên bị gỡ trước khi huấn luyện, và vì T4 không hỗ trợ một nhánh tính chú ý tối ưu, kịch bản lặp các khoá và giá trị của khối chú ý để dùng nhánh tiết kiệm bộ nhớ, sau khi kiểm rằng mất mát của hai nhánh gần như bằng nhau. Theo các file kết quả của từng lần chạy, sáu lần chạy có ghi thời gian, gồm một lần chạy thử, hai lần kiểm tốc độ, hai lần huấn luyện đầy đủ và một lần sinh fp16 cho thí nghiệm lượng tử hoá, dùng tổng cộng 16,66 giờ \gls{GPU}; hai lần chạy lỗi không ghi thời gian dùng thêm khoảng 0,1 giờ, theo tài liệu của dự án. Phía BigQuery, lần trích xuất tháng 9 bị tính phí 106,0~GB dữ liệu quét (mục~\ref{sec:database}) và lần trích xuất tháng 10 bị tính phí 121,9~GB (mục~\ref{sec:multi-month-data}).
+
+\end{document}

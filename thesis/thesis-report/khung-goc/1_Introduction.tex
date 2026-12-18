@@ -1,0 +1,37 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (dự kiến 4--5 trang; mẫu SoICT quy định 3--6 trang). Đoạn mở đầu, viết như văn bản thường, nêu rằng chương giới thiệu bài toán, các giải pháp hiện có và hạn chế, mục tiêu và định hướng, đóng góp và bố cục của đồ án. Tên đề tài đã đăng ký (``Phân tích dữ liệu Blockchain và ứng dụng'') rộng hơn nội dung thực hiện, nên ngay chương này phải nói rõ: ứng dụng được xây dựng là hệ thống hỏi đáp Text-to-SQL trên một tháng dữ liệu Ethereum.}
+
+\section{Đặt vấn đề}
+\label{sec:problem}
+\khung{\textbf{Mục đích.} Mô tả bài toán, lý do chọn và ý nghĩa của bài toán.\newline
+\textbf{Nội dung.} Đi từ chủ đề chung là phân tích dữ liệu blockchain: dữ liệu Ethereum công khai, được dùng để theo dõi dòng tiền, mức sử dụng giao thức và hoạt động của sàn. Để tự truy vấn, người phân tích phải (i) viết được SQL, (ii) hiểu lược đồ (\texttt{transactions}, \nolinkurl{token_transfers}), (iii) biết đơn vị (wei, \texttt{decimals} của token), và quan trọng nhất là (iv) biết một tên thực thể ứng với những địa chỉ nào. Ví dụ dẫn dắt: câu ``Tornado Cash nhận bao nhiêu ETH trong tuần đầu tháng 9?'' cần tập 63 địa chỉ của Tornado.Cash trong cơ sở tri thức và cho kết quả 17.112,6 ETH (3.378 giao dịch thành công; tính lại ngày 2026-11-13 với múi giờ UTC). Ứng dụng đồ án chọn: người dùng hỏi bằng tiếng Việt hoặc tiếng Anh, hệ thống tự sinh SQL, thực thi và trả kết quả, chạy cục bộ trên máy cá nhân.\newline
+\textbf{Tư liệu.} proposed-method.md \S~1, \S~5.}
+
+\section{Các giải pháp hiện tại và hạn chế}
+\label{sec:existing}
+\khung{\textbf{Mục đích.} Tóm tắt các hướng hiện có cho bài toán ở mục~\ref{sec:problem} rồi chỉ ra hạn chế của chúng.\newline
+\textbf{Nội dung.} (i) Các hệ thống Text-to-SQL dùng LLM nhiều bước (CHESS, CHASE-SQL, XiYan-SQL) đạt kết quả cao trên BIRD nhưng cần model lớn qua API và nhiều lượt gọi cho mỗi câu hỏi. (ii) Bước liên kết giá trị (value linking) của các hệ thống này so khớp câu hỏi với giá trị đang có trong CSDL. Giả định đó sai với dữ liệu Ethereum theo ba cách: tên sàn hay giao thức không có trong CSDL (chỉ có địa chỉ); symbol bị trùng hơn một nghìn lần (1.200 token mang symbol USDT); câu hỏi theo lớp (``các DEX lớn'') không ứng với giá trị nào. (iii) Spider 2.0 (bản Lite) có 27/547 bài về dữ liệu crypto (số tự đếm trên repo xlang-ai/Spider2, nhánh main, ngày 2026-11-01; không phải số trong bài báo) nhưng gần như luôn cho sẵn địa chỉ trong câu hỏi, tức là bỏ qua bước liên kết thực thể. (iv) Với tiếng Việt mới có ViText2SQL (dịch từ Spider); chưa tìm thấy công trình liên kết thực thể cho câu hỏi song ngữ Việt--Anh.\newline
+\textbf{Tư liệu.} research-schema-entity-linking.md \S~0, \S~4; proposed-method.md \S~1.\newline
+\textbf{TLTK.} Như ở Chương~\ref{chap:background}: CHESS~\cite{talaei2024chess}, CHASE-SQL~\cite{pourreza2025chasesql}, XiYan-SQL~\cite{liu2026xiyansql}, BIRD~\cite{li2023bird}, Spider 2.0~\cite{lei2025spider2}, ViText2SQL~\cite{nguyen2020vitext2sql}.}
+
+\section{Mục tiêu và định hướng giải pháp}
+\label{sec:goals}
+\khung{\textbf{Mục đích.} Nêu mục tiêu, phạm vi và định hướng giải pháp; mỗi định hướng đối ứng với một hạn chế ở mục~\ref{sec:existing}.\newline
+\textbf{Phạm vi.} Dữ liệu Ethereum trọn tháng 9/2026 (UTC), 6 bảng của bộ dữ liệu \nolinkurl{crypto_ethereum} trên BigQuery; câu hỏi tiếng Việt và tiếng Anh nhắc tới thực thể có tên (giao thức, ví có tên, token, lớp); hệ thống chạy cục bộ trên GPU GTX 1650 4~GB.\newline
+\textbf{Định hướng.} (i) Liên kết thực thể và thuộc tính dựa trên cơ sở tri thức, không dùng LLM, đối ứng việc giá trị không có trong CSDL. (ii) Đưa kết quả liên kết vào prompt dưới dạng khối gợi ý có ký hiệu giữ chỗ, mỗi câu chỉ gọi model một lần, đối ứng chi phí. (iii) Giai đoạn 1 dùng prompting với model nhỏ Qwen2.5-Coder 1.5B và 3B đã lượng tử hoá. (iv) Giai đoạn 2 tinh chỉnh LoRA chính các model đó và so sánh trên cùng bộ đánh giá. (v) Xây bộ đánh giá song ngữ có nhãn liên kết chuẩn, đối ứng việc chưa có bộ đánh giá phù hợp.}
+
+\section{Đóng góp của đồ án}
+\label{sec:contributions}
+\khung{\textbf{Mục đích.} Liệt kê ngắn gọn các đóng góp; mẫu cho phép dùng danh sách đánh số ở mục này.\newline
+\textbf{Nội dung.} (i) Cơ sở dữ liệu DuckDB tháng 9/2026 khớp BigQuery (kiểm chứng parity, không mất mát) và cơ sở tri thức đã duyệt: 169 thực thể, 21 lớp, 43.717 địa chỉ, 47.535 bí danh, 36 nghĩa thuộc tính. (ii) Phương pháp liên kết thực thể và thuộc tính cho bốn đặc thù của dữ liệu blockchain, cùng cách đưa kết quả liên kết vào prompt bằng ký hiệu giữ chỗ. (iii) Bộ đánh giá song ngữ 505 câu từ 40 mẫu câu hỏi, có SQL chuẩn và nhãn liên kết chuẩn, gồm cả câu NIL và câu không trả lời được. (iv) Đánh giá thực nghiệm hai giai đoạn: sau tinh chỉnh LoRA, EX trên tập kiểm tra của model 3B tăng từ 0,768 lên 0,814 và của model 1.5B từ 0,613 lên 0,808; mức tăng nằm ở các mẫu câu hỏi gần với dữ liệu huấn luyện.\newline
+\textbf{Tư liệu.} proposed-method.md \S~8; phase2-plan.md \S~5.8.}
+
+\section{Bố cục đồ án}
+\label{sec:organization}
+\khung{\textbf{Nội dung.} Mỗi chương từ 2 đến 6 một đoạn văn đầy đủ (không gạch đầu dòng, không mô tả Chương 1). Chương~\ref{chap:background}: dữ liệu Ethereum, bài toán Text-to-SQL và các nghiên cứu liên quan. Chương~\ref{chap:method}: phương pháp đề xuất. Chương~\ref{chap:data}: xây dựng cơ sở dữ liệu, cơ sở tri thức, bộ đánh giá và dữ liệu huấn luyện. Chương~\ref{chap:results}: thiết lập và kết quả thực nghiệm. Chương~\ref{chap:conclusion}: kết luận và hướng phát triển.}
+
+\khung{\textbf{Kết chương.} Tóm tắt bài toán, lý do các giải pháp hiện có chưa phù hợp, định hướng và đóng góp; không lặp lại nguyên văn đoạn Tổng quan. Câu nối sang Chương~\ref{chap:background}.}
+
+\end{document}

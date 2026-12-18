@@ -1,0 +1,79 @@
+\documentclass[../main.tex]{subfiles}
+\begin{document}
+
+\khung{\textbf{Tổng quan chương} (dự kiến khoảng 18 trang). Nối từ Chương~\ref{chap:background}: các phương pháp hiện có giả định giá trị có trong CSDL. Chương trình bày (i) tổng quan giải pháp, (ii) bốn đặc thù của dữ liệu blockchain, (iii) thiết kế cơ sở tri thức, (iv) liên kết thực thể và thuộc tính, (v) khối gợi ý có ký hiệu giữ chỗ và prompt, (vi) sinh SQL và hậu xử lý, (vii) tinh chỉnh LoRA. Cách xây dựng dữ liệu, cơ sở tri thức và bộ đánh giá để ở Chương~\ref{chap:data}.}
+
+\section{Tổng quan giải pháp}
+\label{sec:overview}
+\khung{\textbf{Mục đích.} Cho người đọc cái nhìn tổng thể trước khi đi vào từng bước.\newline
+\textbf{Nội dung.} Pipeline B1--B8: chuẩn hoá (B1), phát hiện cụm đề cập và sinh ứng viên (B2), phân giải (B3), mở rộng lớp (B4), nghĩa thuộc tính (B5), chọn lược đồ (B6), dựng prompt (B7); LLM sinh SQL; hậu xử lý và thực thi (B8). Bốn nguyên tắc: (i) bước liên kết không dùng LLM; (ii) mỗi câu hỏi gọi model một lần, cộng tối đa một lần sửa; (iii) SQL cuối chỉ chạm lược đồ \texttt{main}, nên chạy được cả trên DuckDB lẫn BigQuery; (iv) giai đoạn 1 (prompting) và giai đoạn 2 (LoRA) dùng chung prompt, runtime và bộ chấm, nên chênh lệch chỉ đến từ bộ điều hợp.\newline
+\textbf{Hình, bảng.} Hình \texttt{fig:pipeline}: sơ đồ B1--B8, tài nguyên của cơ sở tri thức dùng ở từng bước, vị trí của hai giai đoạn.\newline
+\textbf{Tư liệu.} proposed-method.md \S~1, \S~4.}
+
+\section{Bốn đặc thù của dữ liệu blockchain}
+\label{sec:specifics}
+\khung{\textbf{Mục đích.} Nêu các đặc thù mà phương pháp phải xử lý; mỗi đặc thù ứng với một thành phần ở các mục sau.\newline
+\textbf{Nội dung.} (i) Một thực thể có nhiều địa chỉ: tập đóng (contract của giao thức, ví dụ Tornado.Cash có 63 địa chỉ) hoặc tập mở (ví nạp tiền của sàn sinh liên tục); chỉ hỏi cả thực thể khi tập đóng, còn sàn chỉ hỏi qua từng ví có tên. (ii) Nhiều bí danh: viết tắt, tên cũ, tên tiếng Việt, và nhập nhằng có chủ đích giữa giao thức và token (``Uniswap'' là giao thức hoặc token UNI). (iii) Tham chiếu theo lớp (``các DEX lớn''). (iv) Thuộc tính nhập nhằng (``giá trị'', ``khối lượng''): nghĩa phụ thuộc loại thực thể được liên kết.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:specifics}: đặc thù, cách giải, dữ liệu dùng.\newline
+\textbf{Tư liệu.} proposed-method.md \S~3; linking-method.md \S~2.}
+
+\section{Thiết kế cơ sở tri thức}
+\label{sec:kb-design}
+\khung{\textbf{Mục đích.} Mô tả cấu trúc và vai trò của cơ sở tri thức mà bước liên kết dùng; quy trình xây dựng ở mục~\ref{sec:kb-build}.\newline
+\textbf{Nội dung.} Các bảng \nolinkurl{link.entity_aliases}, \texttt{link.entities}, \nolinkurl{link.entity_addresses}, \nolinkurl{link.entity_classes}, \nolinkurl{link.token_stats}, \nolinkurl{link.property_senses}, \nolinkurl{link.property_phrases} và \texttt{meta.columns}. Các quyết định thiết kế: thực thể ánh xạ tới tập địa chỉ đóng hoặc mở; thực thể nhóm (``MEV Bot: 0x...'') chỉ dùng cho lớp; thực thể con gộp lên cha (Uniswap V2/V3/V4 thành Uniswap); lớp chỉ gồm thành viên không gây tranh cãi; prior của token là số ví khác nhau gọi trực tiếp contract; từ điển nghĩa thuộc tính ghi biểu thức SQL, loại thực thể áp dụng, đơn vị và gợi ý.\newline
+\textbf{Hình, bảng.} Bảng \texttt{tab:kb-tables}: bảng, nội dung, bước dùng.\newline
+\textbf{Tư liệu.} proposed-method.md \S~2; linking-method.md \S~5.}
+
+\section{Liên kết thực thể và thuộc tính}
+\label{sec:linking}
+\khung{\textbf{Mục đích.} Trình bày bộ liên kết B1--B5 và bản ghi liên kết mà nó sinh ra (ví dụ ở Phụ lục~\ref{app:prompt}).\newline
+\textbf{Tư liệu.} proposed-method.md \S~4; linking-labels.md.}
+
+\subsection{Chuẩn hoá câu hỏi}
+\label{sec:normalize}
+\khung{\textbf{Nội dung.} B1 dùng cùng hàm chuẩn hoá với bí danh trong cơ sở tri thức: NFKC, chữ thường, bỏ dấu tiếng Việt (đ thành d), dấu câu thành khoảng trắng. Ký hiệu Unicode lạ được giữ, để token giả mạo dùng ký tự đồng dạng không bị gộp với USDT.\newline
+\textbf{TLTK.} Chuẩn hoá NFKC theo Unicode Standard Annex \#15~\cite{whistler2024uax15}, bản Unicode 16.0.0, cùng phiên bản dữ liệu Unicode của Python 3.14 mà bộ liên kết dùng.}
+
+\subsection{Phát hiện cụm đề cập và sinh ứng viên}
+\label{sec:mention}
+\khung{\textbf{Nội dung.} B2: biểu thức chính quy cho địa chỉ \texttt{0x...}, mã giao dịch, số block, ngày tháng; duyệt n-gram 1--5 từ, khớp chính xác với bí danh đã chuẩn hoá, không có thì khớp mờ; cụm dài nhất thắng khi chồng nhau. Từ phân loại tiếng Việt (``sàn'', ``ví'', ``token'') được bỏ khi tra nhưng giữ lại làm gợi ý kiểu cho B3.\newline
+\textbf{TLTK.} RapidFuzz 3.14.6~\cite{bachmann2026rapidfuzz}, thư viện khớp mờ của bộ liên kết.}
+
+\subsection{Phân giải thực thể và trường hợp NIL}
+\label{sec:resolve}
+\khung{\textbf{Nội dung.} B3: điểm của ứng viên bằng điểm khớp chuỗi cộng prior hoạt động cộng điểm tương thích kiểu. Prior của token là log số ví gọi contract (USDT thật có 3,38 triệu ví, token giả 0--2). Dưới ngưỡng thì trả NIL.\newline
+\textbf{Hình, bảng.} Phương trình \texttt{eq:score}; Thuật toán \texttt{alg:link} cho B2--B3 (mẫu đã có gói \texttt{algorithm2e}).\newline
+\textbf{Tư liệu.} proposed-method.md \S~4 (dòng B3); linking-method.md \S~4.}
+
+\subsection{Mở rộng tham chiếu theo lớp}
+\label{sec:class-expansion}
+\khung{\textbf{Nội dung.} B4: lớp $\rightarrow$ thực thể thành viên (gộp lên cha) $\rightarrow$ tập địa chỉ. ``Lớn'' (major) là top-N theo số giao dịch tháng 9 gọi tới thành viên, N = 5 khi câu không ghi số; N và tên các thành viên được ghi trong khối gợi ý.}
+
+\subsection{Xác định nghĩa thuộc tính}
+\label{sec:property}
+\khung{\textbf{Nội dung.} B5: từ điển 115 cụm từ VI/EN trỏ tới 36 nghĩa thuộc tính. Loại của thực thể đã liên kết quyết định nghĩa: với token, lượng là \nolinkurl{token_transfers.value} chia $10^{\mathit{decimals}}$; với ETH, là \texttt{transactions.value} chia $10^{18}$; với contract, ``số lượt gọi'' tính theo \nolinkurl{to_address}. Các nghĩa ngầm \nolinkurl{tx_success} và \nolinkurl{of_token} được thêm theo quy tắc. Vì vậy liên kết thực thể và liên kết lược đồ được làm cùng nhau, không tách rời.\newline
+\textbf{Tư liệu.} proposed-method.md \S~3, \S~4 (dòng B5); benchmark.md \S~2 (mục Nhãn).}
+
+\section{Khối gợi ý có ký hiệu giữ chỗ và dựng prompt}
+\label{sec:prompt}
+\khung{\textbf{Mục đích.} Trình bày cách đưa kết quả liên kết vào prompt, một đóng góp chính của đồ án.\newline
+\textbf{Nội dung.} Cấu trúc prompt: system (quy tắc viết SQL DuckDB); lược đồ \texttt{CREATE TABLE} của 6 bảng kèm mô tả cột của BigQuery và 2 giá trị ví dụ mỗi cột; khối gợi ý (bảng chính, cụm đề cập, nghĩa thuộc tính dạng biểu thức SQL, thời gian, cảnh báo tập mở); câu hỏi. Ví dụ Tornado Cash: khối gợi ý ghi \texttt{\{E1\}} là Tornado.Cash với 63 địa chỉ; model chỉ viết \texttt{to\_address IN \{E1\}}, B8 thay bằng danh sách địa chỉ. Ba lý do dùng ký hiệu giữ chỗ: (i) độ dài: chép địa chỉ làm prompt dài tới 364.591 token và 40/161 prompt của tập phát triển vượt context 8.192, còn dùng ký hiệu giữ chỗ thì tối đa 4.440 token; (ii) model nhỏ chép sai một ký tự hex thì SQL vẫn chạy nhưng sai đáp án, lỗi im lặng; (iii) tách được lỗi liên kết khỏi lỗi sinh SQL. Ghi chú \nolinkurl{evidence_hint} gắn theo nghĩa thuộc tính. Biến thể lược đồ rút gọn (B6) chỉ giữ các bảng mà mọi nghĩa đều dùng được.\newline
+\textbf{Hình, bảng.} Listing \texttt{lst:evidence}: khối gợi ý của câu Tornado Cash (prompt đầy đủ ở Phụ lục~\ref{app:prompt}); Bảng \texttt{tab:prompt-length}: số token của các biến thể prompt (nhỏ nhất, trung vị, lớn nhất, số prompt vượt context).\newline
+\textbf{Tư liệu.} proposed-method.md \S~5.}
+
+\section{Sinh SQL và hậu xử lý}
+\label{sec:generation}
+\khung{\textbf{Nội dung.} Runtime: \texttt{llama-server} của llama.cpp, Qwen2.5-Coder Q4\_K\_M, context 8.192, giải mã tham lam, tối đa 512 token mỗi câu trả lời. B8: lấy SQL từ khối mã đầu tiên; thay ký hiệu giữ chỗ bằng địa chỉ của chính bản ghi liên kết đã dùng để dựng prompt; SQLGlot kiểm tra đó là đúng một câu truy vấn; chạy trên kết nối chỉ đọc với timeout 30 giây; lỗi thì hỏi lại một lần. Kiểm tra ký hiệu giữ chỗ: câu chạy được nhưng không dùng ký hiệu mà khối gợi ý đưa ra cũng bị hỏi lại. Prefix cố định: mỗi câu bắt đầu từ cùng trạng thái cache (system và lược đồ, 4.195 token), nên kết quả tất định và không phụ thuộc thứ tự chạy. Câu NIL hoặc không hỗ trợ không gọi model.\newline
+\textbf{Tư liệu.} proposed-method.md \S~7 (B8, sinh SQL), \S~9 (quyết định 11--12).\newline
+\textbf{TLTK.} llama.cpp bản b12032~\cite{ggml2026llamacpp}; SQLGlot 30.27.0~\cite{mao2026sqlglot}.}
+
+\section{Tinh chỉnh LoRA}
+\label{sec:lora}
+\khung{\textbf{Mục đích.} Trình bày giai đoạn 2: tinh chỉnh để model dùng khối gợi ý và ký hiệu giữ chỗ tốt hơn, không phải để học thuộc địa chỉ.\newline
+\textbf{Nội dung.} Dữ liệu huấn luyện sinh từ các mẫu câu hỏi chỉ dùng để huấn luyện; câu hỏi đi qua chính bộ liên kết (không dùng liên kết chuẩn); đích là SQL còn ký hiệu giữ chỗ (chi tiết ở mục~\ref{sec:train-data}). Cấu hình: LoRA r = 16 trên mọi lớp linear, learning rate $2 \cdot 10^{-4}$, 2 epoch, chuỗi tối đa 6.144 token, TRL và PEFT, một GPU T4 trên Kaggle. Bộ điều hợp được chuyển sang GGUF và nạp vào đúng file Q4\_K\_M của giai đoạn 1; nạp ở hệ số 0 cho kết quả giống hệt giai đoạn 1 (177/177 câu). Điểm lưu được chọn trên tập phát triển; tiêu chí dừng: mỗi model tối đa hai lần huấn luyện, không chỉnh siêu tham số theo tập phát triển, chênh lệch dưới khoảng 9 câu không được coi là tăng hay giảm.\newline
+\textbf{Tư liệu.} phase2-plan.md \S~1, \S~4, \S~5.1--5.3, \S~9; proposed-method.md \S~6.\newline
+\textbf{TLTK.} LoRA~\cite{hu2022lora}; PEFT 0.21.2~\cite{mangrulkar2026peft}, TRL 1.17.1~\cite{vonwerra2026trl}, Transformers 5.22.1~\cite{wolf2020transformers} (phiên bản theo \nolinkurl{kaggle/phase2-train/uv.lock}).}
+
+\khung{\textbf{Kết chương.} Tóm tắt các thành phần và cách mỗi thành phần xử lý một đặc thù ở mục~\ref{sec:specifics}. Câu nối: phương pháp cần cơ sở dữ liệu, cơ sở tri thức và bộ đánh giá; Chương~\ref{chap:data} trình bày cách xây dựng chúng.}
+
+\end{document}

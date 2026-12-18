@@ -26,3 +26,11 @@ __pycache__/
 # Third-party label snapshot (Etherscan data via eth-labels): re-fetch the pinned commit with
 # `eth-nl2sql fetch-labels`; source.json keeps the commit and SHA256 of each file.
 data/raw/labels/eth-labels/*.csv
+
+# Thesis LaTeX (thesis/): build output and the old hand-made backup copies (git keeps history now)
+thesis/**/build/
+thesis/thesis-report/sao-luu/
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz

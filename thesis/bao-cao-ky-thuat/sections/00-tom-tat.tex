@@ -1,0 +1,42 @@
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+
+Hệ thống nhận câu hỏi tiếng Việt hoặc tiếng Anh về dữ liệu Ethereum, sinh câu SQL, chạy trên DuckDB và trả
+kết quả. Toàn bộ chạy trên một máy cá nhân có GPU GTX 1650 4~GB.
+
+Điểm khó nhất là câu hỏi nhắc tới \textbf{tên} (Tornado Cash, Coinbase 10, USDT, ``các DEX lớn'') nhưng cơ sở
+dữ liệu chỉ lưu \textbf{địa chỉ}. Em giải quyết bằng ba thành phần:
+
+\begin{enumerate}
+  \item Một \textbf{bộ liên kết thực thể không dùng mô hình ngôn ngữ}, dựa trên cơ sở tri thức (KB) đã duyệt
+        tay, biến tên thành tập địa chỉ.
+  \item Một \textbf{khối gợi ý} sinh tự động, đưa kết quả liên kết vào prompt bằng \textbf{ký hiệu giữ chỗ}
+        \code{\{E1\}} thay cho danh sách địa chỉ.
+  \item Mô hình nhỏ \textbf{Qwen2.5-Coder-Instruct 1,5B và 3B} (lượng tử hoá Q4\_K\_M), dùng ở hai giai đoạn:
+        chỉ prompting (giai đoạn~1), rồi tinh chỉnh LoRA (giai đoạn~2).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Độ chính xác thực thi (EX) trên tập kiểm tra 328 câu}
+\label{tab:tom-tat}
+\begin{tabular}{lcc}
+\toprule
+Cấu hình & Dữ liệu hai tháng 9--10/2026 & \begin{tabular}[b]{@{}c@{}}Tháng 9/2026\\(kết quả chính của luận văn)\end{tabular} \\
+\midrule
+3B, giai đoạn 1 & 0,771 & 0,768 \\
+3B + LoRA, giai đoạn 2 & 0,808 & 0,814 \\
+1,5B, giai đoạn 1 & 0,662 & 0,613 \\
+1,5B + LoRA, giai đoạn 2 & 0,799 & 0,808 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba kết luận chính:
+
+\begin{itemize}
+  \item \textbf{Khối gợi ý là thành phần quyết định.} Bỏ khối gợi ý, EX của 3B giảm từ 0,768 còn 0,015.
+  \item \textbf{Ký hiệu giữ chỗ tốt hơn chép thẳng địa chỉ:} 198 so với 180 câu đúng, $p = 0{,}0039$.
+  \item \textbf{LoRA giúp mô hình dùng tốt khung SQL đã học nhưng không tổng quát hoá sang khung mới.} Ở 4 mẫu
+        cần khung SQL chưa gặp, cả hai mô hình sau tinh chỉnh đều đúng 0 câu.
+\end{itemize}

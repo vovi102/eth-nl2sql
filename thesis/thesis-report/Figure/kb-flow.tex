@@ -1,0 +1,38 @@
+% Nguồn của Hình fig:kb-flow (Chương 4, mục 4.2): quy trình xây dựng và duyệt cơ sở tri thức.
+% Biên dịch riêng, không nằm trong bản build của main.tex:
+%   cd thesis-report/Figure && pdflatex kb-flow.tex
+% Kết quả: Figure/kb-flow.pdf, được chèn bằng \includegraphics.
+\documentclass[border=4pt]{standalone}
+\usepackage[utf8]{vietnam}
+\usepackage{times}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    box/.style={draw, rounded corners=2pt, align=center, text width=30mm, minimum height=15mm, inner sep=3pt},
+    src/.style={box, fill=black!6},
+    sink/.style={box, fill=black!12},
+    arr/.style={-{Stealth[length=2.2mm]}, semithick},
+  ]
+  % Hàng trên: nguồn nhãn -> bản nháp -> CSV -> nạp vào DuckDB.
+  \node[src]  (labels) at (0,0)      {eth-labels, commit\\\texttt{3446e22d}\\(nhãn của Etherscan):\\tên địa chỉ};
+  \node[box]  (draft)  at (42mm,0)   {\texttt{draft-entities}:\\năm quy tắc\\nhận nhãn; dòng mới\\là \texttt{auto} hoặc\\\texttt{pending}};
+  \node[box]  (csv)    at (84mm,0)   {Bốn file CSV:\\thực thể, địa chỉ,\\bí danh, lớp};
+  \node[sink] (load)   at (126mm,0)  {\texttt{build-db}:\\chỉ nạp dòng \texttt{auto}\\hoặc \texttt{approved}\\của thực thể\\đã duyệt};
+  % Hàng dưới: bằng chứng BigQuery, vòng duyệt, kết quả.
+  \node[src]  (bq)     at (0,-36mm)     {BigQuery, tháng 9/2026:\\hoạt động, bằng chứng\\contract, symbol,\\decimals};
+  \node[box]  (review) at (42mm,-36mm)  {Người duyệt, 4 đợt:\\\texttt{pending} $\rightarrow$\\\texttt{approved} hoặc\\\texttt{rejected}};
+  \node[box]  (check)  at (84mm,-36mm)  {\texttt{check-entities}:\\kiểm tra tham chiếu,\\liệt kê điểm\\cần duyệt};
+  \node[sink] (link)   at (126mm,-36mm) {Lược đồ \texttt{link}\\trong DuckDB};
+
+  \draw[arr] (labels.east) -- (draft.west);
+  \draw[arr] (bq.east) -- ++(3mm,0) |- ($(draft.west)+(0,-4mm)$);
+  \draw[arr] (draft) -- (csv);
+  \draw[arr] (csv) -- (check);
+  \draw[arr] (check) -- (review);
+  \draw[arr] (review.north) -- node[right, align=left, font=\footnotesize] {sinh lại;\\không ghi đè\\phần đã duyệt} (draft.south);
+  \draw[arr] (csv) -- (load);
+  \draw[arr] (load) -- (link);
+\end{tikzpicture}
+\end{document}
