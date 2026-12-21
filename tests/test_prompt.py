@@ -6,17 +6,28 @@ import json
 import re
 from pathlib import Path
 
+import duckdb
 import pytest
 from conftest import ALICE, BOB, FAKE, OTHER, ROUTER, TOKEN, with_second_dex
 
+from eth_nl2sql.knowledge.entities import normalize_alias
 from eth_nl2sql.linking.linker import EntityLinker
 from eth_nl2sql.linking.resources import load_resources
+from eth_nl2sql.sql import prompt as prompt_module
 from eth_nl2sql.sql.evaluation import expected_decision
-from eth_nl2sql.sql.prompt import PromptBuilder, PromptOptions, load_schema
+from eth_nl2sql.sql.execution import SqlRunner
+from eth_nl2sql.sql.prompt import PromptBuilder, PromptOptions, load_kb_schema, load_schema
 
 REAL_DB = Path(__file__).parent.parent / "data/db/ethereum.duckdb"
 REAL_KNOWLEDGE_BASE = Path(__file__).parent.parent / "data/entity_knowledge_base"
 DEV = Path(__file__).parent.parent / "data/benchmark/dev.jsonl"
+REAL_MULTI_DB = Path(__file__).parent.parent / "data/db/ethereum_2026-09_2026-10.duckdb"
+DEV_MULTI = Path(__file__).parent.parent / "data/benchmark-multi/dev.jsonl"
+BENCHMARKS = [
+    Path(__file__).parent.parent / f"data/{d}/{s}.jsonl"
+    for d in ("benchmark", "benchmark-multi")
+    for s in ("dev", "test")
+]
 
 
 @pytest.fixture
@@ -326,3 +337,346 @@ def test_dev_gold_predicates_are_in_the_evidence() -> None:
         clause = re.split(r"\b(?:GROUP|ORDER) BY\b", where[0])[0] if where else ""
         for predicate in filter(None, (p.strip() for p in clause.split(" AND "))):
             assert predicate in evidence, (gold["question_id"], predicate)
+
+
+# ---- baselines without entity linking: A1 (entities="none"), A2 (entities="kb-tables") ---------
+
+
+def test_a1_writes_names_instead_of_placeholders(builder: PromptBuilder) -> None:
+    record = builder.linker.link("Swapper nhận bao nhiêu ETH?", "q1")
+    prompt = builder.build(record, PromptOptions(entities="none"))
+    assert prompt["decision"] == "sql"
+    system, user = (m["content"] for m in prompt["messages"])
+    assert "{E1}" not in system and "Never filter tokens" not in system
+    assert '<addresses of "...">' in system and "link." not in system
+    assert user.count("CREATE TABLE") == 6 and "link." not in user
+    assert user_part(prompt, "Evidence").splitlines() == [
+        "-- Table: transactions",
+        '-- "nhận": to_address IN <addresses of "Swapper"> (from_address is the sender)',
+        '-- "bao nhiêu ETH": value / 1e18 (unit: ETH)',
+        "-- No time range: use all rows (the data holds September 2026 only).",
+    ]
+
+
+def test_a1_token_keeps_the_typed_address_and_hides_the_decimals(builder: PromptBuilder) -> None:
+    assert builder.evidence(token_record(), linked=False) == [
+        "-- Table: token_transfers",
+        f'-- "{ALICE}": an address typed in the question, used as a literal',
+        '-- "Lượng USDT": CAST(value AS DECIMAL(38,0)) / POWER(10, <decimals of "USDT">)',
+        f"-- \"nhận\": to_address = '{ALICE}' (from_address is the sender)",
+        "-- \"ngày 1/9\": block_timestamp >= TIMESTAMP '2026-09-01 00:00:00' "
+        "AND block_timestamp < TIMESTAMP '2026-09-02 00:00:00'",
+    ]
+
+
+def two_tokens(builder: PromptBuilder) -> dict:
+    res = builder.linker.resources
+    res.tokens[FAKE] = res.tokens[TOKEN] | {"address": FAKE, "symbol": "FAKE", "name": "Fake"}
+    res.senses["of_token"] = {
+        "sense_id": "of_token", "kind": "filter", "applies_to": "token",
+        "table_name": ["token_transfers"], "expression": "token_address IN {E}", "unit": None,
+        "evidence_hint": None,
+    }  # fmt: skip
+    record = token_record()
+    record["mentions"] = [
+        {"span": [6, 10], "text": "USDT", "type": "token", "target": TOKEN, "placeholder": "E1"},
+        {"span": [14, 18], "text": "FAKE", "type": "token", "target": FAKE, "placeholder": "E2"},
+    ]
+    record["properties"] = [
+        {"sense_id": "token_amount", "span": [0, 5], "text": "Lượng", "implicit": False},
+        {"sense_id": "of_token", "span": None, "text": None, "implicit": True},
+    ]  # fmt: skip
+    return record
+
+
+def test_a1_several_tokens(builder: PromptBuilder) -> None:
+    """The merged placeholder names both; the decimals are a CASE even when they agree."""
+    lines = builder.evidence(two_tokens(builder), linked=False)
+    assert lines[1:4] == [
+        '-- "Lượng": CAST(value AS DECIMAL(38,0)) / (CASE WHEN token_address IN '
+        '<addresses of "USDT"> THEN POWER(10, <decimals of "USDT">) WHEN token_address IN '
+        '<addresses of "FAKE"> THEN POWER(10, <decimals of "FAKE">) END)',
+        '-- (implied: only transfers of that token) token_address IN <addresses of "USDT" and '
+        '"FAKE">',
+        "-- Several tokens: SELECT token_address and GROUP BY token_address too, one row per token",
+    ]
+    assert not re.search(r"\{E\d+\}|decimals 6|Tether|1e<", "\n".join(lines))
+
+
+def test_a1_class_keeps_the_ranking_convention(db: Path, knowledge_base_dir: Path) -> None:
+    linker = EntityLinker(load_resources(db, knowledge_base_dir), class_rank="data")
+    builder = PromptBuilder(linker, load_schema(db))
+    prompt = builder.build(linker.link("Top 1 DEX nhận bao nhiêu ETH ngày 2/9?"),
+                           PromptOptions(entities="none"))  # fmt: skip
+    evidence = user_part(prompt, "Evidence")
+    assert ('to_address IN <addresses of the top member of "Top 1 DEX" by calls in '
+            "September>") in evidence, evidence  # fmt: skip
+    assert "Swapper" not in evidence and "decentralized exchange" not in evidence
+
+
+def test_a1_a_nil_name_is_a_name(builder: PromptBuilder) -> None:
+    record = builder.linker.link("Bybit nhận bao nhiêu ETH?")
+    prompt = builder.build(record, PromptOptions(entities="none"))
+    assert prompt["decision"] == "sql"
+    lines = user_part(prompt, "Evidence").splitlines()
+    assert '-- "Bybit": a name in the question' in lines
+    assert '-- "nhận": to_address IN <addresses of "Bybit"> (from_address is the sender)' in lines
+
+
+def test_a1_a_nil_name_beside_linked_names_stays_apart(builder: PromptBuilder) -> None:
+    """A NIL name gets its own line, joins no merged placeholder, and fills no filter that a
+    linked name fills; numbering stays clear of the merged placeholder."""
+    with_second_dex(builder.linker)
+    record = token_record()
+    record["mentions"] = [
+        {"span": [0, 7], "text": "Swapper", "type": "entity", "target": "swapper",
+         "placeholder": "E1"},
+        {"span": [11, 16], "text": "Other", "type": "entity", "target": "other",
+         "placeholder": "E2"},
+        {"span": [20, 25], "text": "Bybit", "type": "nil", "target": None},
+    ]  # fmt: skip
+    record["properties"] = [
+        {"sense_id": "received_by", "span": [26, 30], "text": "nhận", "implicit": False},
+    ]  # fmt: skip
+    lines = builder.evidence(record, linked=False)
+    assert lines[:2] == [
+        '-- "Bybit": a name in the question',
+        '-- "nhận": to_address IN <addresses of "Swapper" and "Other"> '
+        "(from_address is the sender)",
+    ]
+    assert not re.search(r"\{E\d+\}", "\n".join(lines))
+
+
+def test_a1_a_nil_name_is_no_token(builder: PromptBuilder) -> None:
+    record = token_record()
+    record["mentions"].append({"span": [70, 77], "text": "Wrapped", "type": "nil", "target": None})
+    lines = builder.evidence(record, linked=False)
+    assert '-- "Wrapped": a name in the question' in lines
+    assert not any("Wrapped" in line and "IN <" in line for line in lines)
+    assert f"-- \"nhận\": to_address = '{ALICE}' (from_address is the sender)" in lines
+
+
+def test_a1_token_decimals_without_a_token_mention(builder: PromptBuilder) -> None:
+    """ "Lượng token Zorblux mà Qwertyfoo nhận": both names NIL, so no token mention gives the
+    decimals; the evidence names them instead of leaving {decimals}, which SqlRunner refuses."""
+    record = token_record()
+    record["mentions"] = [
+        {"span": [0, 7], "text": "Zorblux", "type": "nil", "target": None},
+        {"span": [11, 20], "text": "Qwertyfoo", "type": "nil", "target": None},
+    ]  # fmt: skip
+    text = "\n".join(builder.evidence(record, linked=False))
+    assert "POWER(10, <decimals of the token>)" in text, text
+    assert "{decimals}" not in text and "1e" not in text
+
+
+def test_a1_several_nil_names_in_a_filter_leave_out_a_token(builder: PromptBuilder) -> None:
+    record = token_record()
+    record["mentions"] = [
+        {"span": [0, 7], "text": "Zorblux", "type": "nil", "target": None},
+        {"span": [11, 20], "text": "Qwertyfoo", "type": "nil", "target": None},
+    ]  # fmt: skip
+    record["properties"] = [
+        {"sense_id": "received_by", "span": [54, 58], "text": "nhận", "implicit": False},
+    ]  # fmt: skip
+    line = next(x for x in builder.evidence(record, linked=False) if x.startswith('-- "nhận"'))
+    assert line == (
+        '-- "nhận": (to_address IN <addresses of "Zorblux"> OR to_address IN <addresses of '
+        '"Qwertyfoo">) (from_address is the sender; keep the parentheses; leave out a name that '
+        "is a token)"
+    ), line
+    one = token_record()
+    one["mentions"] = [{"span": [0, 7], "text": "Zorblux", "type": "nil", "target": None}]
+    one["properties"] = record["properties"]
+    assert not any("leave out" in x for x in builder.evidence(one, linked=False))
+
+
+def test_a1_a_typed_address_and_a_name_are_both_bound(builder: PromptBuilder) -> None:
+    record = token_record()
+    record["mentions"] = [
+        {"span": [0, 7], "text": "Swapper", "type": "entity", "target": "swapper",
+         "placeholder": "E1"},
+        {"span": [11, 53], "text": ALICE, "type": "literal_address", "target": ALICE},
+    ]  # fmt: skip
+    record["properties"] = [
+        {"sense_id": "received_by", "span": [54, 58], "text": "nhận", "implicit": False},
+    ]  # fmt: skip
+    assert builder.evidence(record, linked=False)[1] == (
+        f'-- "nhận": (to_address IN <addresses of "Swapper"> OR to_address = \'{ALICE}\') '
+        "(from_address is the sender; keep the parentheses)"
+    )
+
+
+def test_a1_still_abstains_on_what_the_data_cannot_hold(builder: PromptBuilder) -> None:
+    record = builder.linker.link("Số dư của Swapper là bao nhiêu?")
+    assert builder.build(record, PromptOptions(entities="none"))["decision"] == "unsupported"
+
+
+def test_a2_gives_the_knowledge_base_tables(db: Path, builder: PromptBuilder) -> None:
+    record = builder.linker.link("Swapper nhận bao nhiêu ETH?")
+    with pytest.raises(ValueError, match="kb_schema"):
+        builder.build(record, PromptOptions(entities="kb-tables"))
+    kb = load_kb_schema(db, examples=False)
+    a2 = PromptBuilder(builder.linker, builder.schema, kb)
+    prompt = a2.build(record, PromptOptions(entities="kb-tables"))
+    system, user = (m["content"] for m in prompt["messages"])
+    assert "schema prefix (link.entity_aliases)" in system
+    assert "link.entity_aliases.alias_norm" in system
+    assert "canonical_id is the entity or an entity under it" in system
+    assert "climbing parent by parent while the parent has the class too" in system
+    assert "whose own row (entity_id = canonical_id) has kind 'group'" in system
+    assert "'x' = ANY(classes)" in system
+    assert "- Use only the tables of the schema, without" not in system
+    assert "{E1}" not in system and "no list functions." not in system
+    schema = user_part(prompt, "Schema")
+    assert schema.count("CREATE TABLE") == 11
+    assert [t for t in re.findall(r"CREATE TABLE (\S+)", schema) if t.startswith("link.")] == [
+        "link.entity_aliases", "link.entities", "link.entity_addresses",
+        "link.entity_classes", "link.token_stats",
+    ]  # fmt: skip
+    assert "  alias_norm VARCHAR,  -- The name in lower case" in schema
+    assert user_part(prompt, "Evidence") == user_part(
+        builder.build(record, PromptOptions(entities="none")), "Evidence"
+    )
+
+
+def test_a_baseline_rule_must_exist(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(prompt_module, "SYSTEM_PROMPT_TEMPLATE", "Data of {period}.\nRules:\n")
+    with pytest.raises(ValueError, match="no rule"):
+        prompt_module.system_prompt("September 2026", "none")
+    assert prompt_module.system_prompt("September 2026") == "Data of September 2026.\nRules:\n"
+
+
+def test_the_baselines_run_on_the_knowledge_base_tables(db: Path) -> None:
+    with SqlRunner(db, timeout=5) as runner:
+        run = runner.run(
+            "SELECT count(*) FROM transactions WHERE to_address IN (SELECT a.address FROM "
+            "link.entity_aliases s JOIN link.entity_addresses a ON a.canonical_id = s.target_id "
+            "WHERE s.alias_norm = 'swapper' AND s.target_type = 'entity')",
+            {},
+        )
+    assert run.ok, run.error
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        {"entities": "some"},
+        {"entities": "none", "placeholders": False},
+        {"entities": "kb-tables", "evidence": False},
+    ],
+)
+def test_entities_option_is_checked(options: dict) -> None:
+    with pytest.raises(ValueError):
+        PromptOptions(**options)
+
+
+@pytest.mark.skipif(not REAL_MULTI_DB.is_file(), reason="needs the two-month database")
+def test_kb_examples_name_nothing_the_benchmarks_ask_about() -> None:
+    """The example rows of the A2 tables exist; no benchmark question says their names, names
+    them as a target, or names an address they own."""
+    kb = load_kb_schema(REAL_MULTI_DB)
+    shown = {e for columns in kb.columns.values() for c in columns for e in c.examples}
+    assert {"deribit", "uphold", "strk", "cex", "GALA"} <= shown
+    with duckdb.connect(str(REAL_MULTI_DB), read_only=True) as con:
+        owner = dict(con.execute(
+            "SELECT address, canonical_id FROM link.entity_addresses").fetchall())  # fmt: skip
+        names = {normalize_alias(n) for (n,) in con.execute(
+            "SELECT alias FROM link.entity_aliases WHERE target_id IN ('deribit', 'uphold', "
+            "'0xca14007eff0db1f8135f4c25b34de49ab0d42766', "
+            "'0xd1d2eb1b1e90b638588728b4130137d262c87cae')").fetchall()}  # fmt: skip
+    names |= {"centralized exchange", "mining pool", "san giao dich tap trung", "pool dao"}
+    named, owners, text = set(), set(), []
+    for path in BENCHMARKS:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            record = json.loads(line)
+            text.append(f" {normalize_alias(record['question'])} ")
+            for m in record["mentions"]:
+                named.add(str(m.get("target")))
+                owners.add(owner.get(str(m.get("target"))))
+    assert not shown & named
+    assert not {"deribit", "uphold"} & owners
+    said = [n for n in names if any(f" {n} " in t for t in text)]
+    assert not said
+
+
+# The A2 conventions as SQL, written from the A2 rules alone: they must give the gold's addresses.
+ENTITY_SQL = """
+WITH RECURSIVE e AS (
+  SELECT c.canonical_id AS id, p.canonical_id AS parent
+  FROM link.entities c JOIN link.entities p ON p.entity_id = c.parent_id
+  WHERE p.canonical_id <> c.canonical_id),
+tree(id) AS (SELECT $id UNION SELECT e.id FROM e JOIN tree ON e.parent = tree.id)
+SELECT DISTINCT address FROM link.entity_addresses
+WHERE canonical_id IN (SELECT id FROM tree) ORDER BY 1"""
+CLASS_SQL = """
+WITH RECURSIVE e AS (
+  SELECT c.canonical_id AS id, p.canonical_id AS parent
+  FROM link.entities c JOIN link.entities p ON p.entity_id = c.parent_id
+  WHERE p.canonical_id <> c.canonical_id),
+info AS (
+  SELECT canonical_id AS id, arg_min(kind, entity_id <> canonical_id) AS kind,
+         bool_or($class = ANY(classes)) AS has
+  FROM link.entities GROUP BY 1),
+climb(id, cur, depth) AS (
+  SELECT id, id, 0 FROM info WHERE has AND kind <> 'group'
+  UNION ALL
+  SELECT climb.id, e.parent, depth + 1 FROM climb JOIN e ON e.id = climb.cur
+  JOIN info p ON p.id = e.parent WHERE p.has),
+top AS (SELECT id, arg_max(cur, depth) AS member FROM climb GROUP BY 1),
+addr AS (
+  SELECT top.member, a.address FROM top JOIN link.entity_addresses a ON a.canonical_id = top.id
+  UNION
+  SELECT a.canonical_id, a.address FROM link.entity_addresses a
+  JOIN info ON info.id = a.canonical_id WHERE info.kind = 'group' AND $class = ANY(a.classes)),
+members AS (SELECT * FROM addr WHERE address NOT IN (SELECT address FROM link.token_stats)),
+calls AS (
+  SELECT m.member, count(t.to_address) AS n FROM members m LEFT JOIN transactions t
+    ON t.to_address = m.address AND t.block_timestamp >= $start AND t.block_timestamp < $end
+  GROUP BY 1),
+ranked AS (SELECT member FROM calls ORDER BY n DESC, member LIMIT $n)
+SELECT DISTINCT address FROM members WHERE member IN (SELECT member FROM ranked) ORDER BY 1"""
+
+
+@pytest.mark.skipif(
+    not (REAL_MULTI_DB.is_file() and DEV_MULTI.is_file()), reason="needs the two-month data"
+)
+def test_the_a2_conventions_give_the_gold_addresses() -> None:
+    """SQL that follows the A2 rules gives addresses_of and class_members for every entity and
+    class of the two-month dev gold: the rules say all a right lookup needs."""
+    linker = EntityLinker(load_resources(REAL_MULTI_DB, REAL_KNOWLEDGE_BASE))
+    data = linker.resources.data_window
+    checked = 0
+    with SqlRunner(REAL_MULTI_DB, timeout=120) as runner:
+        for line in DEV_MULTI.read_text(encoding="utf-8").splitlines():
+            gold = json.loads(line)
+            for m in gold["mentions"]:
+                if m["type"] == "entity":
+                    sql, want = ENTITY_SQL, linker.resources.addresses_of(m["target"])
+                    params = {"id": m["target"]}
+                elif m["type"] == "class":
+                    window = linker.rank_window(gold)
+                    members = linker.class_members(m["target"], m["top_n"], window)
+                    want = sorted({a for _, addresses in members for a in addresses})
+                    start, end = window or (data.start, data.end)
+                    sql = CLASS_SQL
+                    params = {"class": m["target"], "n": m["top_n"], "start": str(start),
+                              "end": str(end)}  # fmt: skip
+                else:
+                    continue
+                got = [a for (a,) in runner.con.execute(sql, params).fetchall()]
+                assert got == want, (gold["question_id"], m["target"])
+                checked += 1
+    assert checked >= 70
+
+
+@pytest.mark.skipif(
+    not (REAL_MULTI_DB.is_file() and DEV_MULTI.is_file()), reason="needs the two-month data"
+)
+def test_default_prompts_are_unchanged() -> None:
+    """The default prompts of the two-month dev set are still those of the stored run."""
+    stored = Path(__file__).parent.parent / "data/prompts-multi/dev.predictions.prompts.jsonl"
+    linking = Path(__file__).parent.parent / "data/linking-multi/dev.predictions.jsonl"
+    linker = EntityLinker(load_resources(REAL_MULTI_DB, REAL_KNOWLEDGE_BASE), class_rank="question")
+    builder = PromptBuilder(linker, load_schema(REAL_MULTI_DB))
+    built = [builder.build(json.loads(x)) for x in linking.read_text().splitlines()]
+    assert built == [json.loads(x) for x in stored.read_text().splitlines()]

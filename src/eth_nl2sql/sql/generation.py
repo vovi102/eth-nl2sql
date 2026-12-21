@@ -396,19 +396,22 @@ def generate(
     placeholder_check: bool = True,
     prefix: list[int] | None = None,
     max_attempts: int = MAX_ATTEMPTS,
+    linked: bool = True,
 ) -> Iterator[dict]:
     """Predictions for every prompt, in order; `linking` maps question_id to its record.
 
     With a `prefix` (`shared_prefix`), it is primed once before the run as well: the first
     priming computes all of it in one batch, every later one recomputes only its last token, so
     the first question would otherwise start from a slightly different cache than the others.
+    Not `linked` (the baselines without entity linking): no placeholder has addresses, so a
+    query that writes one anyway fails as unknown_placeholder.
     """
     n_ctx = client.context_size()
     if prefix:
         client.prime(prefix)
     for i, prompt in enumerate(prompts, 1):
         addresses = {}
-        if prompt["decision"] == "sql":
+        if prompt["decision"] == "sql" and linked:
             record = linking.get(prompt["question_id"])
             if record is None:
                 raise ClientError(f"{prompt['question_id']}: no linking record for the prompt")

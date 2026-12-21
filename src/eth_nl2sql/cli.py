@@ -55,7 +55,14 @@ from eth_nl2sql.sql.generation import (
     shared_prefix,
     summary,
 )
-from eth_nl2sql.sql.prompt import SCHEMA_MODES, PromptBuilder, PromptOptions, load_schema
+from eth_nl2sql.sql.prompt import (
+    ENTITY_MODES,
+    SCHEMA_MODES,
+    PromptBuilder,
+    PromptOptions,
+    load_kb_schema,
+    load_schema,
+)
 
 DEFAULT_DB = paths.DB
 DEFAULT_MONTH_DIR = paths.RAW_MONTH_DIR
@@ -164,10 +171,15 @@ def _linking(args: argparse.Namespace) -> int:
 def _prompt_options(args: argparse.Namespace) -> tuple[PromptOptions, str]:
     """The options and the file-name tag of a prompt variant (proposed-method.md §7)."""
     options = PromptOptions(
-        evidence=not args.no_evidence, placeholders=not args.literal, schema=args.schema
+        evidence=not args.no_evidence,
+        placeholders=not args.literal,
+        schema=args.schema,
+        entities=args.entities,
     )
     tags = [t for t, on in (("no-evidence", args.no_evidence), ("literal", args.literal),
-                            ("linked-schema", args.schema == "linked")) if on]  # fmt: skip
+                            ("linked-schema", args.schema == "linked"),
+                            ("no-entities", args.entities == "none"),
+                            ("kb-tables", args.entities == "kb-tables")) if on]  # fmt: skip
     return options, ".".join(["prompts", *tags])
 
 
@@ -179,7 +191,8 @@ def _build_prompts(args: argparse.Namespace) -> int:
         load_resources(args.db, args.knowledge_base_dir, memory_limit=args.memory_limit),
         class_rank=args.class_rank,
     )
-    builder = PromptBuilder(linker, load_schema(args.db))
+    kb_schema = load_kb_schema(args.db) if options.entities == "kb-tables" else None
+    builder = PromptBuilder(linker, load_schema(args.db), kb_schema)
     prompts = [builder.build(r, options) for r in records]
     out = args.output or DEFAULT_PROMPTS_DIR / f"{args.input.stem}.{tag}.jsonl"
     write_records(out, prompts)
@@ -205,12 +218,18 @@ def _evaluate_sql(args: argparse.Namespace) -> int:
     """EX of generated SQL; --self-check scores the gold SQL itself (must be 1.0)."""
     gold = read_records(args.gold, allow_test=args.allow_test)
     excluded = None
+    linked = True
     if args.self_check:
         predictions, linking = gold_as_predictions(gold), gold
     elif args.predictions:
         predictions = read_records(args.predictions, allow_test=args.allow_test)
         linking_path = args.linking or DEFAULT_LINKING_DIR / f"{args.gold.stem}.predictions.jsonl"
         linking = read_records(linking_path, allow_test=args.allow_test)
+        meta_path = args.predictions.with_name(args.predictions.name + ".meta.json")
+        if not meta_path.is_file():  # it says whether the queries may get the linker's addresses
+            print(f"error: {meta_path} is missing (written by generate-sql)", file=sys.stderr)
+            return 2
+        linked = _linked(json.loads(meta_path.read_text()).get("prompt_options"))
         if args.only_predicted:
             scored = {p["question_id"] for p in predictions if "skipped" not in p}
             excluded = sum(g["question_id"] not in scored for g in gold)
@@ -224,7 +243,7 @@ def _evaluate_sql(args: argparse.Namespace) -> int:
         class_rank=args.class_rank,
     )
     with SqlRunner(args.db, timeout=args.timeout, memory_limit=args.memory_limit) as runner:
-        results = run_questions(gold, predictions, linking, linker, runner)
+        results = run_questions(gold, predictions, linking, linker, runner, linked=linked)
     manifest = json.loads(args.manifest.read_text()) if args.manifest.is_file() else None
     exposure = None
     if args.train_manifest:
@@ -236,6 +255,7 @@ def _evaluate_sql(args: argparse.Namespace) -> int:
             for g in gold
         }
     rep = report(results, gold, manifest, exposure)
+    rep["placeholder_addresses"] = "linker" if linked else "none (baseline without entity linking)"
     if exposure is not None:
         rep["train_manifest"] = str(args.train_manifest)
         rep["train_manifest_sha256"] = _sha256(args.train_manifest)
@@ -248,6 +268,12 @@ def _evaluate_sql(args: argparse.Namespace) -> int:
     if args.details:
         write_records(args.details, results)
     return 0
+
+
+def _linked(options: dict | None) -> bool:
+    """Whether a prompt file (its meta options) gives placeholders whose addresses the linker
+    found: not the baselines without entity linking, whose queries get no addresses at all."""
+    return (options or {}).get("entities", "linked") == "linked"
 
 
 def _sha256(path: Path) -> str:
@@ -272,6 +298,7 @@ def _generate_sql(args: argparse.Namespace) -> int:
     prompt_meta = json.loads(prompt_meta_path.read_text())
     linking_path = args.linking or Path(prompt_meta["input"])
     linking = {r["question_id"]: r for r in read_records(linking_path, allow_test=args.allow_test)}
+    linked = _linked(prompt_meta.get("options"))
 
     if args.replies:
         if not args.no_repair or args.adapter or args.limit:
@@ -323,7 +350,7 @@ def _generate_sql(args: argparse.Namespace) -> int:
             tmp.open("w", encoding="utf-8") as f:  # fmt: skip
         for p in generate(prompts, linking, linker, runner, client, progress=progress,
                           placeholder_check=not args.no_placeholder_check,
-                          prefix=prefix, max_attempts=max_attempts):  # fmt: skip
+                          prefix=prefix, max_attempts=max_attempts, linked=linked):  # fmt: skip
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
             f.flush()
             predictions.append(p)
@@ -588,6 +615,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-evidence", action="store_true", help="ablation: schema and question only")
     p.add_argument("--literal", action="store_true", help="ablation: addresses instead of {E1}")
     p.add_argument("--schema", choices=SCHEMA_MODES, default="full", help="B6 (default: full)")
+    p.add_argument(
+        "--entities", choices=ENTITY_MODES, default="linked",
+        help="baselines without entity linking: none (A1), kb-tables (A2); default: linked",
+    )  # fmt: skip
 
     p = sub.add_parser(
         "evaluate-linking", help="score linking against gold (docs/linking-labels.md §9)"

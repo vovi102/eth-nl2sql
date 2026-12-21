@@ -121,6 +121,7 @@ uv run eth-nl2sql evaluate-linking --gold data/benchmark/dev.jsonl --report data
 uv run eth-nl2sql build-prompts --input data/linking/dev.predictions.jsonl   # data/prompts/
 uv run eth-nl2sql build-prompts --input data/benchmark/dev.jsonl             # linking oracle
 # ablation: --no-evidence, --literal (địa chỉ thay cho {E1}), --schema linked (B6)
+# đường cơ sở không liên kết thực thể: --entities none (A1), --entities kb-tables (A2)
 uv run eth-nl2sql evaluate-sql --gold data/benchmark/dev.jsonl --self-check      # phải ra EX 1.0
 uv run eth-nl2sql evaluate-sql --gold data/benchmark/dev.jsonl --predictions <run>.jsonl \
     [--linking data/benchmark/dev.jsonl]   # mặc định: data/linking/dev.predictions.jsonl

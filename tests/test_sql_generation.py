@@ -13,7 +13,7 @@ import pytest
 from eth_nl2sql.cli import main
 from eth_nl2sql.linking.linker import EntityLinker
 from eth_nl2sql.linking.resources import load_resources
-from eth_nl2sql.sql.evaluation import score
+from eth_nl2sql.sql.evaluation import run_questions, score
 from eth_nl2sql.sql.execution import SqlRunner
 from eth_nl2sql.sql.generation import (
     ClientError,
@@ -27,7 +27,7 @@ from eth_nl2sql.sql.generation import (
     shared_prefix,
     summary,
 )
-from eth_nl2sql.sql.prompt import PromptBuilder, load_schema
+from eth_nl2sql.sql.prompt import PromptBuilder, PromptOptions, load_schema
 
 RIGHT = "```sql\nSELECT SUM(value) / 1e18 FROM transactions WHERE to_address IN {E1}\n```"
 OWN_ADDRESS = (
@@ -428,3 +428,94 @@ def test_the_kaggle_script_keys_prompts_the_same_way() -> None:
     messages = [{"role": "system", "content": "Bạn là trợ lý SQL."},
                 {"role": "user", "content": "Ví {E1} nhận bao nhiêu ETH? ✓"}]  # fmt: skip
     assert train_lora.messages_key(messages) == messages_key(messages)
+
+
+# ---- baselines without entity linking -------------------------------------------------------
+
+PLAIN = "```sql\nSELECT SUM(value) / 1e18 FROM transactions\n```"
+
+
+@pytest.fixture
+def baseline(db: Path, linker: EntityLinker):
+    """The A1 prompt of the case's question, its record, and a runner."""
+    record = linker.link("Swapper nhận bao nhiêu ETH?", "q1")
+    prompt = PromptBuilder(linker, load_schema(db)).build(record, PromptOptions(entities="none"))
+    with SqlRunner(db, timeout=5) as runner:
+        yield prompt, record, runner
+
+
+def test_a_baseline_query_gets_no_placeholder_addresses(baseline, linker: EntityLinker) -> None:
+    prompt, record, runner = baseline
+    client = FakeClient([RIGHT, PLAIN])
+    (out,) = generate([prompt], {"q1": record}, linker, runner, client, linked=False)
+    assert [a["error_kind"] for a in out["attempts"]] == ["unknown_placeholder", None]
+    assert out["sql"] == "SELECT SUM(value) / 1e18 FROM transactions"
+
+
+def test_a_baseline_prediction_is_scored_without_placeholder_addresses(
+    case, linker: EntityLinker
+) -> None:
+    _, record, runner = case
+    gold = record | {"gold_sql": "SELECT SUM(value) / 1e18 FROM transactions WHERE "
+                                 "to_address IN {E1}"}  # fmt: skip
+    prediction = {"question_id": "q1", "decision": "sql", "sql": gold["gold_sql"]}
+    (linked,) = run_questions([gold], [prediction], [record], linker, runner)
+    assert linked["kind"] == "correct"
+    (unlinked,) = run_questions([gold], [prediction], [record], linker, runner, linked=False)
+    assert unlinked["kind"] == "unknown_placeholder" and not unlinked["correct"]
+
+
+def test_baseline_commands_read_the_prompt_options(
+    server: str, baseline, db: Path, knowledge_base_dir: Path, tmp_path: Path
+) -> None:
+    """generate-sql reads `entities` from the prompt meta file, evaluate-sql from the run's."""
+    prompt, record, _ = baseline
+    linking = tmp_path / "dev.linking.jsonl"
+    linking.write_text(json.dumps(record, ensure_ascii=False) + "\n")
+    prompts = tmp_path / "dev.prompts.jsonl"
+    prompts.write_text(json.dumps(prompt, ensure_ascii=False) + "\n")
+    meta = {"input": str(linking), "options": {"evidence": True, "entities": "none"}}
+    (tmp_path / "dev.prompts.jsonl.meta.json").write_text(json.dumps(meta))
+    out = tmp_path / "run.jsonl"
+    StubServer.replies = [RIGHT, RIGHT]  # {E1} twice: no addresses for it, twice
+    common = ["--db", str(db), "--knowledge-base-dir", str(knowledge_base_dir)]
+    argv = ["generate-sql", "--prompts", str(prompts), "--output", str(out), "--server", server]
+    assert main(argv + common) == 0
+    (line,) = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [a["error_kind"] for a in line["attempts"]] == ["unknown_placeholder"] * 2
+    run_meta = json.loads((tmp_path / "run.jsonl.meta.json").read_text())
+    assert run_meta["prompt_options"]["entities"] == "none"
+
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps(record | {"gold_sql": line["sql"]}, ensure_ascii=False) + "\n")
+    details = tmp_path / "details.jsonl"
+    argv = ["evaluate-sql", "--gold", str(gold), "--predictions", str(out), "--linking",
+            str(linking), "--details", str(details)]  # fmt: skip
+    assert main(argv + common) == 0
+    assert json.loads(details.read_text())["kind"] == "unknown_placeholder"
+    run_meta["prompt_options"]["entities"] = "linked"  # the same query, with linking: correct
+    (tmp_path / "run.jsonl.meta.json").write_text(json.dumps(run_meta))
+    assert main(argv + common) == 0
+    assert json.loads(details.read_text())["kind"] == "correct"
+
+
+def test_evaluate_sql_needs_the_run_meta(baseline, db: Path, knowledge_base_dir: Path,
+                                         tmp_path: Path) -> None:  # fmt: skip
+    """Without the meta file of the run, evaluate-sql cannot tell a baseline: it refuses."""
+    _, record, _ = baseline
+    linking = tmp_path / "dev.linking.jsonl"
+    linking.write_text(json.dumps(record, ensure_ascii=False) + "\n")
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps(record | {"gold_sql": "SELECT 1"}, ensure_ascii=False) + "\n")
+    predictions = tmp_path / "run.jsonl"
+    predictions.write_text(json.dumps({"question_id": "q1", "decision": "sql",
+                                       "sql": "SELECT 1"}) + "\n")  # fmt: skip
+    argv = ["evaluate-sql", "--gold", str(gold), "--predictions", str(predictions),
+            "--linking", str(linking), "--db", str(db),
+            "--knowledge-base-dir", str(knowledge_base_dir)]  # fmt: skip
+    assert main(argv) == 2
+    meta = {"prompt_options": {"entities": "none"}}
+    (tmp_path / "run.jsonl.meta.json").write_text(json.dumps(meta))
+    report = tmp_path / "ex.json"
+    assert main([*argv, "--report", str(report)]) == 0
+    assert json.loads(report.read_text())["placeholder_addresses"].startswith("none")

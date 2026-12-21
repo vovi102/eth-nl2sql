@@ -151,8 +151,11 @@ def run_questions(
     linking_records: list[dict],
     linker: EntityLinker,
     runner: SqlRunner,
+    *,
+    linked: bool = True,
 ) -> list[dict]:
-    """Run gold and predicted SQL of every question and score them."""
+    """Run gold and predicted SQL of every question and score them. Not `linked` (predictions
+    of a baseline without entity linking): the predicted SQL gets no placeholder addresses."""
     by_id = {p["question_id"]: p for p in predictions}
     linking = {r["question_id"]: r for r in linking_records}
     results = []
@@ -171,7 +174,7 @@ def run_questions(
                 raise GoldError(f"{qid}: gold SQL fails: {gold_run.error}")
             if qid not in linking:
                 raise GoldError(f"{qid}: no linking record for the prediction")
-            addresses = linker.placeholder_addresses(linking[qid])
+            addresses = linker.placeholder_addresses(linking[qid]) if linked else {}
             pred_run = runner.run(prediction.get("sql"), addresses)
         results.append(score(gold, prediction, gold_run, pred_run))
     return results
