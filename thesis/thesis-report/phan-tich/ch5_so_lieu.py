@@ -1,7 +1,7 @@
 """Tính lại mọi con số của Chương 5 không cần chạy SQL, từ file kết quả của eth-nl2sql.
 
-Chạy:  python3 thesis-report/phan-tich/ch5_so_lieu.py
-Ghi:   thesis-report/phan-tich/ket-qua/ch5_so_lieu.json (và in báo cáo ra màn hình).
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/ch5_so_lieu.py
+Ghi:   thesis/thesis-report/phan-tich/ket-qua/ch5_so_lieu.json (và in báo cáo ra màn hình).
 Chỉ đọc eth-nl2sql/data/ và eth-nl2sql/models/lora/*/run.json. Không đọc archive/.
 """
 
@@ -534,7 +534,7 @@ R["p2_test_mcnemar"] = {
     "p2 far: 3b p1->p2": mcnemar(T["3b"], T["p2_3b"], SETS["test"]["far"]),
 }
 show("McNemar test giai đoạn 2", R["p2_test_mcnemar"])
-summ = jload(PRED / "test-phase2.summary.json")
+summ = jload(PRED / "phase2/test/test-phase2.summary.json")
 R["p2_test_summary_check"] = {k: (v["vs_phase1"], round(v["vs_phase1"]["p"], 6)) for k, v in summ.items()}
 show("đối chiếu test-phase2.summary.json", R["p2_test_summary_check"])
 
@@ -687,7 +687,7 @@ R["test_bare_E_prompts"] = dict(Counter(G["test"][q]["template_id"] for q in bar
 show("prompt test có {E} chưa gán", R["test_bare_E_prompts"])
 
 # ---------------------------------------------------------------- 5.6 lượng tử hoá
-QS = jload(PRED / "dev-phase2-quant.summary.json")
+QS = jload(PRED / "phase2/quant/dev-phase2-quant.summary.json")
 Q = {k: correct(k) for k in ("q_q4_base", "q_q4_lora", "q_f16_base", "q_f16_lora")}
 
 
@@ -846,16 +846,18 @@ dump("loss_curve.json", {m: TR[m]["curve"] for m in TR} | {"eval": {m: TR[m]["ev
 
 # ---------------------------------------------------------------- mốc thời gian S0-S9
 R["timeline"] = {
-    "S0_phase1_freeze": jload(PRED / "phase1-freeze.json")["created"],
+    "S0_phase1_freeze": jload(PRED / "phase1/dev/phase1-freeze.json")["created"],
     "S3_train_freeze": jload(DATA / "train" / "freeze.json")["created"],
-    "S4_log_first_last": [(PRED / "test-phase1.log").read_text().splitlines()[0][:19],
-                          (PRED / "test-phase1.log").read_text().splitlines()[-1][:19]],
+    "S4_log_first_last": [(PRED / "phase1/test/test-phase1.log").read_text().splitlines()[0][:19],
+                          (PRED / "phase1/test/test-phase1.log").read_text().splitlines()[-1][:19]],
     "S5_train_1.5b": [TR["1.5b"]["started"], TR["1.5b"]["finished"]],
     "S6_train_3b": [TR["3b"]["started"], TR["3b"]["finished"]],
-    "S7_quant_log_first": (PRED / "dev-phase2-quant.log").read_text().splitlines()[0][:19],
-    "S8_log_first_last": [(PRED / "test-phase2.log").read_text().splitlines()[0][:19],
-                          (PRED / "test-phase2.log").read_text().splitlines()[-1][:19]],
-    "dev_phase2_logs": [(PRED / f"dev-phase2-{m}.log").read_text().splitlines()[0][:19] for m in ("1.5b", "3b")],
+    "S7_quant_log_first":
+        (PRED / "phase2/quant/dev-phase2-quant.log").read_text().splitlines()[0][:19],
+    "S8_log_first_last": [(PRED / "phase2/test/test-phase2.log").read_text().splitlines()[0][:19],
+                          (PRED / "phase2/test/test-phase2.log").read_text().splitlines()[-1][:19]],
+    "dev_phase2_logs": [(PRED / f"phase2/dev/dev-phase2-{m}.log").read_text().splitlines()[0][:19]
+                        for m in ("1.5b", "3b")],
     "benchmark_created": BM["created"], "train_created": TM["created"],
 }
 show("mốc thời gian", R["timeline"])

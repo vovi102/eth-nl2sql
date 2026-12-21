@@ -3,7 +3,8 @@
 Đếm trên data/raw/labels/eth-labels/accounts.csv của eth-nl2sql, chainId 1. Nhãn ví nạp tiền
 có dạng "Bitget Dep: 0x..."; đếm theo tiền tố "Bitget Dep:" để không lẫn "Bitget: Deployer 1"
 và "Bitget Wallet: Deployer" (cũng chứa chuỗi "Dep").
-Chạy: python3 thesis-report/phan-tich/ch6_so_lieu.py  -> ket-qua/ch6_so_lieu.json
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/ch6_so_lieu.py
+    -> ket-qua/ch6_so_lieu.json
 """
 import csv
 import sys

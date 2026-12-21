@@ -1,8 +1,8 @@
 """Sinh Chapter/Appendix_B.tex (Phụ lục B: prompt đầy đủ và bản ghi liên kết của câu q00014).
 
-Chạy trong eth-nl2sql/:
-    PYTHONDONTWRITEBYTECODE=1 .venv/bin/python ../thesis-report/phan-tich/phu_luc_b.py
-Nguồn (chỉ đọc): data/prompts/dev.predictions.prompts.jsonl, data/predictions/
+Chạy từ thư mục gốc eth-nl2sql/:
+    PYTHONDONTWRITEBYTECODE=1 uv run python thesis/thesis-report/phan-tich/phu_luc_b.py
+Nguồn (chỉ đọc): data/prompts/dev.predictions.prompts.jsonl, data/predictions/phase1/dev/
 dev.predictions.prompts.qwen2.5-coder-3b-instruct-q4_k_m.{jsonl,ex-details.jsonl},
 data/linking/dev.predictions.jsonl, data/benchmark/dev.jsonl. Địa chỉ thay cho {E1} lấy bằng
 EntityLinker.placeholder_addresses (như B8); kết quả truy vấn chạy trên DuckDB chỉ đọc, TimeZone UTC.
@@ -20,12 +20,12 @@ sys.path.insert(0, str(HERE))
 from chung import DATA, PRED, REPO, dump, jlines  # noqa: E402
 
 sys.path.insert(0, str(REPO / "src"))
-from eth_nl2sql.entity_linking import EntityLinker, substitute_placeholders  # noqa: E402
-from eth_nl2sql.entity_linking_resources import load_resources  # noqa: E402
-from eth_nl2sql.sql_execution import SqlRunner  # noqa: E402
+from eth_nl2sql.linking.linker import EntityLinker, substitute_placeholders  # noqa: E402
+from eth_nl2sql.linking.resources import load_resources  # noqa: E402
+from eth_nl2sql.sql.execution import SqlRunner  # noqa: E402
 
 Q = "q00014"
-RUN = "dev.predictions.prompts.qwen2.5-coder-3b-instruct-q4_k_m"
+RUN = "phase1/dev/dev.predictions.prompts.qwen2.5-coder-3b-instruct-q4_k_m"
 OUT = HERE.parent / "Chapter" / "Appendix_B.tex"
 
 

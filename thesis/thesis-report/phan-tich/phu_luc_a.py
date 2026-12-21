@@ -1,10 +1,10 @@
 """Sinh Chapter/Appendix_A.tex (Phụ lục A: danh mục mẫu câu hỏi) từ code và dữ liệu của eth-nl2sql.
 
-Chạy trong eth-nl2sql/:
-    PYTHONDONTWRITEBYTECODE=1 .venv/bin/python ../thesis-report/phan-tich/phu_luc_a.py
+Chạy từ thư mục gốc eth-nl2sql/:
+    PYTHONDONTWRITEBYTECODE=1 uv run python thesis/thesis-report/phan-tich/phu_luc_a.py
 Nguồn (chỉ đọc):
-- src/eth_nl2sql/benchmark_templates.py (TEMPLATES: nhóm, biến thể, khung SQL),
-  src/eth_nl2sql/train_templates.py (TRAIN_TEMPLATES);
+- src/eth_nl2sql/benchmark/templates.py (TEMPLATES: nhóm, biến thể, khung SQL),
+  src/eth_nl2sql/training/templates.py (TRAIN_TEMPLATES);
 - data/benchmark/{dev,test}.jsonl (câu mẫu, nghĩa thuộc tính kể cả nghĩa ngầm), manifest.json
   (tập của mỗi mẫu);
 - data/train/train.jsonl (câu mẫu của mẫu huấn luyện), data/train/manifest.json (leakage.near).
@@ -24,8 +24,8 @@ sys.path.insert(0, str(HERE))
 from chung import DATA, REPO, dump, jlines, jload  # noqa: E402
 
 sys.path.insert(0, str(REPO / "src"))
-from eth_nl2sql import benchmark_templates as bt  # noqa: E402
-from eth_nl2sql import train_templates as tt  # noqa: E402
+from eth_nl2sql.benchmark import templates as bt  # noqa: E402
+from eth_nl2sql.training import templates as tt  # noqa: E402
 
 OUT = HERE.parent / "Chapter" / "Appendix_A.tex"
 GROUP_NAME = {

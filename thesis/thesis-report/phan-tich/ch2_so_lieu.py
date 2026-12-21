@@ -1,6 +1,7 @@
 """Các số của Chương 2 tính lại từ file của eth-nl2sql (chỉ đọc).
 
-Chạy: python3 thesis-report/phan-tich/ch2_so_lieu.py  -> ket-qua/ch2_so_lieu.json
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/ch2_so_lieu.py
+    -> ket-qua/ch2_so_lieu.json
 """
 import json
 import re

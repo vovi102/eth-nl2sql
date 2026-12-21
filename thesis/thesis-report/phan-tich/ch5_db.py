@@ -1,9 +1,9 @@
 """Các số của Chương 5 phải chạy lại SQL: đo phụ ở hai mẫu "lớn nhất" và tự kiểm bộ chấm.
 
-Chạy (môi trường của eth-nl2sql, không ghi gì vào eth-nl2sql/):
-    cd eth-nl2sql && PYTHONDONTWRITEBYTECODE=1 .venv/bin/python \
-        ../thesis-report/phan-tich/ch5_db.py [--skip-self-check]
-Ghi: thesis-report/phan-tich/ket-qua/ch5_db.json
+Chạy từ thư mục gốc eth-nl2sql/ (không ghi gì ngoài ket-qua/):
+    PYTHONDONTWRITEBYTECODE=1 uv run python thesis/thesis-report/phan-tich/ch5_db.py \
+        [--skip-self-check]
+Ghi: thesis/thesis-report/phan-tich/ket-qua/ch5_db.json
 
 DuckDB mở ở chế độ chỉ đọc với TimeZone='UTC' (SqlRunner, load_resources của eth-nl2sql đều đặt
 read_only=True và TimeZone UTC; script kiểm lại cả hai). Đây là đo phụ: số chính thức vẫn là EX
@@ -20,12 +20,12 @@ sys.dont_write_bytecode = True
 from chung import DATA, REPO, correct, dump, gold, linking, predictions  # noqa: E402
 
 sys.path.insert(0, str(REPO / "src"))
-from eth_nl2sql.entity_linking import EntityLinker  # noqa: E402
-from eth_nl2sql.entity_linking_resources import load_resources  # noqa: E402
-from eth_nl2sql.execution_evaluation import (  # noqa: E402
+from eth_nl2sql.linking.linker import EntityLinker  # noqa: E402
+from eth_nl2sql.linking.resources import load_resources  # noqa: E402
+from eth_nl2sql.sql.evaluation import (  # noqa: E402
     gold_as_predictions, run_questions, same_rows,
 )
-from eth_nl2sql.sql_execution import SqlRunner  # noqa: E402
+from eth_nl2sql.sql.execution import SqlRunner  # noqa: E402
 
 DB = DATA / "db" / "ethereum.duckdb"
 KB = DATA / "entity_knowledge_base"
@@ -90,7 +90,7 @@ def transformations(runner, linker, G) -> dict:
     (a) bọc trong truy vấn ngoài, đảo thứ tự và đổi tên mọi cột: giữ nghĩa, phải được chấm đúng;
     (b) đổi hệ số chia 1e18 thành 1e17: đổi nghĩa, phải bị chấm sai.
     """
-    from eth_nl2sql.execution_evaluation import results_match
+    from eth_nl2sql.sql.evaluation import results_match
 
     res = {"reorder_rename": [0, 0], "divisor_1e17": [0, 0], "divisor_same_result": []}
     for q, g in sorted(G.items()):

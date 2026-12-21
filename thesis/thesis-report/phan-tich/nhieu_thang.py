@@ -1,12 +1,9 @@
-"""Số liệu của phần dữ liệu hai tháng: mục 4.5 và mục 5.7 (bản 2026-11-22).
+"""Số liệu của phần dữ liệu hai tháng: mục 4.5 và mục 5.7 (CSDL hai tháng nạp lại 02/12/2026).
 
-Chỉ ĐỌC trong repo eth-nl2sql (nhánh multi-month), không chạy SQL, không mở DuckDB; ghi
-ket-qua/nhieu_thang.json và in bảng. Không đọc archive/.
+Chỉ ĐỌC trong repo eth-nl2sql, không chạy SQL, không mở DuckDB; ghi ket-qua/nhieu_thang.json
+và in bảng. Không đọc archive/.
 
-Repo: thư mục eth-nl2sql-multi (worktree của nhánh multi-month) khi còn tồn tại, nếu không thì
-eth-nl2sql (sau khi nhánh đã được gộp). data/db/ của cả hai là cùng một thư mục.
-
-Chạy: python3 thesis-report/phan-tich/nhieu_thang.py (từ thư mục thesis/).
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/nhieu_thang.py
 """
 
 from __future__ import annotations
@@ -20,6 +17,11 @@ REPO = Path(__file__).resolve().parents[3]  # repo eth-nl2sql (thesis/thesis-rep
 ROOT = REPO.parent
 DATA = REPO / "data"
 MULTI = DATA / "predictions/multi"
+
+
+def span_order(m: tuple) -> tuple:
+    """Thứ tự (cụm, loại, đích) theo vị trí cụm trong câu."""
+    return (tuple(m[0]), m[1], str(m[2]))
 OUT = Path(__file__).resolve().parent / "ket-qua" / "nhieu_thang.json"
 
 M3, M15 = "qwen2.5-coder-3b-instruct-q4_k_m", "qwen2.5-coder-1.5b-instruct-q4_k_m"
@@ -141,8 +143,8 @@ def linking_errors():
             if gm == pm:
                 continue
             text = g["question"]
-            gold_only = [text[a:b] for (a, b), _, _ in gm - pm]
-            pred_only = [(text[a:b], t) for (a, b), t, _ in pm - gm]
+            gold_only = [text[a:b] for (a, b), _, _ in sorted(gm - pm, key=span_order)]
+            pred_only = [(text[a:b], t) for (a, b), t, _ in sorted(pm - gm, key=span_order)]
             if not gold_only and all(x == ("Rank", "nil") for x in pred_only):
                 kind = "rank"
             elif {x for x, _ in pred_only} == set(gold_only):

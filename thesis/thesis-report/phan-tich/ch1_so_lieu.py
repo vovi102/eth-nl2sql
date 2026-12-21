@@ -1,7 +1,8 @@
 """Ví dụ dẫn dắt của Chương 1: Tornado Cash nhận bao nhiêu ETH trong tuần đầu tháng 9/2026.
 
 Đọc Parquet bằng DuckDB trong bộ nhớ, TimeZone='UTC'; tập địa chỉ lấy từ file CSV của KB
-(entity_addresses.csv, thực thể tornado-cash). Chạy bằng .venv/bin/python của eth-nl2sql.
+(entity_addresses.csv, thực thể tornado-cash).
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/ch1_so_lieu.py
 """
 import csv
 import sys

@@ -1,11 +1,13 @@
 """Số liệu của Phụ lục C (chỉ đọc eth-nl2sql): giờ GPU Kaggle, giá trị băm, phiên bản, thời gian chạy.
 
-Chạy: python3 thesis-report/phan-tich/phu_luc_c.py -> ket-qua/phu_luc_c.json
+Chạy từ thư mục gốc eth-nl2sql/:
+    uv run python thesis/thesis-report/phan-tich/phu_luc_c.py -> ket-qua/phu_luc_c.json
 """
 import hashlib
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 from chung import DATA, PRED, REPO, dump, jload  # noqa: E402
@@ -34,13 +36,13 @@ def sha(p):
 
 
 R["sha256"] = {str(p.relative_to(REPO)): sha(p) for p in [
-    DATA / "predictions" / "phase1-freeze.json", DATA / "train" / "freeze.json",
+    PRED / "phase1/dev/phase1-freeze.json", DATA / "train" / "freeze.json",
     REPO / "kaggle" / "phase2-train" / "config.json", DATA / "benchmark" / "manifest.json"]}
-R["gguf_sha256_readme"] = {m: jload(PRED / "phase1-freeze.json")["models"][m] for m in jload(PRED / "phase1-freeze.json")["models"]}
+R["gguf_sha256_readme"] = dict(jload(PRED / "phase1/dev/phase1-freeze.json")["models"])
 R["log_minutes"] = {}
-for f in ("test-phase1.log", "test-phase2.log"):
+for f in ("phase1/test/test-phase1.log", "phase2/test/test-phase2.log"):
     last = (PRED / f).read_text().splitlines()[-1]
-    R["log_minutes"][f] = last
+    R["log_minutes"][Path(f).name] = last
 R["bigquery_billed_bytes"] = sum(j.get("bytes_billed", 0) + j.get("parity_bytes_billed", 0)
                                  for j in (lambda js: js.values() if isinstance(js, dict) else js)(jload(DATA / "raw" / "2026-09" / "manifest.json")["jobs"]))
 dump("phu_luc_c.json", R)
