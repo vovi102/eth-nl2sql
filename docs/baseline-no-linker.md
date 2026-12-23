@@ -1,22 +1,23 @@
-# Đường cơ sở không liên kết thực thể (A1, A2)
+# Đường cơ sở không liên kết thực thể (A1, A2, A3)
 
 Mục đích: đo phần đóng góp của bước phân giải thực thể (bộ liên kết tra tên ra địa chỉ trong KB)
 bằng cách bỏ đúng bước đó và giữ phần còn lại của đường ống. Dựng prompt bằng
-`build-prompts --entities none` (A1) hoặc `--entities kb-tables` (A2); prompt mặc định
+`build-prompts --entities none` (A1), `--entities kb-tables` (A2) hoặc `--entities retrieved` (A3);
+prompt mặc định
 (`--entities linked`) giữ nguyên từng byte, có kiểm thử `test_default_prompts_are_unchanged`.
 
 ## Giữ gì, bỏ gì
 
-| Thành phần | Mặc định | A1 | A2 |
-|---|---|---|---|
-| Cụm đề cập và loại của nó (token / thực thể, ví, lớp) | bộ liên kết | giữ | giữ |
-| Nghĩa thuộc tính, bảng chính, khoảng thời gian | bộ liên kết | giữ | giữ |
-| Tra cụm ra đích KB và địa chỉ (`{E1}` → địa chỉ) | bộ liên kết | bỏ | mô hình tự tra trong bảng `link.*` |
-| Mô tả đích (tên KB, số địa chỉ, decimals, thành viên lớp, tập mở) | có | bỏ | bỏ |
-| Từ chối câu NIL | có | không (không tra thì không biết NIL) | không |
-| Từ chối nghĩa không hỗ trợ, thời gian ngoài dữ liệu | có | có | có |
+| Thành phần | Mặc định | A1 | A2 | A3 |
+|---|---|---|---|---|
+| Cụm đề cập và loại của nó (token / thực thể, ví, lớp) | bộ liên kết | giữ | giữ | giữ |
+| Nghĩa thuộc tính, bảng chính, khoảng thời gian | bộ liên kết | giữ | giữ | giữ |
+| Tra cụm ra đích KB và địa chỉ (`{E1}` → địa chỉ) | bộ liên kết | bỏ | mô hình tự tra trong bảng `link.*` | như A2, thêm khối Candidates (so khớp chuỗi) |
+| Mô tả đích (tên KB, số địa chỉ, decimals, thành viên lớp, tập mở) | có | bỏ | bỏ | bỏ |
+| Từ chối câu NIL | có | không (không tra thì không biết NIL) | không | không |
+| Từ chối nghĩa không hỗ trợ, thời gian ngoài dữ liệu | có | có | có | có |
 
-Hai đường cơ sở vẫn dùng **ranh giới cụm, loại và nghĩa** do bộ liên kết đưa ra; chúng chỉ bỏ
+Ba đường cơ sở vẫn dùng **ranh giới cụm, loại và nghĩa** do bộ liên kết đưa ra; chúng chỉ bỏ
 bước phân giải ra đích KB. Vì vậy:
 
 - Phần được đo là đóng góp của bước phân giải (B3–B4 phần chọn đích và địa chỉ). Nó không bao
@@ -64,6 +65,76 @@ Các dòng ví dụ của bảng `link.*` lấy từ những tên không xuất 
 giá (Deribit, Uphold, StarkNet Token, Gala, cex). Kiểm thử
 `test_kb_examples_name_nothing_the_benchmarks_ask_about` kiểm điều này.
 
+## A3: truy hồi bằng so khớp chuỗi (kiểu CodeS, CHESS)
+
+A3 là A2 cộng một khối `### Candidates` đặt sau Evidence và một dòng quy tắc (`CANDIDATES_RULE`): các
+ứng viên là tên trong KB trông giống chữ của câu hỏi, tìm bằng so khớp chuỗi, nên có thể sai hoặc
+thiếu, và phải kiểm lại trong bảng KB. Đây là phần truy hồi giá trị của CodeS và CHESS đặt vào cùng
+đường ống: tìm giá trị CSDL giống chữ trong câu rồi đưa vào prompt. Mã ở `src/eth_nl2sql/sql/retrieval.py`.
+
+Cách dựng (`Retriever`):
+- Chỉ mục gồm mọi `alias_norm` của `link.entity_aliases` (thực thể, ví, lớp, token) và mọi symbol, tên
+  của `link.token_stats`: 186.577 tên, 185.384 tên dài từ 3 ký tự trở lên được so khớp mờ.
+- Với mỗi n-gram 1–5 từ của câu hỏi (từ và dạng chuẩn của B1, `tokenize`):
+  - khớp đúng một tên thì tên đó là ứng viên, điểm 100;
+  - như phép tra đúng của bộ liên kết, bí danh lớp cũng khớp với các từ đã đưa về số ít (`singular`:
+    "bridges" → bridge, "L2s" → l2); phép khớp này cũng hiện là `exact`;
+  - thêm 5 tên gần nhất theo `rapidfuzz.fuzz.ratio`, ngưỡng 80 (n-gram từ 3 ký tự). Khớp mờ chạy cả
+    khi đã khớp đúng: "bridges" vừa là một token vừa phải ra lớp bridge.
+- Bộ lọc duy nhất là danh sách hư từ tiếng Anh và tiếng Việt (`FUNCTION_WORDS`):
+  - n-gram chỉ gồm hư từ hoặc chỉ gồm chữ số thì không tra;
+  - n-gram có hư từ ở đầu hay cuối thì chỉ tra đúng, không tra mờ, như bộ liên kết ("the mixer" là
+    bí danh của Tornado Cash, "chợ NFT", "cho vay" là bí danh lớp).
+- Không dùng `STOPWORDS` của bộ liên kết, vì danh sách đó chứa tên trong miền (safe, blur, curve, sky,
+  maker). `FUNCTION_WORDS` không chứa tên nhiều từ hay tên thực thể nào. Có 8 tên token một từ trùng hư
+  từ (ai, cho, in, la, now, on, they, up): A3 không bao giờ tìm riêng các tên này; không cụm nào của dev
+  và test là một trong số đó.
+- Mỗi tên giữ lần khớp tốt nhất. Xếp theo điểm, rồi theo số từ của câu được phủ (dài trước), rồi theo
+  số đích cùng tên (ít trước, như IDF), rồi theo tên; giữ 10 tên.
+- Mỗi dòng hiện tối đa 3 đích theo thứ tự (loại, id): address, class, entity, token. Số đích còn lại
+  ghi là `and N more with this name`. Ví dụ:
+  `-- "USD Coin" ~ "usd coin" (exact): token 0x…, 0x…, 0x…; and 1,393 more with this name`.
+
+Những gì bộ liên kết có mà A3 không có: tiên nghiệm hoạt động (số địa chỉ gọi), gợi ý loại, từ chỉ loại,
+NIL. Với một tên nhiều token cùng mang, các đích hiện ra là các id đầu tiên, không phải token thật;
+mô hình phải dùng quy ước "nhiều địa chỉ gọi nhất" của A2 (`link.token_stats.callers`).
+
+A3 chỉ thay bước **phân giải** (tra cụm ra đích KB), không thay cả bộ liên kết. Qua khối Evidence của A2,
+A3 vẫn nhận từ bộ liên kết:
+- ranh giới và loại của cụm;
+- cột lọc của một tên (token hay địa chỉ);
+- số N và cửa sổ xếp hạng của câu lớp (`<addresses of the top 4 members of "..." by calls ...>`);
+- lỗi cụm của bộ liên kết (m00112: "Ondo" thành thực thể, "SPDR S&P 500 ETF" và "Tokenized" thành tên);
+- các quyết định từ chối (nghĩa không hỗ trợ, thời gian ngoài dữ liệu).
+Luận văn phải nêu A3 là "bỏ bước phân giải, thay bằng truy hồi chuỗi", không phải "không có bộ liên kết".
+
+Kích thước khối: 10 tên × 3 đích. Với 5 đích, 10 prompt dev vượt 7.168 token (tối đa 7.333). Với 3 đích,
+prompt dev dài 6.326–6.856 token (A2: 5.555–5.747), nên lượt hỏi lại còn khoảng 300–800 token cho câu trả
+lời đầu và lời lỗi. Một lượt hỏi lại không đủ chỗ thì không gửi; `generate-sql` ghi `repair_skipped` cho
+câu đó và đếm trong `summary` của file meta. Đích đúng trong số đích hiện ra: 3 đích 138/179, 2 đích
+132/179, 5 đích 143/179 (đo trước khi sửa hư từ và số nhiều).
+
+Độ phủ trên dev hai tháng (179 cụm có đích KB, không tính 12 địa chỉ viết sẵn):
+- đích đúng có trong khối: 178/179. Cụm thiếu duy nhất là tên 7 từ "SPDR S&P 500 ETF (Ondo Tokenized)"
+  của m00112, dài hơn giới hạn 5 từ (bộ liên kết cũng giới hạn 5 từ);
+- đích đúng nằm trong các đích hiện ra: 143/179 (thực thể 50/50, ví 41/41, lớp 28/28, token 24/60). Các
+  token còn lại có tên nhiều token cùng mang.
+
+Giới hạn:
+- Mọi khớp đúng xếp trên mọi khớp mờ, và nhiều từ thường của câu hỏi là tên token ("receive", "top",
+  "October", "many"). Tiêu chí "ít đích trước" đặt tên bị chép nhiều nhất (USDT, ETH, "USD Coin") cuối
+  trong các khớp đúng một từ. Trên dev không đích token nào bị mất vì giới hạn 10 tên, nhưng một câu dài
+  có thể đẩy tên như vậy ra ngoài. Xếp theo tần suất sẽ là một tiên nghiệm, nên không dùng.
+- Thứ tự (loại, id) đặt đích không phải token lên trước. Ở dev, với 4/35 token đúng bị ẩn, mọi dòng chứa
+  token đó đều có đích không phải token chiếm chỗ (tên vừa là thực thể vừa là token). Xếp chỉ theo id thì
+  chỉ hiện thêm 1 token đúng (m00060, Paxos Gold), nên ảnh hưởng nhỏ.
+- File meta của prompt ghi các hằng số, phiên bản rapidfuzz, SHA256 của `FUNCTION_WORDS`, số tên và
+  SHA256 của chỉ mục (`index_sha256`, phủ cả `token_stats` của CSDL).
+
+Phản biện (hai vòng) đã sửa: hư từ ở rìa chặn bí danh nhiều từ đúng ("the mixer", "chợ NFT"), thiếu đưa
+về số ít cho lớp (5/6 cụm thiếu ở dev là "bridges", "L2s"), ghi lượt hỏi lại không đủ chỗ, và ghi đủ dữ
+liệu tái lập vào file meta. Lần chạy dev trước khi sửa bị dừng giữa chừng và không giữ lại.
+
 ## Đọc kết quả
 
 - Chỉ chạy với mô hình giai đoạn 1 (3B Q4_K_M, không LoRA). Bộ điều hợp LoRA được huấn luyện trên
@@ -81,7 +152,8 @@ giá (Deribit, Uphold, StarkNet Token, Gala, cex). Kiểm thử
 
 ## Khoá cấu hình
 
-Khoá lúc 2026-12-22 01:34 (giờ máy, +07), sau khi chạy dev và trước mọi lần chạy trên tập kiểm tra. Hai
+Khoá A1/A2 lúc 2026-12-22 01:34 (giờ máy, +07), sau khi chạy dev và trước mọi lần chạy trên tập kiểm tra.
+Khoá lại lúc 2026-12-23 23:40 khi thêm A3 (việc 12, xem cuối mục này); prompt A1/A2 không đổi. Hai
 lần khoá trước bị huỷ sau phản biện việc 09, đều vì A2 thiếu quy ước của KB:
 - 2026-12-21 23:52: thiếu quy ước token trùng tên; giới hạn 512 token cũng cắt mất câu trả lời đúng của
   A2 (câu SQL lấy thành viên lớp viết theo quy tắc đã dài 370 token; câu lớp cộng token khoảng 547);
@@ -119,11 +191,25 @@ SHA256 của file prompt:
 | `dev.predictions.prompts.kb-tables.jsonl` | `1a905bb72d50fef6aeb4d1d84d33a260de408c1811e2dfeb3ff71b52e57f0970` |
 | `test.predictions.prompts.no-entities.jsonl` | `425be542f6a047e1cb001325ec7faf2b889d83d09b1b1d11c97a333483a8e132` |
 | `test.predictions.prompts.kb-tables.jsonl` | `2a59f87744670a58021e6644ee010df046df681356fa8bde7fb7eb707093df9c` |
+| `dev.predictions.prompts.retrieved.jsonl` | `29ab46722d422be21bf104c2acac49d5def8f0e561ac1360da868afc9f6aba69` |
+| `test.predictions.prompts.retrieved.jsonl` | `313d5e63b89ea3ee4030417c3d14a699899e936ed07d0bc0058babbac2f0fa2e` |
 
 Prompt test được dựng lúc khoá; chưa chạy mô hình nào trên chúng. Prompt A1 không đổi so với lần khoá
 trước (cùng SHA256).
 
-### Kết quả dev (3B, giai đoạn 1; việc 09)
+Khoá lại khi thêm A3 (2026-12-23 23:40):
+- `prompt.py` đổi vì thêm chế độ `retrieved` (SHA256 mới
+  `13cafa856bf3ca20909563b9cc2371060964a79fb2cbba4541eebc3db708fa01`); thêm
+  `src/eth_nl2sql/sql/retrieval.py` (`63ee1229ee69975675e18c6cec33b20dfde8339722442341421d040b84d01749`).
+- `generation.py` chỉ thêm việc ghi `repair_skipped` (lượt hỏi lại không đủ chỗ) và đếm nó trong
+  `summary`; cách sinh không đổi.
+- Prompt A1/A2 dev và test giữ nguyên SHA256 ở bảng trên. Kiểm thử `test_baseline_prompts_are_unchanged`
+  dựng lại prompt A1/A2 dev và so từng bản ghi với file đã lưu.
+- A3 dùng cùng mô hình, máy chủ và tham số sinh như A1/A2 (`--max-tokens 1024`). Tiền tố cố định của A3
+  dev là 5.538 token (khối Candidates nằm sau Schema nên không thuộc tiền tố). Lượt dài nhất trên dev là
+  7.740 token.
+
+### Kết quả dev (3B, giai đoạn 1; việc 09 và 12)
 
 Độ dài (token, `count-prompt-tokens --max-tokens 1024`; giới hạn 7.168), 169 prompt SQL ở dev và 312 ở
 test cho mỗi bản (đường cơ sở không từ chối câu NIL; hệ thống chính có 158 prompt SQL ở dev):
@@ -132,12 +218,14 @@ test cho mỗi bản (đường cơ sở không từ chối câu NIL; hệ thố
 |---|---|---|
 | A1 | 4.260–4.452 | 4.252–4.482 |
 | A2 | 5.555–5.747 | 5.547–5.777 |
+| A3 | 6.326–6.856 | 6.260–6.820 |
 
 | Cấu hình | 177 câu | 161 câu trả lời được |
 |---|---|---|
 | Hệ thống chính | 161 (0,910) | 145 (0,901) |
 | A1 | 33 (0,186) | 25 (0,155) |
 | A2 | 39 (0,220) | 31 (0,193) |
+| A3 | 52 (0,294) | 44 (0,273) |
 
 Các lần chạy trước khi khoá được giữ ở `data/predictions/baseline/dev-history/`:
 - `max-tokens-512/` (giới hạn 512, chưa có hai quy ước mới): A1 33/177, A2 42/177;
@@ -178,3 +266,60 @@ Thời gian trên GTX 1650 (`wall_seconds` trong file meta của lần chạy): 
 câu dev; chấm khoảng 250 s mỗi bản. Ước lượng cho tập kiểm tra (328 câu, 312 prompt SQL): A1 khoảng
 40 phút, A2 khoảng 34 phút, chấm khoảng 8 phút mỗi bản, tổng khoảng 1,5 giờ. Chưa chạy 1,5B (đường cơ sở
 chỉ dùng 3B giai đoạn 1).
+
+### Kết quả dev của A3 (việc 12)
+
+Lần chạy 2026-12-23 22:43, `data/predictions/baseline/dev.predictions.prompts.retrieved.*`; log
+`dev.retrieved.3b.log`. A3 đúng 52/177 (A2: 39). 15 câu A3 đúng mà A2 sai; 2 câu A2 đúng mà A3 sai
+(m00002, m00003: A3 tra `entity_aliases.address`, một cột không có). Theo nhóm (A3 / A2):
+
+| Nhóm | A3 | A2 |
+|---|---|---|
+| thực thể | 12/42 | 9/42 |
+| ví | 6/26 | 0/26 |
+| token | 2/26 | 0/26 |
+| lớp | 0/28 | 0/28 |
+| mơ hồ | 1/15 | 0/15 |
+| không có tên | 23/24 | 22/24 |
+| không hỗ trợ | 8/8 | 8/8 |
+| NIL | 0/8 | 0/8 |
+
+Tên mà nhiều token cùng mang (bước 5 của việc 12): 54 cụm token của dev có tên dùng chung, tức tên chuẩn
+hoá ứng với từ 2 địa chỉ trở lên trong `tokens_by_norm` (2 đến 1.832 token mỗi tên; "Tether USD" có
+1.832). Bộ liên kết chọn đúng token 52/54 nhờ tiên nghiệm; hệ thống chính đúng 42/54 câu. A2 đúng 0/54 và
+A3 đúng 1/54 (m00074). Không câu nào của A2 hay A3 dùng `token_stats.callers` như quy ước "nhiều địa chỉ gọi
+nhất" đã nêu trong quy tắc. Trong 54 câu này, 23 truy vấn A3 chép địa chỉ từ khối Candidates, 7 truy vấn có
+địa chỉ token đúng và 1 truy vấn đúng kết quả. Trên cả 169 câu SQL, A3 chép địa chỉ từ khối Candidates vào
+45 truy vấn, 25 truy vấn có địa chỉ đúng của đáp án (token, ví hay địa chỉ của thực thể), 9 truy vấn đúng.
+
+Kết luận, với mô hình 3B: tìm thấy tên không phải chỗ nghẽn (178/179 đích đúng có trong khối; thực thể
+50/50 và lớp 28/28 hiện ra, nhưng chỉ 12/42 câu thực thể và 0/28 câu lớp đúng). Phần bộ liên kết đóng góp
+gồm (a) chọn đích giữa các tên dùng chung (token: 52/54 so với 1/54) và (b) đưa sẵn tập địa chỉ (cây thực
+thể, thành viên lớp) qua `{E1}` để mô hình không phải tự viết truy vấn tra KB. Ngoài nhóm token, (b) là
+phần lớn hơn: lỗi hàng đầu của A2 và A3 là cột bịa trên bảng `link.*`.
+
+Rà lỗi (đọc hết các lỗi thực thi, so các câu A2/A3 lệch nhau): không có lỗi đường ống. 80 câu lỗi thực
+thi đều do mô hình:
+- cột không có: `address` 36 câu (thường tra `entity_aliases.address`; A2 cũng có 29 lỗi kiểu này, nên
+  không do định dạng khối Candidates), `decimals` 12, `entity_id` 10, `block_timestamp` 6, `address_norm`
+  3, mỗi loại 1 câu: `canonical_id`, `value`, `amount`, `classes`, `name_en`;
+- 3 câu dùng `link.token_stats.calls` trong `ORDER BY` mà không nối bảng;
+- 2 câu đặt hàm gộp trong `WHERE`, 2 câu gọi bảng `tokens`/`tokens_latest` không có, 1 câu
+  `power(BIGINT, VARCHAR)`.
+Ngoài 80 câu đó: 2 câu SQLGlot không đọc được (câu trả lời lặp tới 1.024 token: m00105 lặp 'GRT', m00109
+lặp truy vấn con), 1 câu quá thời gian. 3 câu bỏ lượt hỏi lại vì không đủ chỗ
+(m00099, m00105, m00109: lượt hỏi lại cần 7.408–7.561 token + 1.024); `summary.repair_skipped` = 3. Đây là
+bất lợi riêng của A3: cả ba câu đều là câu lớp có câu trả lời đầu chạm giới hạn 1.024 token, và với prompt dài
+như A2 (khoảng 5.700 token) thì lượt hỏi lại vừa. Ảnh hưởng lên EX gần như bằng 0 (câu lớp 0/28 ở cả A2 và
+A3; lượt hỏi lại của A3 chỉ chạy được 4/84).
+Câu lớp vẫn 0/28: mô hình tìm đúng mã lớp (lớp hiện ra ở cả 28 câu) nhưng không viết được truy vấn gộp
+thành viên theo quy ước.
+
+Log của llama-server: `server-3b.dev-retrieved.log` chứa cả lần chạy trước khi sửa theo phản biện (bị
+dừng giữa chừng) và lần chạy này: 541 lượt sinh của cả hai lần, không lượt nào bị cắt ngữ cảnh. Lần chạy này có 253 lượt
+(169 lượt đầu, 84 lượt hỏi lại).
+
+Thời gian: sinh A3 2.479 s cho 177 câu dev (14,3 s mỗi câu, A2 6,2 s), chủ yếu vì phần prompt
+không nằm trong bộ nhớ đệm dài hơn: trung bình mỗi lượt 696 token phải tính so với 120 ở A2 (prompt A3 dài
+hơn A2 804–1.228 token). Câu trả lời chỉ dài hơn khoảng 11% (157 so với 142 token mỗi lượt). Ước lượng tập kiểm tra: A3 khoảng 75 phút; cả
+ba bản kể cả chấm khoảng 3 giờ.

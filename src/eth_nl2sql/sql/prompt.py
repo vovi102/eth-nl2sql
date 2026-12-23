@@ -12,6 +12,9 @@ The input is a record in the format of linking-labels.md, from the linker or fro
   instead of {E1} and its description, and a NIL name as a name like the others; A2 also gives
   the knowledge-base tables (`load_kb_schema`) and their conventions, for the model to look the
   names up itself.
+- `entities="retrieved"` (baseline A3): A2 and a Candidates block of knowledge-base names that
+  look like words of the question, by string match alone (`sql.retrieval`, CodeS-style): no
+  activity prior, no type hint, no NIL.
 
 A record with an unsupported sense, or (when entities are linked) a NIL mention, gets no prompt:
 the pipeline answers that the data cannot tell, or that it does not know the name
@@ -38,9 +41,10 @@ from eth_nl2sql.linking.linker import (
     substitute_placeholders,
 )
 from eth_nl2sql.linking.time_expr import fold
+from eth_nl2sql.sql.retrieval import Retriever
 
 SCHEMA_MODES = ("full", "linked")
-ENTITY_MODES = ("linked", "none", "kb-tables")
+ENTITY_MODES = ("linked", "none", "kb-tables", "retrieved")
 ADDRESS_MENTIONS = ("entity", "address", "class", "literal_address")
 NO_TOKEN_DECIMALS = "<decimals of the token>"  # baselines: a token sense without a token mention
 NIL_NAME = "nil_name"  # a NIL mention as the baselines see it (`_names_unlinked`)
@@ -123,6 +127,17 @@ BASELINE_RULES = {
         "'x' = ANY(classes) on the list columns of the knowledge-base tables.",
     },
 }
+# A3: the rules of A2, and the candidates of string-match retrieval (`sql.retrieval`).
+CANDIDATES_RULE = (
+    "- The candidates list names of the knowledge base that look like words of the question, "
+    "found by string match alone: a candidate may be wrong and a name may be missing; check "
+    "them in the knowledge-base tables."
+)
+BASELINE_RULES["retrieved"] = BASELINE_RULES["kb-tables"] | {
+    NAMES_RULE: BASELINE_RULES["kb-tables"][NAMES_RULE] + "\n" + CANDIDATES_RULE
+}
+NO_CANDIDATES = "-- No name of the knowledge base looks like a word of the question."
+KB_MODES = ("kb-tables", "retrieved")  # the modes that give the knowledge-base tables
 
 
 def system_prompt(period: str, entities: str = "linked") -> str:
@@ -343,11 +358,16 @@ class PromptOptions:
 
 class PromptBuilder:
     def __init__(
-        self, linker: EntityLinker, schema: Schema, kb_schema: Schema | None = None
+        self,
+        linker: EntityLinker,
+        schema: Schema,
+        kb_schema: Schema | None = None,
+        retriever: Retriever | None = None,
     ) -> None:
         self.linker = linker
         self.schema = schema
-        self.kb_schema = kb_schema  # baseline A2 (entities="kb-tables")
+        self.kb_schema = kb_schema  # baselines A2 and A3 (entities="kb-tables", "retrieved")
+        self.retriever = retriever  # baseline A3
         res = linker.resources
         self.period = res.data_window.label  # "September 2026", "September–October 2026"
         self.address_names = {
@@ -371,10 +391,14 @@ class PromptBuilder:
         if options.evidence and options.placeholders and linked:
             system += "\n" + PLACEHOLDER_RULE
         schema = self.schema.ddl(tables)
-        if options.entities == "kb-tables":
+        if options.entities in KB_MODES:
             if self.kb_schema is None:
-                raise ValueError('entities="kb-tables" needs the PromptBuilder\'s kb_schema')
+                raise ValueError(
+                    f"entities={options.entities!r} needs the PromptBuilder's kb_schema"
+                )
             schema += "\n\n" + self.kb_schema.ddl(list(self.kb_schema.tables))
+        if options.entities == "retrieved" and self.retriever is None:
+            raise ValueError('entities="retrieved" needs the PromptBuilder\'s retriever')
         parts = [f"### Schema\n{schema}"]
         if options.evidence:
             evidence = "\n".join(self.evidence(record, linked=linked))
@@ -382,6 +406,9 @@ class PromptBuilder:
                 addresses = self.linker.placeholder_addresses(record)
                 evidence = substitute_placeholders(evidence, addresses)
             parts.append(f"### Evidence\n{evidence}")
+        if options.entities == "retrieved":
+            lines = self.retriever.block(record["question"]) or [NO_CANDIDATES]
+            parts.append("### Candidates\n" + "\n".join(lines))
         parts.append(f"### Question\n{record['question']}")
         user = "\n\n".join(parts)
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]

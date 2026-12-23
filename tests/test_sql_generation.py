@@ -180,6 +180,17 @@ def test_a_prompt_longer_than_the_context_is_skipped(case, linker: EntityLinker)
     assert client.calls == []
 
 
+def test_a_repair_without_room_is_counted(case, linker: EntityLinker) -> None:
+    prompt, record, runner = case
+    n_ctx = len(FakeClient([]).prompt_token_ids(prompt["messages"])) + 64 + 1  # room for one reply
+    client = FakeClient([WRONG, RIGHT], n_ctx=n_ctx)
+    out = generate_one(prompt, client, runner, linker.placeholder_addresses(record), n_ctx=n_ctx)
+    assert [a["error_kind"] for a in out["attempts"]] == ["execution"]
+    assert out["repair_skipped"].startswith("context:") and "skipped" not in out
+    stats = summary([out])
+    assert stats["repair_skipped"] == 1 and stats["skipped"] == 0 and stats["repaired"] == 0
+
+
 def test_generate_takes_the_addresses_of_the_linking_record(case, linker: EntityLinker) -> None:
     prompt, record, runner = case
     nil = {"question_id": "q2", "decision": "nil", "answer": "..."}
@@ -188,7 +199,7 @@ def test_generate_takes_the_addresses_of_the_linking_record(case, linker: Entity
     assert [p["question_id"] for p in out] == ["q1", "q2"]
     stats = summary(out)
     assert stats["decisions"] == {"sql": 1, "nil": 1}
-    assert stats["repaired"] == 1 and stats["repair_ran"] == 1
+    assert stats["repaired"] == 1 and stats["repair_ran"] == 1 and stats["repair_skipped"] == 0
     assert stats["first_attempt"] == {"execution": 1} and stats["final"] == {"ran": 1}
 
 

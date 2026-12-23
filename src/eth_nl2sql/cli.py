@@ -33,6 +33,7 @@ from eth_nl2sql.linking.evaluation import (
 )
 from eth_nl2sql.linking.linker import CLASS_RANKS, EntityLinker
 from eth_nl2sql.linking.resources import load_resources
+from eth_nl2sql.sql import retrieval
 from eth_nl2sql.sql.evaluation import (
     GoldError,
     gold_as_predictions,
@@ -57,12 +58,14 @@ from eth_nl2sql.sql.generation import (
 )
 from eth_nl2sql.sql.prompt import (
     ENTITY_MODES,
+    KB_MODES,
     SCHEMA_MODES,
     PromptBuilder,
     PromptOptions,
     load_kb_schema,
     load_schema,
 )
+from eth_nl2sql.sql.retrieval import Retriever
 
 DEFAULT_DB = paths.DB
 DEFAULT_MONTH_DIR = paths.RAW_MONTH_DIR
@@ -179,7 +182,8 @@ def _prompt_options(args: argparse.Namespace) -> tuple[PromptOptions, str]:
     tags = [t for t, on in (("no-evidence", args.no_evidence), ("literal", args.literal),
                             ("linked-schema", args.schema == "linked"),
                             ("no-entities", args.entities == "none"),
-                            ("kb-tables", args.entities == "kb-tables")) if on]  # fmt: skip
+                            ("kb-tables", args.entities == "kb-tables"),
+                            ("retrieved", args.entities == "retrieved")) if on]  # fmt: skip
     return options, ".".join(["prompts", *tags])
 
 
@@ -191,8 +195,9 @@ def _build_prompts(args: argparse.Namespace) -> int:
         load_resources(args.db, args.knowledge_base_dir, memory_limit=args.memory_limit),
         class_rank=args.class_rank,
     )
-    kb_schema = load_kb_schema(args.db) if options.entities == "kb-tables" else None
-    builder = PromptBuilder(linker, load_schema(args.db), kb_schema)
+    kb_schema = load_kb_schema(args.db) if options.entities in KB_MODES else None
+    retriever = Retriever(linker.resources) if options.entities == "retrieved" else None
+    builder = PromptBuilder(linker, load_schema(args.db), kb_schema, retriever)
     prompts = [builder.build(r, options) for r in records]
     out = args.output or DEFAULT_PROMPTS_DIR / f"{args.input.stem}.{tag}.jsonl"
     write_records(out, prompts)
@@ -204,6 +209,8 @@ def _build_prompts(args: argparse.Namespace) -> int:
             args.knowledge_base_dir, args.property_senses_dir
         ),
     }
+    if retriever is not None:
+        meta["retrieval"] = retrieval.settings(retriever)
     out.with_name(out.name + ".meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     decisions = Counter(p["decision"] for p in prompts)
     chars = sorted(p["chars"] for p in prompts if p["decision"] == "sql")
@@ -340,6 +347,8 @@ def _generate_sql(args: argparse.Namespace) -> int:
         kinds = [a["error_kind"] or "ran" for a in p["attempts"]]
         seconds = sum(a["seconds"] for a in p["attempts"])
         detail = p.get("skipped") or (f"{' -> '.join(kinds)} ({seconds:.1f} s)" if kinds else "")
+        if "repair_skipped" in p:
+            detail += f"; repair skipped, {p['repair_skipped']}"
         print(f"  [{i}/{len(prompts)}] {p['question_id']} {p['decision']} {detail}", flush=True)
 
     started = time.time()
@@ -617,7 +626,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--schema", choices=SCHEMA_MODES, default="full", help="B6 (default: full)")
     p.add_argument(
         "--entities", choices=ENTITY_MODES, default="linked",
-        help="baselines without entity linking: none (A1), kb-tables (A2); default: linked",
+        help="baselines without entity linking: none (A1), kb-tables (A2), retrieved (A3); "
+        "default: linked",
     )  # fmt: skip
 
     p = sub.add_parser(

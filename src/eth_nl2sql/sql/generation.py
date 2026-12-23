@@ -20,7 +20,8 @@ file shares (`prime`), so each question starts from the same state whatever runs
 
 The output line is {question_id, decision, sql, attempts}: `sql` is the last attempt's SQL,
 still with placeholders, the format `evaluate-sql` reads. A prompt longer than the context of
-the server is not sent (decision 7 of proposed-method.md §9): its line has `skipped`.
+the server is not sent (decision 7 of proposed-method.md §9): its line has `skipped`. A repair
+that would not fit is not sent either: the line keeps its first attempt and has `repair_skipped`.
 
 The client is apart from the loop, so that phase 2 (LoRA) runs through the same code with
 another server: anything that speaks the OpenAI chat API. A LoRA adapter is loaded by
@@ -351,8 +352,8 @@ def generate_one(
     for _ in range(max_attempts):
         fits, tokens = _fits(client, messages, n_ctx)
         if not fits:
-            if not out["attempts"]:
-                out["skipped"] = f"context: {tokens} prompt tokens + {client.max_tokens} > {n_ctx}"
+            reason = f"context: {tokens} prompt tokens + {client.max_tokens} > {n_ctx}"
+            out["repair_skipped" if out["attempts"] else "skipped"] = reason
             break
         if prefix and not out["attempts"]:
             client.prime(prefix)
@@ -437,6 +438,7 @@ def summary(predictions: list[dict]) -> dict:
         "skipped": sum("skipped" in p for p in predictions),
         "asked": len(asked),
         "repaired": sum(len(p["attempts"]) > 1 for p in asked),
+        "repair_skipped": sum("repair_skipped" in p for p in asked),  # no room for the repair
         "repair_ran": sum(
             len(p["attempts"]) > 1 and p["attempts"][-1]["error_kind"] is None for p in asked
         ),

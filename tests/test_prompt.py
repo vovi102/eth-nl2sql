@@ -702,3 +702,20 @@ def test_default_prompts_are_unchanged() -> None:
     builder = PromptBuilder(linker, load_schema(REAL_MULTI_DB))
     built = [builder.build(json.loads(x)) for x in linking.read_text().splitlines()]
     assert built == [json.loads(x) for x in stored.read_text().splitlines()]
+
+
+@pytest.mark.skipif(
+    not (REAL_MULTI_DB.is_file() and DEV_MULTI.is_file()), reason="needs the two-month data"
+)
+@pytest.mark.parametrize("entities, tag", [("none", "no-entities"), ("kb-tables", "kb-tables")])
+def test_baseline_prompts_are_unchanged(entities: str, tag: str) -> None:
+    """The A1 and A2 prompts of the two-month dev set are still those of the locked run."""
+    stored = (
+        Path(__file__).parent.parent / f"data/prompts-multi/dev.predictions.prompts.{tag}.jsonl"
+    )
+    linking = Path(__file__).parent.parent / "data/linking-multi/dev.predictions.jsonl"
+    linker = EntityLinker(load_resources(REAL_MULTI_DB, REAL_KNOWLEDGE_BASE), class_rank="question")
+    builder = PromptBuilder(linker, load_schema(REAL_MULTI_DB), load_kb_schema(REAL_MULTI_DB))
+    options = PromptOptions(entities=entities)
+    built = [builder.build(json.loads(x), options) for x in linking.read_text().splitlines()]
+    assert built == [json.loads(x) for x in stored.read_text().splitlines()]
