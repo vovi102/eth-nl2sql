@@ -522,6 +522,8 @@ def test_a2_gives_the_knowledge_base_tables(db: Path, builder: PromptBuilder) ->
     assert "schema prefix (link.entity_aliases)" in system
     assert "link.entity_aliases.alias_norm" in system
     assert "canonical_id is the entity or an entity under it" in system
+    assert "the one with the most callers (link.token_stats.callers)" in system
+    assert "In a from_address or to_address filter a name names an entity or a wallet" in system
     assert "climbing parent by parent while the parent has the class too" in system
     assert "whose own row (entity_id = canonical_id) has kind 'group'" in system
     assert "'x' = ANY(classes)" in system
@@ -608,6 +610,14 @@ WITH RECURSIVE e AS (
 tree(id) AS (SELECT $id UNION SELECT e.id FROM e JOIN tree ON e.parent = tree.id)
 SELECT DISTINCT address FROM link.entity_addresses
 WHERE canonical_id IN (SELECT id FROM tree) ORDER BY 1"""
+ENTITY_NAME_SQL = """
+SELECT target_id FROM link.entity_aliases WHERE alias_norm = $name AND target_type = 'entity'"""
+WALLET_SQL = """
+SELECT target_id FROM link.entity_aliases WHERE alias_norm = $name AND target_type = 'address'"""
+TOKEN_SQL = """
+SELECT a.target_id FROM link.entity_aliases a JOIN link.token_stats s ON s.address = a.target_id
+WHERE a.alias_norm = $name AND a.target_type = 'token'
+ORDER BY s.callers DESC LIMIT 1"""
 CLASS_SQL = """
 WITH RECURSIVE e AS (
   SELECT c.canonical_id AS id, p.canonical_id AS parent
@@ -641,8 +651,10 @@ SELECT DISTINCT address FROM members WHERE member IN (SELECT member FROM ranked)
     not (REAL_MULTI_DB.is_file() and DEV_MULTI.is_file()), reason="needs the two-month data"
 )
 def test_the_a2_conventions_give_the_gold_addresses() -> None:
-    """SQL that follows the A2 rules gives addresses_of and class_members for every entity and
-    class of the two-month dev gold: the rules say all a right lookup needs."""
+    """SQL that follows the A2 rules gives the gold targets of every entity (from its name to
+    addresses_of), class (class_members, from the class id: the question writes "top 3 bridges",
+    which the model has to read as the class), token and named wallet (from the name) of the
+    two-month dev gold: the rules say all a right lookup needs."""
     linker = EntityLinker(load_resources(REAL_MULTI_DB, REAL_KNOWLEDGE_BASE))
     data = linker.resources.data_window
     checked = 0
@@ -650,7 +662,11 @@ def test_the_a2_conventions_give_the_gold_addresses() -> None:
         for line in DEV_MULTI.read_text(encoding="utf-8").splitlines():
             gold = json.loads(line)
             for m in gold["mentions"]:
-                if m["type"] == "entity":
+                if m["type"] == "entity":  # an address filter: the entity row of the name
+                    name = {"name": normalize_alias(m["text"])}
+                    assert [i for (i,) in runner.con.execute(ENTITY_NAME_SQL, name).fetchall()] == [
+                        m["target"]
+                    ], (gold["question_id"], m["text"])
                     sql, want = ENTITY_SQL, linker.resources.addresses_of(m["target"])
                     params = {"id": m["target"]}
                 elif m["type"] == "class":
@@ -661,12 +677,18 @@ def test_the_a2_conventions_give_the_gold_addresses() -> None:
                     sql = CLASS_SQL
                     params = {"class": m["target"], "n": m["top_n"], "start": str(start),
                               "end": str(end)}  # fmt: skip
+                elif m["type"] == "token":
+                    sql, want = TOKEN_SQL, [m["target"]]
+                    params = {"name": normalize_alias(m["text"])}
+                elif m["type"] == "address":
+                    sql, want = WALLET_SQL, [m["target"]]
+                    params = {"name": normalize_alias(m["text"])}
                 else:
                     continue
                 got = [a for (a,) in runner.con.execute(sql, params).fetchall()]
                 assert got == want, (gold["question_id"], m["target"])
                 checked += 1
-    assert checked >= 70
+    assert checked >= 170  # dev: 78 entities and classes, 60 tokens, 41 wallets
 
 
 @pytest.mark.skipif(

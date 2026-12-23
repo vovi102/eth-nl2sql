@@ -105,7 +105,10 @@ BASELINE_RULES = {
         "their schema prefix (link.entity_aliases), the other tables without one.",
         NAMES_RULE: NAMES_AS_TEXT + " in the knowledge-base tables. Match the name against "
         "link.entity_aliases.alias_norm (lower case, without accents, đ as d, punctuation as "
-        "spaces); target_type and target_id say what it names.\n"
+        "spaces); target_type and target_id say what it names. A name that several tokens share "
+        "names the one with the most callers (link.token_stats.callers). In a from_address "
+        "or to_address filter a name names an entity or a wallet; in a token_address filter, "
+        "a token.\n"
         "- The addresses of an entity (a canonical_id): the link.entity_addresses rows whose "
         "canonical_id is the entity or an entity under it, recursively (link.entities.parent_id "
         "is the entity_id of the parent; go on from that row's canonical_id).\n"
