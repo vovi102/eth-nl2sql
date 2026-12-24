@@ -1,0 +1,20 @@
+{
+ "cau_hoi.jsonl": "b7e89e997d50cf93d87e55d5f5fa54f0e88aaa480c309f2fda80ad95df810230",
+ "chay.py": "81e1c835f40c233500f86fd482a86e43fde203d15d24fa7c7d5b6a0b0ed0e00f",
+ "chung.py": "7361853394283474e3e8074d884cf54ce8cd16ae63c120ef3376ad4915db4eba",
+ "docs": "d2bd79eeca61f7e78c88123bd80ed665624d17f4fb83a1d1d8c50fa06c29e6bf",
+ "src/eth_nl2sql": "cbd1fc4422ab6bb6853217c3519d248881aa84a5f4d63adb77c9f8a763389425",
+ "uv.lock": "7422f1b3b636e0139d05b4bab3b69a92f485043c9f71339546878bc34b879d0e",
+ "knowledge_base": {
+  "data/entity_knowledge_base/entity_classes.csv": "f9cf799365ecbda77f51e96b5dddff021a8bfba1faee96c75c29fe21b301301e",
+  "data/entity_knowledge_base/entities.csv": "5e478abf412926164c80ce5a3ce3b1be4c7f44e29a050a7d6ddaf2ce1029e526",
+  "data/entity_knowledge_base/entity_addresses.csv": "60038c74be60a7ff7113b891c1791095f17f4a51a297a1d5fa7fdd02898ff91a",
+  "data/entity_knowledge_base/entity_aliases.csv": "f27579fc7ca7200e200bfe7dc71d8cbccac7e450a613fee1f826458c56dcacb4",
+  "data/schema/property_senses.csv": "a4cbea1cd16df35226671bcbfa3228fdd388761b5d07c09d3cb443a826908f93",
+  "data/schema/property_phrases.csv": "d5a59a2127c27700e13d6f806a2150e013752d6f01cd5aa37fab1a8bd8f3f14a"
+ },
+ "database": "09ae8d2639588e57d75590d9acd805eabed3e6f530c15d938ab913aa4079658a",
+ "llama-server": "56fcae361e7250ef578ea2b373ad17f96506db60f0b781872a814bf37ba551c9",
+ "model": "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7",
+ "adapter": "6d306b470b72cdf0b959a1502ec1056d1c5500e0ea20369ba82b158e4c5af396"
+}

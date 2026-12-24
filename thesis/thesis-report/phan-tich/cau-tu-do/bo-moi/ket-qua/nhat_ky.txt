@@ -1,0 +1,4 @@
+2026-12-24T23:07:48 bắt đầu, khoá 8c76483867a3f2148eb3f4945ecb343ca2cd9057f249525dfc31464530aa3dc9, đã xong trước đó: []
+2026-12-24T23:19:43 dừng ở bước kiểm máy của 3b-lora, trước khi có câu mới nào: truy vấn của m00060 quá 30 s vì đọc đĩa nguội (câu trả lời đầu giống hệt lần chạy trước; chạy lại truy vấn: 18,7 s, 3,6 s, 1,9 s). Chạy tiếp 3b-lora; 3b đã xong, không chạy lại.
+2026-12-24T23:20:14 bắt đầu, khoá 8c76483867a3f2148eb3f4945ecb343ca2cd9057f249525dfc31464530aa3dc9, đã xong trước đó: ['3b']
+2026-12-24T23:37:45 3b-lora xong lúc 23:24. Lần gọi chấm đầu bị ngắt vì máy khởi động lại, chưa ghi điểm nào. Chạy kiem moi để làm nóng bộ đệm đĩa rồi chấm.
