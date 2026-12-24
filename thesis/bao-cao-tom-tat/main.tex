@@ -13,6 +13,7 @@
 \usetikzlibrary{positioning, arrows.meta, fit, calc}
 \usepackage[font=small, labelfont=bf]{caption}
 \usepackage{float}
+\usepackage{placeins}
 \usepackage{xurl}
 \usepackage{parskip}
 \usepackage{setspace}
@@ -52,39 +53,64 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Báo cáo tóm tắt đồ án}
+\fancyhead[L]{\small Báo cáo tóm tắt kỹ thuật}
 \fancyhead[R]{\small Truy vấn dữ liệu Ethereum bằng ngôn ngữ tự nhiên}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{15pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.85}
 
 \begin{document}
 
 \begin{center}
-  {\Large\bfseries Báo cáo tóm tắt đồ án\par}
+  {\Large\bfseries Báo cáo tóm tắt kỹ thuật\par}
   \vspace{4pt}
   {\large\bfseries Truy vấn dữ liệu Ethereum bằng ngôn ngữ tự nhiên\\ kết hợp liên kết thực thể và mô hình ngôn ngữ nhỏ\par}
   \vspace{4pt}
   {\itshape Natural Language Querying of Ethereum Data\\ with Entity Linking and Small Language Models\par}
   \vspace{8pt}
-  Ngày: 15/12/2026
+  Ngày: 25/12/2026 (thay bản ngày 15/12/2026)
 \end{center}
 
-\noindent\textbf{Tài liệu kèm theo:} luận văn 111 trang; mã nguồn công khai tại
-\url{https://github.com/vovi102/eth-nl2sql}. Các chú thích dạng \lv{mục 3.4} trỏ tới mục và bảng của quyển
-luận văn.
+\noindent\textbf{Tài liệu kèm theo:} luận văn 111 trang; mã nguồn công khai tại\\
+\url{https://github.com/vovi102/eth-nl2sql}
+
+Các chú thích dạng \lv{mục 3.4} trỏ tới mục và bảng của luận văn. Luận văn \textbf{chưa được cập nhật}: chưa có kết quả ở
+mục~\ref{sec:duong-co-so} và mục~\ref{sec:tu-do}, và vẫn giữ phát biểu cũ ở kết luận 2 và 3 dưới đây. Chỗ nào hai tài liệu khác nhau, xin thầy theo
+báo cáo này.
 
 \vspace{6pt}
 \noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule}{
 \textbf{Tóm tắt.} Đồ án xây dựng một hệ thống trả lời câu hỏi tiếng Việt và tiếng Anh về dữ liệu Ethereum bằng
 cách sinh câu SQL, chạy hoàn toàn trên một máy có GPU 4~GB. Khó khăn chính là câu hỏi nhắc tới \emph{tên}
-(Tornado Cash, USDT, ``các DEX lớn'') trong khi cơ sở dữ liệu chỉ lưu \emph{địa chỉ}. Em giải quyết bằng một bộ
-liên kết thực thể dựa trên cơ sở tri thức (KB) đã duyệt, không dùng mô hình ngôn ngữ, và đưa kết quả vào prompt
-dưới dạng khối gợi ý có \emph{ký hiệu giữ chỗ} \code{\{E1\}} thay cho danh sách địa chỉ. Mô hình sinh SQL là
-Qwen2.5-Coder 1,5B và 3B, dùng ở hai giai đoạn: chỉ prompting, rồi tinh chỉnh LoRA. Trên tập kiểm tra 328 câu,
-mô hình 3B đúng 0,768 ở giai đoạn 1 và 0,814 sau LoRA; mô hình 1,5B tăng từ 0,613 lên 0,808. Bỏ khối gợi ý, 3B
-chỉ còn đúng 0,015. LoRA chỉ giúp ở các mẫu câu hỏi gần dữ liệu huấn luyện; ở 4 mẫu cần khung SQL chưa gặp, cả
-hai mô hình sau tinh chỉnh đều đúng 0 câu.}}
+(Tornado Cash, USDT, ``các DEX lớn'') trong khi cơ sở dữ liệu (CSDL) chỉ lưu \emph{địa chỉ}. Một bộ liên kết thực thể
+dựa trên cơ sở tri thức (KB) đã duyệt tra tên ra địa chỉ, rồi đưa kết quả vào prompt dưới dạng khối gợi ý có
+\emph{ký hiệu giữ chỗ} \code{\{E1\}}. Mô hình sinh SQL là Qwen2.5-Coder 1,5B và 3B, trước và sau tinh chỉnh LoRA.
+
+Trên 328 câu kiểm tra sinh từ mẫu câu hỏi, với dữ liệu hai tháng, tỉ lệ trả lời đúng là 0,771 với 3B và 0,808 với 3B + LoRA. Nếu bỏ bước
+tra tên ra địa chỉ và để mô hình tự tra trong KB, tỉ lệ đúng của 3B trên 296 câu trả lời được giảm từ 0,747 xuống 0,213. Với \textbf{câu hỏi viết tự do},
+không sinh từ mẫu, 3B + LoRA chỉ đúng \textbf{4/28 câu}: hệ thống mới dùng được cho những cách hỏi mà bộ quy tắc đã biết.}}
+
+\subsection*{Bốn kết luận thay đổi so với bản 15/12}
+
+\begin{enumerate}
+  \item \textbf{Đã có đường cơ sở.} Bản trước chỉ so với cấu hình bỏ toàn bộ khối gợi ý, có tỉ lệ đúng 0,015. Con số đó không đo riêng được liên kết
+        thực thể, vì khối gợi ý còn mang cả quy ước tính toán. Nay có ba đường cơ sở đo riêng bước tra tên (mục~\ref{sec:duong-co-so}).
+  \item \textbf{Mức tăng chung của 3B nhờ LoRA không có ý nghĩa thống kê.} Bản trước ghi $p = 0{,}024$ trên dữ liệu tháng 9 và đã lưu ý là chưa vững. Phép
+        tính đó coi 328 câu là độc lập, trong khi chúng sinh từ 26 mẫu. Tính theo mẫu, $p = 0{,}31$ trên tháng 9 và $0{,}41$ trên hai tháng ($0{,}09$ nếu bỏ 15 câu
+        có lỗi khối gợi ý, mục~\ref{sec:han-che}). Mức tăng của 1,5B vẫn vững.
+  \item \textbf{Chưa đủ bằng chứng rằng ký hiệu giữ chỗ cho tỉ lệ đúng cao hơn chép thẳng địa chỉ.} $p = 0{,}0039$ tính theo câu, nhưng $0{,}17$ tính theo mẫu.
+        Lý do chính để dùng nó nay là độ dài prompt.
+  \item \textbf{Kết quả với câu viết tự do thấp hơn nhiều.} Bản trước ghi 26/38, tức 17/26 nếu chỉ tính câu trả lời được. Trên bộ câu mới, con số là 4/28. Chênh lệch
+        gồm cả việc hệ thống đã được sửa theo bộ cũ lẫn khả năng bộ mới khó hơn (mục~\ref{sec:tu-do}). Em cũng xin đính chính: bản trước gọi 38 câu cũ là câu tự viết,
+        nhưng chúng do một mô hình ngôn ngữ lớn soạn.
+\end{enumerate}
+
+Ngoài ra, số chính của báo cáo này tính trên dữ liệu hai tháng 9--10/2026. Bản trước và luận văn lấy tháng 9 làm số chính; số tháng 9 vẫn có ở
+Bảng~\ref{tab:main} để đối chiếu.
 
 %======================================================================
 \section{Bài toán và khoảng trống nghiên cứu}
@@ -95,8 +121,7 @@ Câu hỏi ``Tornado Cash nhận bao nhiêu ETH trong tuần đầu tháng 9?'' 
 tên sàn hay tên giao thức. Nếu danh sách địa chỉ thiếu hoặc sai, SQL vẫn chạy và trả một con số sai mà người
 hỏi không nhận ra.
 
-Dữ liệu blockchain có bốn đặc thù làm các kỹ thuật Text-to-SQL thông thường không áp dụng được
-\lv{Bảng 3.1}:
+Dữ liệu blockchain có bốn đặc thù làm các kỹ thuật Text-to-SQL thông thường khó áp dụng \lv{Bảng 3.1}:
 
 \begin{enumerate}
   \item \textbf{Một thực thể có nhiều địa chỉ:} Tornado.Cash có 63 địa chỉ; năm DEX lớn nhất có 4.608 địa chỉ.
@@ -108,30 +133,36 @@ Dữ liệu blockchain có bốn đặc thù làm các kỹ thuật Text-to-SQL 
         USDT là lượng token chuyển.
 \end{enumerate}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Các hướng nghiên cứu đã khảo sát so với ba yêu cầu của bài toán \lv{Bảng 2.1}}
+\caption{Các hướng nghiên cứu đã khảo sát so với ba yêu cầu của bài toán (đã sửa so với Bảng 2.1 của luận văn)}
 \label{tab:gap}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.0cm}LL>{\raggedright\arraybackslash}p{1.5cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}LL>{\raggedright\arraybackslash}p{1.6cm}}
 \toprule
-Hướng & Ví dụ & Tìm được tên không có trong CSDL & Mô hình nhỏ chạy cục bộ & Câu hỏi Việt, Anh \\
+Hướng & Ví dụ & Tìm được tên không có trong CSDL & Mô hình nhỏ chạy cục bộ & Câu hỏi tiếng Việt \\
 \midrule
-Prompting nhiều bước & DIN-SQL, CHESS, CHASE-SQL & Không & Không: LLM mạnh, nhiều lượt gọi & Không \\
-Liên kết giá trị & ValueNet, CodeS & Không: giả định giá trị có trong CSDL & Một phần & Không \\
-Mô hình mở tinh chỉnh & OmniSQL, SLM-SQL & Không & Một phần: 7B, hoặc 1,5B với 64 lần sinh & Không \\
-Liên kết thực thể & BLINK, ReFinED & Có, nhưng cho văn bản, không sinh SQL & Cần huấn luyện mô hình riêng & Không \\
-Bộ đánh giá có crypto & Spider 2.0 Lite & Gần như không kiểm tra: 27/547 bài crypto, địa chỉ thường cho sẵn & -- & Không \\
+Prompting nhiều bước & DIN-SQL, MAC-SQL, CHESS, CHASE-SQL & Không & Một phần: MAC-SQL có bản 7B; bản mở của CHESS dùng mô
+hình 70B & Chưa đánh giá \\
+Liên kết giá trị & ValueNet, CodeS & Không: giả định giá trị có trong CSDL & Một phần: có CodeS 1B và 3B, cần 10--13~GB GPU ở 16 bit &
+Chưa đánh giá \\
+Mô hình mở tinh chỉnh & OmniSQL, SLM-SQL, XiYanSQL-QwenCoder & Không & Một phần: đã có bản 1--3B, nhưng cần hơn 4~GB ở 16 bit hoặc nhiều lần sinh & Chưa đánh
+giá \\
+Text-to-SQL tiếng Việt & ViText2SQL & Không & -- & Có, chỉ tiếng Việt \\
+Liên kết thực thể & BLINK, ReFinED & Có, nhưng cho văn bản, không sinh SQL & Cần huấn luyện mô hình riêng & Chưa đánh giá \\
+Bộ đánh giá có crypto & Spider 2.0 Lite & Gần như không kiểm tra: 27/547 bài crypto, phần lớn không hỏi theo tên & -- & Không \\
 \midrule
-\textbf{Đồ án} & -- & \textbf{Có}: KB đã duyệt, bộ liên kết không dùng LLM & \textbf{Có}: 1,5B và 3B trên GPU
+\textbf{Đồ án} & -- & \textbf{Có}: KB đã duyệt, bộ liên kết không dùng LLM & \textbf{Có}: 1,5B và 3B lượng tử hoá trên GPU
 4~GB & \textbf{Có} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Không hướng nào đã khảo sát đáp ứng cả ba yêu cầu. Em chưa tìm thấy bộ đánh giá hay bài báo Text-to-SQL nào
-dành riêng cho dữ liệu Ethereum, cũng chưa thấy công trình liên kết thực thể cho câu hỏi song ngữ Việt--Anh.
-``Chưa tìm thấy'' không có nghĩa là không tồn tại.
+Bảng~\ref{tab:gap} so các hướng nghiên cứu đã khảo sát. Một dòng công trình khác cũng đưa vào prompt tri thức không có trong CSDL, như phần evidence của BIRD. Chúng bổ sung định nghĩa,
+công thức, hoặc cho biết cách nói nào ứng với giá trị nào trong CSDL, chưa ánh xạ một tên sang một tập địa chỉ. Về phần cứng, khác biệt của đồ án đến từ lượng tử
+hoá 4 bit: chính Qwen2.5-Coder 3B ở 16 bit cũng cần khoảng 6,2~GB. Khoảng trống vì vậy được phát biểu hẹp: trong các công trình đã
+khảo sát, em chưa thấy hướng nào cùng lúc tìm được tập địa chỉ từ một tên không có trong CSDL, chạy trên GPU 4~GB, và được
+đánh giá với câu hỏi tiếng Việt lẫn tiếng Anh.
 
 %======================================================================
 \section{Phương pháp}
@@ -139,10 +170,10 @@ dành riêng cho dữ liệu Ethereum, cũng chưa thấy công trình liên k�
 
 \subsection{Kiến trúc tổng thể}
 
-Mỗi câu hỏi đi qua tám bước (Hình~\ref{fig:pipeline}). Năm bước đầu là bộ liên kết, chạy bằng quy tắc trên KB;
+Mỗi câu hỏi đi qua tám bước (Hình~\ref{fig:pipeline}, trang~\pageref{fig:pipeline}). Năm bước đầu là bộ liên kết, chạy bằng quy tắc trên KB;
 mô hình ngôn ngữ chỉ được gọi một lần ở giữa, cộng tối đa một lần hỏi lại.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
   font=\small,
@@ -189,25 +220,20 @@ mô hình ngôn ngữ chỉ được gọi một lần ở giữa, cộng tối 
 \label{fig:pipeline}
 \end{figure}
 
-Thiết kế theo bốn nguyên tắc:
+Hai lựa chọn thiết kế quan trọng nhất:
 
 \begin{itemize}
-  \item \textbf{Bộ liên kết không dùng mô hình ngôn ngữ.} Tập tên hệ thống biết là tập đóng, nên tra từ điển kèm
-        điểm ưu tiên là đủ. Cách này rẻ, tất định, và cho phép đo lỗi liên kết tách khỏi lỗi sinh SQL.
-  \item \textbf{Một lần gọi mô hình}, tối đa một lần hỏi lại, phù hợp với mô hình 1,5B--3B trên GPU 4~GB.
-  \item \textbf{SQL cuối chỉ dùng 6 bảng dữ liệu.} Địa chỉ được chèn dưới dạng danh sách hằng, không JOIN với
-        bảng của KB.
-  \item \textbf{Hai giai đoạn dùng chung prompt, runtime, hậu xử lý và bộ chấm.} Giai đoạn 2 chỉ nạp thêm bộ điều
-        hợp vào đúng file mô hình của giai đoạn 1, nên chênh lệch chỉ đến từ bộ điều hợp.
+  \item \textbf{Bộ liên kết không dùng mô hình ngôn ngữ.} Tập tên hệ thống biết là tập đóng, nên dùng tra từ điển kèm điểm ưu tiên. Cách này rẻ, tất định, và cho phép đo lỗi
+        liên kết tách khỏi lỗi sinh SQL.
+  \item \textbf{Hai giai đoạn dùng chung mọi thứ trừ bộ điều hợp LoRA:} cùng prompt, phần mềm chạy mô hình, hậu xử lý và bộ chấm, nên chênh lệch giữa hai giai đoạn chỉ đến từ LoRA.
 \end{itemize}
 
 \subsection{Dữ liệu và cơ sở tri thức}
 
-\textbf{Cơ sở dữ liệu.} Em trích trọn tháng 9/2026 từ bộ \code{crypto\_ethereum} công khai trên BigQuery, lấy 6
+\textbf{Cơ sở dữ liệu.} Em trích trọn tháng 9 và tháng 10/2026 từ bộ \code{crypto\_ethereum} công khai trên BigQuery, lấy 6
 trong 11 bảng (\code{blocks}, \code{transactions}, \code{token\_transfers}, \code{contracts}, \code{tokens},
-\code{amended\_tokens}), nạp vào DuckDB được 161,2 triệu dòng. File chỉ được dùng khi qua sáu kiểm tra, trong đó
-có \textbf{553 giá trị tổng hợp} tính trên BigQuery phải khớp đúng trên DuckDB. Bản hai tháng 9--10/2026 có
-347,8 triệu dòng.
+\code{amended\_tokens}), nạp vào DuckDB được 347,8 triệu dòng. Cả hai tháng đều được đối chiếu với
+BigQuery: tháng 9 (161,2 triệu dòng) khớp ở \textbf{553 giá trị tổng hợp}, tháng 10 ở 571 giá trị. Các thí nghiệm đầu chỉ dùng tháng 9; các thí nghiệm mới dùng cả hai tháng.
 
 \textbf{Cơ sở tri thức} nằm trong lược đồ \code{link} của cùng file DuckDB. Nhãn lấy từ eth-labels, bộ nhãn cào
 từ Etherscan. Ba quyết định thiết kế chính:
@@ -216,7 +242,7 @@ từ Etherscan. Ba quyết định thiết kế chính:
   \item \textbf{Duyệt tay ở mức thực thể và lớp.} 169 thực thể và 21 lớp được duyệt (trong 1.080 ứng viên);
         43.717 địa chỉ và 47.535 bí danh sinh tự động cho các thực thể đó. Mỗi thực thể ghi rõ tập địa chỉ là
         \emph{đóng} (giao thức, liệt kê được đủ) hay \emph{mở} (sàn tập trung, chỉ có cận dưới).
-  \item \textbf{Phân biệt token thật và giả bằng số ví gọi trực tiếp contract}, không bằng số lượt chuyển. USDT
+  \item \textbf{Phân biệt token thật và giả bằng số ví gọi trực tiếp contract}, không bằng số lượt chuyển. Trong tháng 9, USDT
         thật có 3.380.088 ví gọi; token giả mang symbol USDT nhiều nhất chỉ có 53.
   \item \textbf{Từ điển nghĩa thuộc tính:} 165 cụm từ Việt và Anh trỏ tới 36 nghĩa. Mỗi nghĩa mang sẵn một biểu
         thức SQL, ví dụ ``interacted with'' $\to$ \code{to\_address IN \{E\}}.
@@ -228,12 +254,11 @@ Khuôn của bộ liên kết kế thừa ReFinED (bảng bí danh, điểm ưu 
 tính bằng quy tắc với trọng số cố định thay cho một mô hình học, vì tập tên là tập đóng và không có dữ liệu huấn
 luyện cho bước liên kết.
 
-\textbf{Sinh ứng viên (B1--B2).} Câu được chuẩn hoá giống hệt bí danh (bỏ dấu, chữ thường), nên câu gõ không dấu
-vẫn khớp. Mọi dãy 1--5 từ được tra trong bảng bí danh. Khớp mờ (RapidFuzz, ngưỡng 80) bị giới hạn chặt: không áp
-cho token, chữ số phải trùng đúng (``Coinbase 99'' không khớp ``Coinbase 9''). Bước này chủ ý không quy đổi ký tự
-đồng dạng, để token giả dùng chữ Kirin không bị gộp với token thật.
+\textbf{Sinh ứng viên (B1--B2).} Câu hỏi và bí danh được chuẩn hoá giống nhau (bỏ dấu, chữ thường), nên câu gõ không dấu vẫn khớp. Mọi dãy 1--5 từ được tra trong bảng bí danh. Khớp mờ
+(RapidFuzz, ngưỡng 80) không áp cho token, và chữ số phải trùng đúng.
 
-\textbf{Phân giải (B3).} Với cụm đề cập $m$ trong câu hỏi $q$ và ứng viên $t$:
+\textbf{Phân giải (B3).} Bước này chọn một đích trong KB cho mỗi cụm đề cập (phần câu nhắc tới một tên), hoặc kết luận NIL, tức tên không có trong
+KB. Với cụm đề cập $m$ trong câu hỏi $q$ và ứng viên $t$:
 \begin{equation}
 \begin{aligned}
 \operatorname{score}(m, t) &= s(m, t) + b_{\text{kiểu}}(t)
@@ -251,13 +276,13 @@ trong đó $s$ là điểm khớp chuỗi, $b_{\text{kiểu}}$ là thưởng the
   \item \textbf{NIL} khi điểm khớp chuỗi của ứng viên được chọn dưới 0,9. Ngưỡng đặt lên $s$, không lên tổng
         điểm, để các thành phần khác không kéo một khớp mờ yếu vượt ngưỡng. Thà trả lời ``không nhận ra tên''
         còn hơn sinh SQL chạy được nhưng sai.
-  \item Điểm ưu tiên tối đa 0,2, nên nó quyết định giữa các token cùng symbol nhưng nhẹ hơn gợi ý kiểu (0,5).
-        Ví dụ ``gọi Mantle'' chọn giao thức (1,6 so với 1,2), còn ``số lượt chuyển của Mantle'' chọn token
-        (1,5 so với 1,3).
+  \item \textbf{Từ có chữ hoa mà hệ thống không nhận ra} cũng bị coi là NIL, trừ từ tiếng Việt có dấu. Quy tắc này bắt được tên lạ như ``Bybit'', nhưng cũng
+        là nguyên nhân chính của các lần từ chối sai ở mục~\ref{sec:tu-do}.
+  \item \textbf{Điểm ưu tiên} tối đa 0,2, nên nó quyết định giữa các token cùng symbol nhưng nhẹ hơn gợi ý kiểu (0,5).
 \end{itemize}
 
 \textbf{Mở rộng lớp (B4).} ``Các DEX lớn'' được hiểu là top-$N$ thành viên của lớp \code{dex}, xếp theo số giao
-dịch gửi tới trong khoảng thời gian của câu; $N = 5$ khi câu không nêu số. $N$, lý do và tên thành viên được ghi
+dịch gửi tới trong khoảng thời gian của câu (các số đo tháng 9 xếp theo cả tháng); $N = 5$ khi câu không nêu số. $N$, lý do và tên thành viên được ghi
 vào khối gợi ý.
 
 \textbf{Nghĩa thuộc tính (B5).} Đây đồng thời là bước liên kết lược đồ, vì nghĩa quyết định bảng và cột. Cụm
@@ -265,11 +290,12 @@ nhập nhằng như ``khối lượng'' đọc thành lượng token nếu câu 
 hai nghĩa ngầm: chỉ tính giao dịch thành công khi hỏi lượng ETH, và lọc theo token khi câu có token mà chưa nói
 quan hệ.
 
-Nếu có cụm NIL, nghĩa không hỗ trợ hoặc thời gian ngoài dữ liệu, hệ thống từ chối ngay và không gọi mô hình.
+Hệ thống từ chối ngay, không gọi mô hình, khi có cụm NIL, nghĩa không hỗ trợ, thời gian ngoài dữ liệu, hoặc khi không nhận ra tên, thuộc tính hay thời gian
+nào trong câu.
 
 \subsection{Khối gợi ý và ký hiệu giữ chỗ}
 
-Đây là phần chính của phương pháp. Kết quả liên kết được viết thành một khối chú thích SQL trong prompt. Mỗi
+Kết quả liên kết được viết thành một khối chú thích SQL trong prompt. Mỗi
 đích nhận một ký hiệu \code{\{E1\}}, \code{\{E2\}} thay cho danh sách địa chỉ; mỗi nghĩa thuộc tính và khoảng
 thời gian được viết sẵn thành biểu thức SQL. Ví dụ thật, câu q00014 của tập phát triển \lv{Phụ lục B}:
 \textit{``How many users interacted with the mixer on September 19?''}
@@ -297,7 +323,7 @@ kết quả là 106 người dùng, trùng SQL chuẩn. Ký hiệu giữ chỗ g
 
 \begin{enumerate}
   \item \textbf{Độ dài prompt.} Với ký hiệu, prompt dài 4.253--4.448 token. Nếu chép địa chỉ, prompt dài nhất
-        lên tới 364.600 token và 40/161 prompt của tập phát triển vượt ngữ cảnh 8.192 token.
+        lên tới 364.600 token và 40/161 prompt của tập phát triển vượt ngữ cảnh 8.192 token (trong đó chừa 512 token cho câu trả lời).
   \item \textbf{Biến lỗi im lặng thành lỗi nhìn thấy được.} Chép sai một ký tự địa chỉ thì SQL vẫn chạy. Còn ký
         hiệu lạ hay ký hiệu bị bỏ sót thì bước kiểm tra ở hậu xử lý phát hiện được và hỏi lại mô hình.
   \item \textbf{Tách lỗi liên kết khỏi lỗi sinh SQL.} Prompt chỉ phụ thuộc bản ghi liên kết, nên có thể thay bằng
@@ -306,11 +332,7 @@ kết quả là 106 người dùng, trùng SQL chuẩn. Ký hiệu giữ chỗ g
 
 \textbf{Hậu xử lý (B8)} tách SQL, kiểm tra mọi ký hiệu có trong bản ghi và mọi ký hiệu của khối gợi ý đều được
 dùng, kiểm tra cú pháp bằng SQLGlot, rồi chạy DuckDB ở chế độ chỉ đọc (4~GB, 30 giây). Mô hình được hỏi lại một
-lần khi SQL lỗi hoặc thiếu ký hiệu giữ chỗ.
-
-\textbf{Tính tất định.} Mô hình chạy bằng llama.cpp với giải mã tham lam. Vì \code{llama-server} dùng lại bộ nhớ
-đệm của prompt trước và việc này làm kết quả phụ thuộc thứ tự câu hỏi, trước mỗi câu em đưa bộ nhớ đệm về đúng
-phần chung 4.195 token. Chạy lại cho kết quả giống hệt ở 177/177 câu.
+lần khi SQL lỗi hoặc thiếu ký hiệu giữ chỗ. Mô hình chạy bằng llama.cpp với giải mã tham lam; chạy lại cho kết quả giống hệt ở 177/177 câu của tập phát triển.
 
 \subsection{Tinh chỉnh LoRA (giai đoạn 2)}
 
@@ -321,136 +343,283 @@ Mục tiêu của tinh chỉnh là giúp mô hình dùng khối gợi ý và ký
   \item \textbf{Mẫu riêng cho huấn luyện:} 30 mẫu câu hỏi mới, không trùng mẫu với tập kiểm tra. Từ đó sinh 2.000
         câu; bộ lọc giữ lại 1.968 câu mà bộ liên kết đọc đúng và SQL chuẩn chạy ra đúng kết quả.
   \item \textbf{Prompt huấn luyện dựng bằng chính bộ liên kết và chính hàm dựng prompt} lúc suy luận, không dùng
-        nhãn chuẩn, nên phân phối đầu vào khi huấn luyện và khi chạy là một.
-  \item \textbf{20 thực thể giữ riêng} không xuất hiện khi huấn luyện, để kiểm tra bộ điều hợp có chỉ giúp thực
-        thể đã thấy hay không.
+        nhãn chuẩn, nên định dạng đầu vào khi huấn luyện và khi chạy giống nhau.
+  \item \textbf{20 thực thể giữ riêng} không xuất hiện khi huấn luyện, để kiểm tra bộ điều hợp (phần trọng số mà LoRA thêm vào) có
+        chỉ giúp thực thể đã thấy hay không.
   \item \textbf{Nhãn mẫu gần và mẫu xa.} Mẫu kiểm tra là ``gần'' nếu có mẫu huấn luyện chỉ khác nó một điểm (chiều
         gửi/nhận, ngày/giờ\ldots). Tập kiểm tra có 13 mẫu gần (180 câu) và 9 mẫu xa (116 câu); kết quả được báo
         cáo tách hai phần.
 \end{itemize}
 
-Cấu hình: LoRA hạng 16, $\alpha = 32$, gắn vào cả 7 lớp chiếu của khối chú ý và khối truyền thẳng; 2 epoch; mất
-mát chỉ tính trên phần trả lời; huấn luyện fp16 trên GPU T4 của Kaggle, tổng 16,66 giờ GPU. Bộ điều hợp được
-chuyển sang GGUF và nạp chồng lên đúng file Q4\_K\_M của giai đoạn 1. Nạp với hệ số 0 cho kết quả giống hệt giai
-đoạn 1 ở 177/177 câu, chứng tỏ việc nạp không làm đổi runtime.
+Cấu hình: LoRA hạng 16, $\alpha = 32$, 2 epoch, huấn luyện trên GPU T4 của Kaggle. Hai lần huấn luyện mất 12,25 giờ; tính cả chạy thử và một thí nghiệm lượng tử
+hoá là 16,66 giờ GPU. Bộ điều hợp được chuyển sang
+GGUF và nạp chồng lên đúng file mô hình của giai đoạn 1.
 
-\textbf{Chống rò rỉ.} Dữ liệu và cấu hình huấn luyện được đóng băng (SHA-256) lúc 22:42 ngày 5/11, trước khi chạy
-tập kiểm tra giai đoạn 1 lúc 00:24 ngày 6/11. Mỗi giai đoạn chỉ chạy tập kiểm tra một lần. Các quy tắc chọn điểm
-lưu và số lần huấn luyện được chốt trước, kể cả việc báo cáo khi kết quả âm.
+\textbf{Chống rò rỉ.} Dữ liệu và cấu hình huấn luyện được khoá bằng SHA-256 trước khi chạy tập kiểm tra giai đoạn 1. Mỗi cấu hình chỉ chạy mỗi tập
+kiểm tra một lần, và quy tắc chọn phiên bản bộ điều hợp được chốt trước.
 
 %======================================================================
-\section{Kết quả chính}
+\section{Kết quả trên bộ đánh giá sinh từ mẫu}
 %======================================================================
 
-\textbf{Thiết lập.} Bộ đánh giá song ngữ có 505 câu sinh từ 40 mẫu, chia theo mẫu: 177 câu phát triển, 328 câu
-kiểm tra. Mỗi câu có nhãn liên kết chuẩn; câu trả lời được có thêm SQL chuẩn; có cả câu NIL và câu không hỗ trợ.
-Độ đo chính là độ chính xác thực thi (EX): kết quả của SQL sinh ra phải trùng kết quả của SQL chuẩn. Các so sánh
-cặp dùng kiểm định McNemar dạng chính xác.
+\subsection{Thiết lập và cách kiểm định}
 
-\begin{table}[H]
+Bộ đánh giá song ngữ có 505 câu sinh từ 40 mẫu, chia theo mẫu: 177 câu phát triển, 328 câu kiểm tra (26 mẫu). Trong 328 câu có
+296 câu trả lời được và 32 câu phải từ chối (tên không có trong KB, thuộc tính không hỗ trợ). Độ đo chính là độ chính xác
+thực thi (EX), tức tỉ lệ câu mà SQL sinh ra cho kết quả trùng với kết quả của SQL chuẩn. ``3B gốc'' và ``1,5B gốc'' dưới đây là mô hình chưa tinh chỉnh, chỉ dùng
+prompt.
+
+Các câu cùng mẫu thường cùng đúng hoặc cùng sai, nên không độc lập. Vì vậy báo cáo dùng hai giá trị: $p_{\text{câu}}$ (McNemar chính
+xác, coi mỗi câu là một đơn vị) và $p_{\text{mẫu}}$ (kiểm định hoán vị: đảo dấu ngẫu nhiên chênh lệch của từng mẫu, coi mỗi mẫu là một đơn vị). \textbf{Kết luận dựa trên}
+$p_{\text{mẫu}}$. Giá trị $p$ ở Bảng~\ref{tab:main} và Bảng~\ref{tab:ablation} chưa hiệu chỉnh cho nhiều phép so sánh; nếu hiệu chỉnh Holm cho cả sáu phép ở hai bảng,
+mức tăng của 1,5B có $p \approx 0{,}043$.
+
+\subsection{Bốn cấu hình chính}
+
+Bảng~\ref{tab:main} cho EX của bốn cấu hình. 
+\begin{table}[!htbp]
 \centering
 \small
-\caption{EX trên tập kiểm tra 328 câu \lv{Bảng 5.4, 5.7, 5.10}}
+\caption{EX trên tập kiểm tra; cột cuối tính trên dữ liệu hai tháng, 328 câu}
 \label{tab:main}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.6cm}>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}p{2.4cm}>{\centering\arraybackslash}p{2.1cm}>{\centering\arraybackslash}X}
 \toprule
-Cấu hình & Tháng 9 (kết quả chính) & Hai tháng 9--10 & Thay đổi nhờ LoRA, tháng 9 (tốt lên / xấu đi, $p$) \\
+Cấu hình & Hai tháng, 328 câu & Hai tháng, 296 câu trả lời được & Tháng 9, 328 câu & LoRA so với mô hình gốc (câu tốt lên / xấu đi) \\
 \midrule
-3B, chỉ prompting & 0,768 & 0,771 & \\
-3B + LoRA & \textbf{0,814} & 0,808 & 27 / 12, $p = 0{,}024$ \\
-1,5B, chỉ prompting & 0,613 & 0,662 & \\
-1,5B + LoRA & \textbf{0,808} & 0,799 & 64 / 0, $p < 0{,}0001$ \\
+3B gốc & 0,771 & 0,747 & 0,768 & \\
+3B + LoRA & \textbf{0,808} & 0,787 & 0,814 & 26 / 14, $p_{\text{mẫu}} = 0{,}41$ \\
+1,5B gốc & 0,662 & 0,625 & 0,613 & \\
+1,5B + LoRA & \textbf{0,799} & 0,777 & 0,808 & 48 / 3, $p_{\text{mẫu}} = 0{,}011$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Bộ liên kết} đạt F1 0,982 ở mức cụm đề cập và chọn đúng đích ở 287/290 tên của tập kiểm tra; cả 16 tên
-không có trong KB đều được nhận ra là NIL.
+Cột 296 câu trong Bảng~\ref{tab:main} phản ánh khả năng sinh SQL rõ hơn, vì 32 câu còn lại do bộ liên kết từ chối và đúng ở cả bốn cấu hình.
 
-\begin{table}[H]
+\textbf{Bộ liên kết} tìm đúng cụm đề cập với F1 0,972 trên dữ liệu hai tháng (tháng 9: 0,982; F1 gộp độ chính xác và độ phủ), chọn đúng đích ở 284/290 cụm, và nhận ra cả
+16 tên không có trong KB. Các số này đo trên câu sinh từ mẫu; mục~\ref{sec:tu-do} cho thấy chúng không đúng với câu viết tự do.
+
+\subsection{Đường cơ sở: bỏ bước tra tên ra địa chỉ}
+\label{sec:duong-co-so}
+
+Câu hỏi cần trả lời là: nếu không có bước phân giải tên ra tập địa chỉ, chính mô hình 3B này làm được tới đâu? Ba đường cơ sở bỏ bước
+đó và giữ các bước khác, gồm cả ranh giới cụm từ, nghĩa thuộc tính và khoảng thời gian do bộ liên kết đọc ra:
+
+\begin{itemize}
+  \item \textbf{A1:} khối gợi ý chỉ ghi tên. Prompt không có địa chỉ, cũng không có bảng nào chứa tên thực thể, ví hay lớp, nên với các nhóm đó A1 chỉ là mốc thấp nhất.
+  \item \textbf{A2:} như A1, thêm lược đồ và quy ước của các bảng KB để mô hình tự viết truy vấn tra tên.
+  \item \textbf{A3:} như A2, thêm 10 tên trong KB giống chữ của câu hỏi nhất, tìm bằng so khớp chuỗi. Bản này mô phỏng ý tưởng
+        truy hồi giá trị của CodeS và CHESS theo cách đơn giản hơn.
+\end{itemize}
+
+Cấu hình, quy tắc đọc kết quả và các phép kiểm định được chốt trước; mỗi bản chạy tập kiểm tra đúng một lần (24/12/2026). Bảng~\ref{tab:baseline} cho kết quả.
+
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Thí nghiệm bỏ thành phần, mô hình 3B, giai đoạn 1, tập kiểm tra tháng 9 \lv{mục 5.4.3}}
-\label{tab:ablation}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{2.6cm}L}
+\caption{Đường cơ sở so với hệ thống chính (3B gốc), dữ liệu hai tháng, 296 câu trả lời được. Ví: ``Binance 20''; lớp: ``các DEX lớn''; mơ hồ: thuộc tính hiểu được theo nhiều nghĩa, như ``khối lượng''}
+\label{tab:baseline}
+\begin{tabular}{lccccccc}
 \toprule
-Cấu hình & EX & Kết luận \\
+ & & \multicolumn{6}{c}{Số câu đúng theo nhóm câu hỏi} \\
+\cmidrule(l){3-8}
+Cấu hình & EX & Token & Thực thể & Ví & Lớp & Mơ hồ & Không có tên \\
+ & & (52) & (70) & (39) & (42) & (45) & (48) \\
 \midrule
-Mặc định & 0,768 & \\
-Bỏ khối gợi ý & \textbf{0,015} & Khối gợi ý là thành phần quyết định; nó mang cả tên lẫn quy ước (ngay câu không có
-tên cũng sai 43/48) \\
-Chép thẳng địa chỉ thay ký hiệu giữ chỗ & 180 so với 198 câu đúng (trên 261 câu) & Ký hiệu giữ chỗ tốt hơn,
-$p = 0{,}0039$; thêm 67 câu không gửi được vì vượt ngữ cảnh \\
-Bỏ kiểm tra ký hiệu giữ chỗ & 0,665 & Kiểm tra sửa 34 câu, không làm sai câu nào ($p < 0{,}0001$) \\
-Dùng nhãn liên kết chuẩn & 0,790 & Chỉ hơn 0,021, chưa có ý nghĩa ($p = 0{,}065$): lỗi còn lại chủ yếu ở bước sinh
-SQL \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\small
-\caption{Số câu đúng theo mẫu gần và mẫu xa, giai đoạn 1 $\to$ giai đoạn 2 \lv{Bảng 5.8}}
-\label{tab:near-far}
-\begin{tabular}{lcc}
-\toprule
-Mô hình & Mẫu gần (180 câu) & Mẫu xa (116 câu) \\
-\midrule
-3B & 157 $\to$ 172 (16 / 1, $p = 0{,}0003$) & 63 $\to$ 63 (11 / 11, $p = 1$) \\
-1,5B & 117 $\to$ 170 & 52 $\to$ 63 (11 / 0, $p = 0{,}001$) \\
+Hệ thống chính & \textbf{0,747} & 32 & 62 & 25 & 31 & 30 & 41 \\
+A1: chỉ có tên & 0,135 & 2 & 0 & 0 & 0 & 0 & 38 \\
+A2: tự tra bảng KB & 0,213 & 1 & 15 & 3 & 0 & 3 & 41 \\
+A3: A2 + ứng viên & 0,216 & 1 & 20 & 18 & 0 & 3 & 22 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:near-far} cho thấy mức tăng của 3B nhờ LoRA nằm hoàn toàn ở mẫu gần. Ở mẫu xa, 3B \emph{đổi} câu
-làm đúng chứ không \emph{thêm}. Chín mẫu xa chia hai nhóm: 5 mẫu ghép được từ thành phần đã học thì đúng hết sau
-tinh chỉnh; 4 mẫu cần khung SQL chưa gặp (top-k theo người nhận, lấy dòng lớn nhất kèm mã giao dịch) thì đúng 0
-câu, vì bộ điều hợp áp khung của dữ liệu huấn luyện. Với 20 thực thể giữ riêng, 3B tăng từ 20 lên 25 trên 27 câu,
-nên không có dấu hiệu bộ điều hợp chỉ giúp thực thể đã thấy.
+\begin{itemize}
+  \item \textbf{A2 và A3 thấp hơn hệ thống chính khoảng 53 điểm phần trăm} ($p_{\text{mẫu}} < 10^{-4}$ sau hiệu chỉnh Holm cho bốn phép so sánh chính). Đây là bằng chứng
+        mạnh nhất của đồ án, nhưng chỉ cho \emph{bước phân giải tên ra địa chỉ}, không cho cả bộ liên kết, vì cả ba đường cơ sở vẫn
+        dùng các phần khác của nó.
+  \item \textbf{Không có bằng chứng} rằng thêm bảng KB (A1 $\to$ A2, $p = 0{,}0625$ sau hiệu chỉnh) hay thêm ứng viên (A2 $\to$ A3, $p = 1$) giúp mô
+        hình. Như vậy không có nghĩa là chúng không giúp.
+  \item \textbf{Mô tả thêm, không kiểm định:} trong 248 câu có tên, A2 tra ra đúng mọi tập địa chỉ ở 25 câu và A3 ở 49 câu; trong số đó 22 và 41 câu được trả lời đúng. Với 84
+        câu có tên mà nhiều token cùng mang, hệ thống chính đúng 58 câu, A2 đúng 1, A3 đúng 0. Khối ứng viên của A3 giúp ở nhóm ví nhưng gây nhiễu ở nhóm không có tên
+        (41 xuống 22 câu đúng).
+\end{itemize}
+
+Ba điều cần lưu ý khi đọc Bảng~\ref{tab:baseline}. Đường cơ sở dựng lại trên cùng mô hình 3B, không phải kết quả chạy hệ thống gốc của CodeS hay CHESS. Khi bỏ bước phân giải thì cũng mất khả năng
+nhận ra tên lạ: đường cơ sở chỉ từ chối đúng 16/32 câu phải từ chối, hệ thống chính 32/32; vì vậy bảng chỉ tính 296 câu trả lời được. Đường cơ sở được sinh tối đa 1.024 token mỗi lượt,
+hệ thống chính 512; khác biệt này có lợi cho đường cơ sở.
+
+\subsection{Thí nghiệm bỏ thành phần}
+
+Bảng~\ref{tab:ablation} đo từng thành phần bằng cách bỏ nó đi. 
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Thí nghiệm bỏ thành phần, 3B gốc, tập kiểm tra tháng 9 \lv{mục 5.4.3}; $p_{\text{mẫu}}$ mới tính lại}
+\label{tab:ablation}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}ccccL}
+\toprule
+Thay đổi & Số câu & Số câu đúng & $p_{\text{câu}}$ & $p_{\text{mẫu}}$ & Kết luận \\
+\midrule
+Bỏ khối gợi ý & 328 & 252 $\to$ 5 & $< 0{,}0001$ & $< 0{,}0001$ & Mô hình không làm được nếu thiếu khối này. Nó mang cả tên, quy ước tính toán và quyết định
+từ chối, nên không đo riêng được phần nào \\
+Bỏ bước kiểm tra ký hiệu & 328 & 252 $\to$ 218 & $< 0{,}0001$ & 0,0002 & Kiểm tra rồi hỏi lại sửa được 34 câu, không làm sai câu nào \\
+Chép thẳng địa chỉ & 261 & 198 $\to$ 180 & 0,0039 & 0,17 & Chưa đủ bằng chứng về EX. Ngoài ra, 67 câu không gửi được vì prompt vượt ngữ cảnh \\
+Dùng nhãn liên kết chuẩn & 328 & 252 $\to$ 259 & 0,065 & 0,16 & Chưa có ý nghĩa: trên câu sinh từ mẫu, lỗi còn lại chủ yếu ở bước sinh SQL \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tác dụng của bước kiểm tra ký hiệu chỉ thấy ở mô hình gốc, vì sau LoRA mô hình không còn bỏ sót ký hiệu. Với 3B + LoRA trên tháng 9, có hay không có bước này
+đều đúng 267/328 câu. Trên dữ liệu hai tháng, 36 lần hỏi lại đều vì lỗi khác và không sửa thêm được câu nào.
+
+\subsection{LoRA giúp ở đâu}
+
+Bảng~\ref{tab:near-far} tách kết quả theo mẫu gần và mẫu xa:
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Số câu đúng theo mẫu gần và mẫu xa, mô hình gốc $\to$ LoRA, dữ liệu hai tháng}
+\label{tab:near-far}
+\begin{tabular}{lcc}
+\toprule
+Mô hình & Mẫu gần (180 câu, 13 mẫu) & Mẫu xa (116 câu, 9 mẫu) \\
+\midrule
+3B & 155 $\to$ 170 & 66 $\to$ 63 \\
+1,5B & 127 $\to$ 167 & 58 $\to$ 63 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{LoRA đưa 1,5B lên ngang 3B:} sau tinh chỉnh, hai mô hình chỉ lệch nhau 3 câu.
+  \item \textbf{Mức tăng nằm chủ yếu ở mẫu gần,} tức các mẫu có một mẫu huấn luyện chỉ khác một điểm. Tính riêng mẫu gần, cả hai mô hình đều tăng có ý nghĩa
+        ($p_{\text{mẫu}} = 0{,}016$ với 3B và $0{,}012$ với 1,5B, chưa hiệu chỉnh); ở mẫu xa thì không ($p_{\text{mẫu}} = 1$ với cả hai). Chín mẫu huấn luyện được giữ gần tập kiểm tra có chủ ý, nên một phần
+        mức tăng là do thiết kế.
+  \item \textbf{Ở mẫu cần cấu trúc truy vấn chưa gặp, chưa thấy LoRA giúp.} Trong 9 mẫu xa, 5 mẫu ghép được từ thành phần đã học thì cả hai mô hình đúng hết 63/63 câu sau tinh chỉnh.
+        Bốn mẫu còn lại cần cấu trúc mà dữ liệu huấn luyện không có, như lấy một dòng lớn nhất hay xếp hạng theo địa chỉ. Ở bốn mẫu này cả hai mô hình đúng 0/53 câu, trong khi 3B gốc đúng 13 câu
+        ($p_{\text{mẫu}} = 0{,}25$, chỉ 3 mẫu thay đổi).
+  \item \textbf{Con số 0/53 phóng đại mức kém, vì có lỗi ở SQL chuẩn và ở khối gợi ý.} Thứ nhất, hai mẫu hỏi giao dịch ``lớn nhất'' có SQL chuẩn luôn đòi thêm mã giao dịch, kể cả ở 10 câu chỉ hỏi số lượng.
+        Trong 10 câu này, 3B + LoRA viết đúng phép tính ở 4 câu, 1,5B + LoRA ở 8 câu và 3B gốc ở 7 câu, nhưng đều bị chấm sai. Thứ hai, ở mẫu ``5 địa chỉ nhận nhiều token nhất'', khối gợi ý của 12/13 câu
+        có một điều kiện chưa gắn ký hiệu thực thể, và mô hình sau LoRA chép nguyên điều kiện đó, trong khi 3B gốc gặp cùng điều kiện vẫn đúng 7 câu. Bỏ nó đi thì SQL của 3B + LoRA trùng SQL chuẩn ở 9 câu, của 1,5B + LoRA thì không câu nào. Lỗi này đã được sửa sau các lần chạy ở Bảng~\ref{tab:main}.
+  \item \textbf{Thực thể chưa thấy khi huấn luyện:} trên tháng 9, ở mẫu gần, 3B tăng từ 20 lên 25 trong 27 câu ($p_{\text{mẫu}} = 0{,}25$). Không có dấu hiệu LoRA chỉ giúp thực thể đã thấy, nhưng số câu quá
+        ít để kết luận.
+\end{itemize}
+
+%======================================================================
+\section{Thử với câu hỏi viết tự do}
+\label{sec:tu-do}
+%======================================================================
+
+Mọi câu của bộ đánh giá đều sinh từ mẫu, và bộ liên kết được xây cùng với các mẫu đó. Phép thử này đo hệ thống bản cuối, trên dữ
+liệu hai tháng, với câu \emph{không} sinh từ mẫu. Có ba nhóm: A là ý quen nhưng nói cách khác, B là ý mới, C là câu ngoài phạm vi mà hệ thống
+phải từ chối. Số chính là của 3B + LoRA, vì đây là cấu hình cuối của đồ án; lựa chọn này được chốt trước khi chạy.
+
+\begin{itemize}
+  \item \textbf{Bộ mới (40 câu)} là số đo chính. Câu hỏi, SQL chuẩn, cách chấm và toàn bộ hệ thống được khoá bằng SHA-256 trước khi chạy, và chỉ chạy một
+        lần (24/12/2026).
+  \item \textbf{Bộ cũ (38 câu)} là bộ của lần thử ngày 29/11. Hệ thống đã được sửa theo chính các câu này, nên điểm sau khi sửa không phải số đo trên câu mới.
+  \item \textbf{Nguồn câu hỏi:} câu hỏi và SQL chuẩn của cả hai bộ do một mô hình ngôn ngữ lớn soạn, không phải người dùng thật. Với bộ mới, bên soạn được giao một bản đề bài có sẵn danh sách tên hệ thống biết và 24 ý lấy từ
+        bộ đánh giá, không có câu mẫu hay mã nguồn. Môi trường làm việc còn tự nạp vài dòng ghi chú về dự án, nên điều kiện ``không biết hệ thống'' không tuyệt đối. Vì được cho sẵn danh sách tên, bộ này
+        có thể dễ hơn câu của người dùng thật. SQL chuẩn của bộ mới khớp 28/28 câu với bản do một phiên mô hình khác viết.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Số câu đúng với câu hỏi viết tự do. Hai hàng cuối là số của ngày 29/11, chấm theo quy tắc cũ, có một câu của 3B gốc chấm tay}
+\label{tab:tu-do}
+\begin{tabular}{llcccc}
+\toprule
+Bộ câu & Cấu hình & A: ý quen & B: ý mới & \textbf{A+B} & C: phải từ chối \\
+\midrule
+\multirow{2}{*}{Mới} & 3B + LoRA & 4/14 & 0/14 & \textbf{4/28} (14,3\%) & 6/12 \\
+ & 3B gốc & 1/14 & 0/14 & \textbf{1/28} (3,6\%) & 6/12 \\
+\midrule
+\multirow{2}{*}{Cũ, sau khi sửa} & 3B + LoRA & 10/12 & 7/14 & 17/26 & 9/12 \\
+ & 3B gốc & 7/12 & 6/14 & 13/26 & 9/12 \\
+\midrule
+\multirow{2}{*}{Cũ, trước khi sửa} & 3B + LoRA & 5/12 & 3/14 & 8/26 & 5/12 \\
+ & 3B gốc & 2/12 & 7/14 & 9/26 & 5/12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả ở Bảng~\ref{tab:tu-do}:
+
+\begin{itemize}
+  \item \textbf{Khoảng tin cậy 95\% của 4/28 là 5,7\% đến 31,5\%.} Bộ câu nhỏ nên con số này không chính xác. Chênh lệch giữa 4 câu và 1 câu không đủ để kết luận LoRA giúp.
+  \item \textbf{Không so trực tiếp với EX ở Bảng~\ref{tab:main},} vì hai phép đo dùng hai phiên bản của bộ liên kết. Số so được là tỉ lệ từ chối sai: 9/28 ở bộ mới, 3/296 trên tập kiểm tra.
+  \item \textbf{Chênh lệch giữa bộ cũ và bộ mới} (17/26 và 4/28) có ít nhất hai nguyên nhân mà phép thử không tách được: hệ thống đã sửa theo bộ cũ, và bộ mới có thể khó hơn.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Khâu hỏng đầu tiên của 28 câu A, B trong bộ mới (3B + LoRA), đọc bằng tay từng câu}
+\label{tab:loi-tu-do}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.0cm}cL}
+\toprule
+Khâu & Số câu & Ví dụ \\
+\midrule
+Từ thường bị coi là tên lạ, hệ thống từ chối & 9 & Viết hoa ``Ethereum'' đứng một mình là đủ để bị từ chối; ``Em'', ``Theo'', ``Compare''; tên tháng thứ hai trong câu tiếng
+Anh \\
+Từ thường hoặc con số bị nhận thành token & 4 & ``hash'' $\to$ token HASH; ``1'' trong ``1 triệu'' $\to$ token ``1'' \\
+Không đọc được số lượng của lớp & 1 & ``the 3 busiest DEX aggregators'' $\to$ lấy mặc định 5 \\
+Hiểu sai khoảng thời gian & 4 & ``Ba ngày đầu tháng 10'' $\to$ cả tháng 10 \\
+Tên và thời gian đúng, nhưng khối gợi ý hoặc mô hình sai & 6 & ``spent the most ETH on gas'' $\to$ lượng ETH chuyển đi \\
+Đúng & 4 & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bảng~\ref{tab:loi-tu-do} xếp 28 câu theo khâu hỏng đầu tiên:
+
+\begin{itemize}
+  \item \textbf{18/28 câu hỏng ngay ở khâu nhận tên, số lượng và thời gian,} và không câu nào trong số đó được trả lời đúng. Kết quả này trái với bộ đánh giá sinh từ mẫu, nơi lỗi còn lại chủ
+        yếu ở bước sinh SQL.
+  \item \textbf{Sửa khâu này thôi chưa đủ:} ở 10 câu đã đúng tên và thời gian, 3B + LoRA vẫn sai 6, trong đó 3 câu có phần lỗi ở bước chọn nghĩa thuộc tính (B5). Phép thử không tách được phần lỗi
+        của riêng mô hình.
+  \item \textbf{Không sửa hệ thống sau khi xem kết quả.} Quy tắc này được chốt trước, nên các lỗi trên là hạn chế và hướng phát triển. Nếu sửa thì phải đo lại
+        trên một bộ câu khác.
+\end{itemize}
 
 %======================================================================
 \section{Đóng góp và mức độ}
 %======================================================================
 
-Đồ án có bốn đóng góp \lv{mục 1.4}. Bảng~\ref{tab:contrib} tách cho mỗi đóng góp phần kế thừa, phần mới, bằng
-chứng và giới hạn của nó.
+Bảng~\ref{tab:contrib} tách cho mỗi đóng góp phần kế thừa, phần mới, bằng chứng và giới hạn.
 
-\begin{table}[!t]
+\begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{Bốn đóng góp: kế thừa, điểm mới, bằng chứng và giới hạn}
+\caption{Bốn đóng góp \lv{mục 1.4}: phần mới, bằng chứng và giới hạn}
 \label{tab:contrib}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash\hsize=1.4\hsize}X>{\raggedright\arraybackslash\hsize=0.85\hsize}X>{\raggedright\arraybackslash\hsize=0.75\hsize}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash\hsize=1.35\hsize}X>{\raggedright\arraybackslash\hsize=0.85\hsize}X>{\raggedright\arraybackslash\hsize=0.8\hsize}X}
 \toprule
-Đóng góp & Điểm mới so với các công trình đã khảo sát & Bằng chứng & Giới hạn \\
+Đóng góp & Phần kế thừa và phần mới & Bằng chứng & Giới hạn \\
 \midrule
 \textbf{1. Cơ sở dữ liệu và KB} &
-Cơ sở dữ liệu DuckDB 6 bảng khớp BigQuery, nạp được nhiều tháng; KB ánh xạ tên $\to$ tập địa chỉ, có lớp, tập
-đóng/mở và từ điển nghĩa mang sẵn biểu thức SQL. Dữ liệu gốc lấy từ BigQuery, nhãn lấy từ eth-labels &
-553 giá trị tổng hợp khớp BigQuery; mọi biểu thức nghĩa qua \code{EXPLAIN} &
-Mang tính hạ tầng; 169 thực thể; địa chỉ sinh tự động, không duyệt từng địa chỉ \\
+Kế thừa dữ liệu BigQuery và nhãn eth-labels. Mới: KB ánh xạ tên sang tập địa chỉ, có lớp, tập đóng/mở, từ điển nghĩa mang sẵn biểu thức SQL &
+1.124 giá trị tổng hợp của hai tháng khớp BigQuery &
+169 thực thể; địa chỉ sinh tự động, không duyệt từng địa chỉ \\
 \addlinespace
-\textbf{2. Liên kết và ký hiệu giữ chỗ} &
-Kế thừa khuôn ReFinED, khối gợi ý của BIRD, ý làm giàu câu hỏi của E-SQL. Mới: tìm địa chỉ từ KB ngoài cơ sở dữ
-liệu thay cho tìm giá trị trong cơ sở dữ liệu; ưu tiên token theo số ví gọi; top-$N$ của lớp ghi lý do vào
-prompt; nghĩa phụ thuộc loại đích; ký hiệu giữ chỗ kèm kiểm tra &
-Bỏ khối gợi ý: 0,768 $\to$ 0,015. Ký hiệu so với chép địa chỉ: 198/180, $p = 0{,}0039$. Kiểm tra ký hiệu sửa 34/0
-câu. Liên kết F1 0,982 &
-Quy tắc viết tay, trọng số cố định, không học; mới đo trên câu hỏi sinh từ mẫu \\
+\textbf{2. Liên kết thực thể và ký hiệu giữ chỗ} &
+Kế thừa khuôn của ReFinED (bảng bí danh, điểm ưu tiên, kiểu, NIL) và khối gợi ý kiểu evidence của BIRD. Mới: ưu tiên token theo số ví gọi contract; mở rộng lớp
+theo lượt gọi; một ký hiệu đại diện cho cả tập địa chỉ, kèm bước kiểm tra &
+Bỏ bước phân giải: 0,747 $\to$ 0,213 và 0,216. Kiểm tra ký hiệu sửa 34 câu của 3B gốc, không làm sai câu nào; sau LoRA không còn lỗi này để sửa &
+Quy tắc viết tay, trọng số đặt tay; chỉ tốt với cách hỏi đã có quy tắc (4/28 câu viết tự do) \\
 \addlinespace
 \textbf{3. Bộ đánh giá} &
-Song ngữ Việt--Anh, có nhãn liên kết chuẩn bên cạnh SQL chuẩn, có câu NIL và câu không hỗ trợ, chia theo mẫu, có
-nhãn mẫu gần/xa. Bài crypto của Spider 2.0 Lite thường cho sẵn địa chỉ &
-505 câu, 40 mẫu; SQL chuẩn qua SQLGlot ở hai phương ngữ và chạy được trên DuckDB; bộ chấm được kiểm bằng ba phép thử &
-Sinh từ mẫu, không phải câu hỏi thật; lỗi SQL chuẩn ở 2 mẫu; thiên lệch chọn câu có chủ đích \\
+Song ngữ Việt--Anh, có nhãn liên kết chuẩn bên cạnh SQL chuẩn, có câu phải từ chối, chia theo mẫu, có nhãn mẫu gần/xa &
+505 câu, 40 mẫu; SQL chuẩn đều chạy được trên DuckDB &
+Sinh từ mẫu, viết cùng lúc với bộ liên kết; không có câu mà đáp án rỗng hoặc bằng 0; SQL chuẩn của 2 mẫu có lỗi \\
 \addlinespace
-\textbf{4. Đánh giá hai giai đoạn} &
-So sánh có kiểm soát: cùng prompt, runtime và bộ chấm, chỉ khác bộ điều hợp. Phát hiện: sau LoRA, 1,5B ngang 3B;
-LoRA không tổng quát hoá sang khung SQL chưa gặp &
-1,5B: 64/0 câu, $p < 0{,}0001$; 3B mẫu gần 16/1; 4 mẫu cần khung mới đúng 0 câu &
-Mức tăng của 3B chưa vững: $p = 0{,}024$, thành $0{,}060$ với số đo phụ, $0{,}081$ trên hai tháng; mỗi cấu hình
-chạy một lần \\
+\textbf{4. Đánh giá có kiểm soát} &
+Hai giai đoạn chỉ khác bộ điều hợp LoRA; ba đường cơ sở khác chủ yếu ở bước phân giải; kiểm định theo mẫu; phép thử câu viết tự do được khoá trước &
+Mức tăng của 1,5B vững; 1,5B + LoRA ngang 3B + LoRA; chưa thấy LoRA giúp ở cấu trúc truy vấn mới (0/53 câu, một phần do lỗi SQL chuẩn và khối gợi ý) &
+Mỗi cấu hình chạy một lần; hai mô hình cùng họ Qwen \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -458,69 +627,57 @@ chạy một lần \\
 \textbf{Em tự đánh giá như sau.}
 
 \begin{itemize}
-  \item \textbf{Đồ án không đề xuất thuật toán học máy mới.} Bộ liên kết là quy tắc, LoRA là kỹ thuật chuẩn. Đóng
-        góp nằm ở cách ghép: đưa liên kết thực thể dựa trên KB vào Text-to-SQL cho một loại dữ liệu mà liên kết
-        giá trị thông thường không dùng được, và thiết kế giao diện giữa hai phần (khối gợi ý, ký hiệu giữ chỗ)
-        sao cho một mô hình 1,5B--3B dùng được.
-  \item \textbf{Bằng chứng mạnh nhất} là cho khối gợi ý và ký hiệu giữ chỗ: các thí nghiệm bỏ thành phần cho chênh
-        lệch lớn và có ý nghĩa thống kê.
-  \item \textbf{Phát hiện về LoRA là kết quả âm có giá trị:} nhờ nhãn mẫu gần/xa, đồ án chỉ ra được mức tăng nằm ở
-        đâu và chỗ nào bộ điều hợp làm hại (4 mẫu cần khung mới).
-  \item \textbf{Điểm yếu nhất} là chưa đo trên câu hỏi thật của người dùng. Em mới có một phép thử không chính thức
-        với 38 câu tự viết (mục~\ref{sec:sau}): ban đầu 3B + LoRA chỉ đúng 13/38, phần lớn do bộ liên kết; sau khi
-        bổ sung quy tắc thì đúng 26/38.
+  \item \textbf{Đồ án không đề xuất thuật toán học máy mới.} Bộ liên kết là quy tắc, LoRA là kỹ thuật chuẩn. Đóng góp nằm ở cách ghép liên kết thực thể dựa trên
+        KB với Text-to-SQL để một mô hình 1,5B--3B dùng được, và ở phần đánh giá.
+  \item \textbf{Kết luận chắc nhất:} trên câu hỏi sinh từ mẫu, với mô hình 3B gốc, tra tên ra địa chỉ bằng một bước riêng tốt hơn nhiều so với để mô hình tự tra.
+  \item \textbf{Điểm yếu nhất:} hệ thống phụ thuộc vào cách diễn đạt mà quy tắc và từ điển đã biết. EX 0,77--0,81 là kết quả trong vùng đó, không phải mức mà người
+        dùng sẽ thấy khi hỏi tự do.
 \end{itemize}
 
+\FloatBarrier
 %======================================================================
-\section{Hạn chế}
+\section{Hạn chế khác}
+\label{sec:han-che}
 %======================================================================
 
 \begin{itemize}
-  \item Mức tăng của 3B nhờ LoRA chưa vững về thống kê và nằm hoàn toàn ở mẫu gần.
-  \item Bộ đánh giá sinh từ 40 mẫu. Có thiên lệch chọn câu có chủ đích để bắt lỗi bỏ điều kiện giao dịch thành
-        công, và SQL chuẩn của hai mẫu ``lớn nhất'' trả thừa một cột.
-  \item Bộ liên kết đọc nhầm chữ ``Rank'' đầu câu thành tên lạ (5 câu bị từ chối) và cắt tên dài hơn 5 từ.
-  \item Sàn tập trung có tập địa chỉ mở, nên kết quả về sàn chỉ là cận dưới.
-  \item SQL chuẩn và dự đoán dùng cùng tập địa chỉ của KB, nên EX không phát hiện được địa chỉ mà KB bỏ sót.
-  \item Hai tháng dữ liệu, sáu bảng; KB và dữ liệu huấn luyện dựa trên tháng 9; mỗi cấu hình chạy một lần; không
-        hiệu chỉnh cho nhiều phép so sánh.
+  \item \textbf{Phiên bản hệ thống.} Sau các lần chạy ở Bảng~\ref{tab:main}, bộ liên kết và khối gợi ý được bổ sung quy tắc (29/11 đến 5/12), làm đổi prompt của 15/328
+        câu kiểm tra. Bốn cấu hình chính không được chạy lại. Cả 15 câu đều có một điều kiện chưa gắn ký hiệu trong khối gợi ý, và lỗi này hại bản LoRA hơn bản gốc (3B: đúng 0 và 7 câu).
+        Bỏ 15 câu này, mức tăng của 3B là 26 câu tốt lên, 7 câu xấu đi, $p_{\text{mẫu}} = 0{,}09$, vẫn chưa có ý nghĩa thống kê; mức tăng của 1,5B vẫn vững ($0{,}006$). Kết luận về đường cơ sở cũng không đổi.
+        Phép tính này làm sau khi đã xem kết quả. Phép thử ở mục~\ref{sec:tu-do} dùng bản mới.
+  \item \textbf{Tập kiểm tra không còn hoàn toàn mới.} Mẫu huấn luyện được viết khi đã có danh mục mẫu của tập kiểm tra. Bộ hai tháng là một lần rút câu hỏi mới trên
+        cùng các mẫu.
+  \item \textbf{Địa chỉ.} SQL chuẩn và dự đoán dùng cùng tập địa chỉ của KB, nên EX không phát hiện được địa chỉ mà KB bỏ sót. Với sàn tập trung, tập địa chỉ chỉ là
+        cận dưới.
+  \item \textbf{Trọng số của bộ liên kết} đặt tay và chỉnh trên tập phát triển; chưa có phân tích độ nhạy.
+  \item \textbf{Tính mới của ký hiệu giữ chỗ:} em chưa tra xong các công trình cũ về việc thay giá trị bằng biến trong Text-to-SQL.
+  \item \textbf{Số lần chạy và số phép so sánh.} Mỗi cấu hình chạy một lần. Chỉ phần đường cơ sở được hiệu chỉnh cho nhiều phép so sánh.
 \end{itemize}
 
 %======================================================================
-\section{Phần làm thêm sau bản luận văn ngày 22/11}
-\label{sec:sau}
+\section{Việc tiếp theo và xin ý kiến thầy}
 %======================================================================
 
-\begin{itemize}
-  \item \textbf{Giao diện web hỏi đáp} (FastAPI và Next.js): chọn một trong bốn cấu hình, xem kết quả liên kết, khối
-        gợi ý, SQL, bảng kết quả và 7 loại biểu đồ. Câu trả lời trên giao diện giống hệt các lần chạy thực nghiệm
-        (kiểm tra 92/92 lượt hỏi). Phần này chưa có trong luận văn.
-  \item \textbf{Phép thử 38 câu hỏi tự viết}, khác mẫu: lỗi chủ yếu đến từ bộ liên kết (từ tiếng Việt thông dụng
-        khớp mờ vào tên token, thiếu cụm từ, câu ngoài thời gian dữ liệu vẫn sinh SQL). Sau khi sửa, 3B + LoRA tăng
-        từ 13 lên 26/38 câu.
-  \item \textbf{Quy tắc mới cho câu nhắc nhiều token hoặc nhiều thực thể} (ký hiệu gộp \code{\{E3\}} $=$
-        \code{\{E1\}} $\cup$ \code{\{E2\}}) và cho câu xếp hạng không nêu địa chỉ. Quy tắc thứ hai làm đổi prompt
-        của 13 câu kiểm tra tháng 9; kết quả ở trên chưa chạy lại, và luận văn đã ghi rõ ngoại lệ này.
-\end{itemize}
-
-%======================================================================
-\section{Xin ý kiến thầy}
-%======================================================================
+\textbf{Việc tiếp theo:}
 
 \begin{enumerate}
-  \item \textbf{Tên đề tài:} em đổi tên đề tài từ ``Phân tích dữ liệu Blockchain và ứng dụng'' thành ``Truy vấn
-        dữ liệu Ethereum bằng ngôn ngữ tự nhiên kết hợp liên kết thực thể và mô hình ngôn ngữ nhỏ'' (tiếng Anh:
-        \textit{Natural Language Querying of Ethereum Data with Entity Linking and Small Language Models}). Em cần
-        làm thủ tục gì để cập nhật tên đề tài?
-  \item \textbf{Cách trình bày đóng góp:} cách em tự đánh giá ở mục 4 (đóng góp nằm ở cách ghép và ở bằng chứng
-        thực nghiệm, không ở thuật toán mới) có phù hợp với yêu cầu của đồ án không?
-  \item \textbf{Tài liệu tham khảo dạng trang web:} 12/43 mục là đặc tả và tài liệu phần mềm. Thầy có chấp nhận các
-        mục này không?
+  \item Phân tích độ nhạy của trọng số bộ liên kết.
+  \item Sửa luận văn: các mô tả bài báo chưa chính xác, Bảng 2.1 và phát biểu khoảng trống; đưa vào đường cơ sở, kiểm định theo mẫu và phép thử câu viết tự do; viết lại tóm
+        tắt và kết luận theo đúng mức bằng chứng.
+  \item Chuẩn bị bảo vệ. Giao diện web hỏi đáp đã chạy được, có thể dùng để demo.
+\end{enumerate}
+
+\textbf{Xin ý kiến thầy:}
+
+\begin{enumerate}
+  \item \textbf{Kết quả với câu viết tự do (4/28).} Em định báo cáo nguyên con số này như một hạn chế chính và không sửa hệ thống nữa. Cách khác là sửa bộ liên kết rồi đo lại
+        bằng một bộ câu mới do người dùng thật viết, tốn thêm thời gian. Thầy khuyên chọn hướng nào?
+  \item \textbf{Cách trình bày đóng góp:} đặt trọng tâm vào bước phân giải tên ra địa chỉ và phần đánh giá, như Bảng~\ref{tab:contrib}, có phù hợp với yêu cầu của đồ án
+        không?
+  \item \textbf{Tên đề tài:} em đổi tên từ ``Phân tích dữ liệu Blockchain và ứng dụng'' thành tên ở đầu báo cáo. Em cần làm thủ tục gì?
   \item \textbf{Khai báo công cụ hỗ trợ:} khoa có yêu cầu mục này không, và nên đặt ở đâu?
-  \item \textbf{Kho mã công khai:} kho chưa có file giấy phép và có chứa tên nhãn lấy từ Etherscan. Em có nên thêm
-        giấy phép, hay giới hạn quyền truy cập?
-  \item \textbf{Giao diện web và quy tắc mới:} có nên đưa vào luận văn và demo khi bảo vệ không, và có nên chạy lại
-        tập kiểm tra với prompt mới (lần thứ ba nhìn tập kiểm tra) không?
+  \item \textbf{Tài liệu tham khảo dạng trang web:} 12/43 mục là đặc tả và tài liệu phần mềm. Thầy có chấp nhận không?
+  \item \textbf{Kho mã công khai:} kho chưa có giấy phép và có chứa tên nhãn lấy từ Etherscan. Em nên thêm giấy phép hay giới hạn quyền truy cập?
 \end{enumerate}
 
 \end{document}
