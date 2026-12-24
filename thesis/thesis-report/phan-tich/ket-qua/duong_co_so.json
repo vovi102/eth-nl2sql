@@ -1,0 +1,8804 @@
+{
+ "dev": {
+  "ex": {
+   "mặc định": {
+    "tat_ca": {
+     "dung": 161,
+     "n": 177,
+     "ex": 0.9096
+    },
+    "tra_loi_duoc": {
+     "dung": 145,
+     "n": 161,
+     "ex": 0.9006
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 16,
+     "n": 16,
+     "ex": 1.0
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 23,
+      "n": 26,
+      "ex": 0.8846
+     },
+     "entity": {
+      "dung": 40,
+      "n": 42,
+      "ex": 0.9524
+     },
+     "address": {
+      "dung": 21,
+      "n": 26,
+      "ex": 0.8077
+     },
+     "class": {
+      "dung": 24,
+      "n": 28,
+      "ex": 0.8571
+     },
+     "ambiguous": {
+      "dung": 13,
+      "n": 15,
+      "ex": 0.8667
+     },
+     "plain": {
+      "dung": 24,
+      "n": 24,
+      "ex": 1.0
+     },
+     "nil": {
+      "dung": 8,
+      "n": 8,
+      "ex": 1.0
+     },
+     "unsupported": {
+      "dung": 8,
+      "n": 8,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 109,
+      "n": 123,
+      "ex": 0.8862
+     },
+     "xa": {
+      "dung": 36,
+      "n": 38,
+      "ex": 0.9474
+     }
+    },
+    "loai_ket_qua": {
+     "correct": 161,
+     "wrong_result": 4,
+     "parse": 2,
+     "abstained": 3,
+     "execution": 7
+    }
+   },
+   "A1": {
+    "tat_ca": {
+     "dung": 33,
+     "n": 177,
+     "ex": 0.1864
+    },
+    "tra_loi_duoc": {
+     "dung": 25,
+     "n": 161,
+     "ex": 0.1553
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 8,
+     "n": 16,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 1,
+      "n": 26,
+      "ex": 0.0385
+     },
+     "entity": {
+      "dung": 0,
+      "n": 42,
+      "ex": 0.0
+     },
+     "address": {
+      "dung": 0,
+      "n": 26,
+      "ex": 0.0
+     },
+     "class": {
+      "dung": 0,
+      "n": 28,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 0,
+      "n": 15,
+      "ex": 0.0
+     },
+     "plain": {
+      "dung": 24,
+      "n": 24,
+      "ex": 1.0
+     },
+     "nil": {
+      "dung": 0,
+      "n": 8,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 8,
+      "n": 8,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 1,
+      "n": 123,
+      "ex": 0.0081
+     },
+     "xa": {
+      "dung": 24,
+      "n": 38,
+      "ex": 0.6316
+     }
+    },
+    "loai_ket_qua": {
+     "execution": 75,
+     "wrong_result": 50,
+     "not_a_query": 1,
+     "parse": 9,
+     "correct": 33,
+     "timeout": 1,
+     "wrong_decision": 8
+    }
+   },
+   "A2": {
+    "tat_ca": {
+     "dung": 39,
+     "n": 177,
+     "ex": 0.2203
+    },
+    "tra_loi_duoc": {
+     "dung": 31,
+     "n": 161,
+     "ex": 0.1925
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 8,
+     "n": 16,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 0,
+      "n": 26,
+      "ex": 0.0
+     },
+     "entity": {
+      "dung": 9,
+      "n": 42,
+      "ex": 0.2143
+     },
+     "address": {
+      "dung": 0,
+      "n": 26,
+      "ex": 0.0
+     },
+     "class": {
+      "dung": 0,
+      "n": 28,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 0,
+      "n": 15,
+      "ex": 0.0
+     },
+     "plain": {
+      "dung": 22,
+      "n": 24,
+      "ex": 0.9167
+     },
+     "nil": {
+      "dung": 0,
+      "n": 8,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 8,
+      "n": 8,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 9,
+      "n": 123,
+      "ex": 0.0732
+     },
+     "xa": {
+      "dung": 22,
+      "n": 38,
+      "ex": 0.5789
+     }
+    },
+    "loai_ket_qua": {
+     "wrong_result": 59,
+     "correct": 39,
+     "execution": 67,
+     "timeout": 1,
+     "parse": 3,
+     "wrong_decision": 8
+    }
+   },
+   "A3": {
+    "tat_ca": {
+     "dung": 52,
+     "n": 177,
+     "ex": 0.2938
+    },
+    "tra_loi_duoc": {
+     "dung": 44,
+     "n": 161,
+     "ex": 0.2733
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 8,
+     "n": 16,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 2,
+      "n": 26,
+      "ex": 0.0769
+     },
+     "entity": {
+      "dung": 12,
+      "n": 42,
+      "ex": 0.2857
+     },
+     "address": {
+      "dung": 6,
+      "n": 26,
+      "ex": 0.2308
+     },
+     "class": {
+      "dung": 0,
+      "n": 28,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 1,
+      "n": 15,
+      "ex": 0.0667
+     },
+     "plain": {
+      "dung": 23,
+      "n": 24,
+      "ex": 0.9583
+     },
+     "nil": {
+      "dung": 0,
+      "n": 8,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 8,
+      "n": 8,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 21,
+      "n": 123,
+      "ex": 0.1707
+     },
+     "xa": {
+      "dung": 23,
+      "n": 38,
+      "ex": 0.6053
+     }
+    },
+    "loai_ket_qua": {
+     "execution": 80,
+     "wrong_result": 34,
+     "correct": 52,
+     "parse": 2,
+     "timeout": 1,
+     "wrong_decision": 8
+    }
+   }
+  },
+  "kiem_dinh": {
+   "161 câu": {
+    "mặc định -> A2": {
+     "n_cau": 161,
+     "dung_truoc": 145,
+     "dung_sau": 31,
+     "tot_len": 0,
+     "xau_di": 114,
+     "p_cau": 9.62964972193618e-35,
+     "delta_ex": -0.7081,
+     "n_mau": 12,
+     "mau_tot_len": 0,
+     "mau_xau_di": 11,
+     "mau_khong_doi": 1,
+     "net": -114,
+     "p_hoan_vi": 0.0009765625,
+     "p_nho_nhat": 0.0009765625,
+     "ci95_delta_ex": [
+      -0.8476,
+      -0.539
+     ],
+     "p_dau": 0.0009765625,
+     "p_durkalski": 0.001490710813023585,
+     "p_hoan_vi_holm": 0.00390625
+    },
+    "mặc định -> A3": {
+     "n_cau": 161,
+     "dung_truoc": 145,
+     "dung_sau": 44,
+     "tot_len": 0,
+     "xau_di": 101,
+     "p_cau": 7.888609052210118e-31,
+     "delta_ex": -0.6273,
+     "n_mau": 12,
+     "mau_tot_len": 0,
+     "mau_xau_di": 11,
+     "mau_khong_doi": 1,
+     "net": -101,
+     "p_hoan_vi": 0.0009765625,
+     "p_nho_nhat": 0.0009765625,
+     "ci95_delta_ex": [
+      -0.7771,
+      -0.4522
+     ],
+     "p_dau": 0.0009765625,
+     "p_durkalski": 0.0020076118925593835,
+     "p_hoan_vi_holm": 0.00390625
+    },
+    "A2 -> A3": {
+     "n_cau": 161,
+     "dung_truoc": 31,
+     "dung_sau": 44,
+     "tot_len": 15,
+     "xau_di": 2,
+     "p_cau": 0.002349853515625,
+     "delta_ex": 0.0807,
+     "n_mau": 12,
+     "mau_tot_len": 5,
+     "mau_xau_di": 0,
+     "mau_khong_doi": 7,
+     "net": 13,
+     "p_hoan_vi": 0.0625,
+     "p_nho_nhat": 0.0625,
+     "ci95_delta_ex": [
+      0.0186,
+      0.1646
+     ],
+     "p_dau": 0.0625,
+     "p_durkalski": 0.0687035743228782,
+     "p_hoan_vi_holm": 0.125
+    },
+    "A1 -> A2": {
+     "n_cau": 161,
+     "dung_truoc": 25,
+     "dung_sau": 31,
+     "tot_len": 9,
+     "xau_di": 3,
+     "p_cau": 0.14599609375,
+     "delta_ex": 0.0373,
+     "n_mau": 12,
+     "mau_tot_len": 2,
+     "mau_xau_di": 2,
+     "mau_khong_doi": 8,
+     "net": 6,
+     "p_hoan_vi": 0.625,
+     "p_nho_nhat": 0.125,
+     "ci95_delta_ex": [
+      -0.0321,
+      0.1296
+     ],
+     "p_dau": 1.0,
+     "p_durkalski": 0.3961439091520741,
+     "p_hoan_vi_holm": 0.625
+    },
+    "mặc định -> A1": {
+     "n_cau": 161,
+     "dung_truoc": 145,
+     "dung_sau": 25,
+     "tot_len": 0,
+     "xau_di": 120,
+     "p_cau": 1.504632769052528e-36,
+     "delta_ex": -0.7453,
+     "n_mau": 12,
+     "mau_tot_len": 0,
+     "mau_xau_di": 10,
+     "mau_khong_doi": 2,
+     "net": -120,
+     "p_hoan_vi": 0.001953125,
+     "p_nho_nhat": 0.001953125,
+     "ci95_delta_ex": [
+      -0.8994,
+      -0.5478
+     ],
+     "p_dau": 0.001953125,
+     "p_durkalski": 0.001736349520725215
+    }
+   }
+  },
+  "thoi_gian": {
+   "mặc định": {
+    "bat_dau": "2026-11-20T00:35:08",
+    "giay": 805.1,
+    "giay_moi_cau": 4.78,
+    "cau_sql": 158,
+    "hoi_lai": 25,
+    "repair_skipped": null,
+    "max_tokens": 512
+   },
+   "A1": {
+    "bat_dau": "2026-12-22T00:18:34",
+    "giay": 1304.8,
+    "giay_moi_cau": 6.85,
+    "cau_sql": 169,
+    "hoi_lai": 94,
+    "repair_skipped": null,
+    "max_tokens": 1024
+   },
+   "A2": {
+    "bat_dau": "2026-12-22T01:14:13",
+    "giay": 1089.3,
+    "giay_moi_cau": 6.19,
+    "cau_sql": 169,
+    "hoi_lai": 76,
+    "repair_skipped": null,
+    "max_tokens": 1024
+   },
+   "A3": {
+    "bat_dau": "2026-12-23T22:43:22",
+    "giay": 2479.4,
+    "giay_moi_cau": 14.32,
+    "cau_sql": 169,
+    "hoi_lai": 84,
+    "repair_skipped": 3,
+    "max_tokens": 1024
+   }
+  },
+  "dung_link": {
+   "A2": {
+    "cau_sql": 169,
+    "dung_link": 132,
+    "dung_link_dung": 9,
+    "theo_bang": {
+     "entity_addresses": 92,
+     "entity_aliases": 45,
+     "entity_classes": 22,
+     "token_stats": 11,
+     "entities": 5,
+     "amended_tokens": 2,
+     "tokens": 1
+    },
+    "dung_callers": 0
+   },
+   "A3": {
+    "cau_sql": 169,
+    "dung_link": 116,
+    "dung_link_dung": 12,
+    "theo_bang": {
+     "entity_addresses": 80,
+     "entity_aliases": 55,
+     "token_stats": 17,
+     "entity_classes": 17,
+     "entities": 14,
+     "tokens_latest": 1,
+     "tokens": 1
+    },
+    "dung_callers": 1
+   }
+  },
+  "loi_thuc_thi": {
+   "A1": {
+    "cột không có: symbol": 42,
+    "cột không có: decimals_int": 7,
+    "khác: Binder Error: Ambiguous reference to column name \"block_timestamp\" (use: 'token_": 5,
+    "đổi kiểu": 3,
+    "cột không có: decimals": 3,
+    "cột không có: receipt_status": 3,
+    "hàm gộp trong WHERE": 2,
+    "hàm sai kiểu": 2,
+    "cột không có: amount": 2,
+    "cột không có: token_standards": 1,
+    "cột không có: token_address": 1,
+    "khác: Binder Error: Referenced table \"T4\" not found!": 1,
+    "cột không có: receipt_gas_used": 1,
+    "khác: Parser Error: syntax error at or near \"AS\"": 1,
+    "cột không có: proxy_standard": 1
+   },
+   "A2": {
+    "cột không có: address": 29,
+    "cột không có: decimals": 9,
+    "khác: Binder Error: Referenced table \"link.token_stats\" not found!": 9,
+    "cột không có: canonical_id": 7,
+    "hàm sai kiểu": 3,
+    "bảng không có: amended_tokens": 2,
+    "cột không có: entity_id": 1,
+    "bảng không có: tokens": 1,
+    "khác: Binder Error: Referenced table \"link.entity_addresses\" not found!": 1,
+    "cột không có: receipt_status": 1,
+    "cột không có: to_address": 1,
+    "cột không có: decimals_int": 1,
+    "cột không có: calls": 1,
+    "khác: Binder Error: Referenced table \"entity_aliases_2\" not found!": 1
+   },
+   "A3": {
+    "cột không có: address": 36,
+    "cột không có: decimals": 12,
+    "cột không có: entity_id": 10,
+    "cột không có: block_timestamp": 5,
+    "cột không có: address_norm": 3,
+    "khác: Binder Error: Referenced table \"link.token_stats\" not found!": 3,
+    "hàm gộp trong WHERE": 2,
+    "cột không có: canonical_id": 1,
+    "cột không có: value": 1,
+    "khác: Binder Error: Ambiguous reference to column name \"block_timestamp\" (use: 'token_": 1,
+    "hàm sai kiểu": 1,
+    "bảng không có: tokens_latest": 1,
+    "bảng không có: tokens": 1,
+    "cột không có: name_en": 1,
+    "cột không có: classes": 1,
+    "cột không có: amount": 1
+   }
+  },
+  "tra_dia_chi": {
+   "A2": {
+    "cau": {
+     "cau": 137,
+     "moi_cum_khop": 10,
+     "co_cum_khop": 12,
+     "moi_cum_khop_va_dung": 9,
+     "dung": 9
+    },
+    "cum_theo_loai": {
+     "entity": {
+      "giao": 5,
+      "khop": 9,
+      "khong": 28
+     },
+     "address": {
+      "khong": 38,
+      "khop": 3
+     },
+     "token": {
+      "khong": 60
+     },
+     "class": {
+      "khong": 28
+     }
+    },
+    "khop_theo_nguon": {
+     "truy_van_con": 11,
+     "noi_bang": 1
+    },
+    "truy_van_con": {
+     "con_chay_duoc": 67,
+     "con_khong_chay": 85,
+     "con_rong": 39,
+     "noi_chay_duoc": 11,
+     "noi_khong_chay": 10,
+     "khong_doc_duoc": 3
+    },
+    "tung_cau": [
+     {
+      "q": "m00001",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00002",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00003",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00004",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00005",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00006",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00007",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00008",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00009",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00010",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00011",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00012",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00013",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00014",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00015",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00016",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00017",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00018",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00019",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00020",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00021",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00022",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00023",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00024",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00025",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00026",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00027",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00028",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00029",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00030",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00031",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00032",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00033",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00034",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00035",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00036",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00037",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00038",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00039",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00040",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00041",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00042",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00043",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00044",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00045",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00046",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00047",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00048",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00049",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00050",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00051",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00052",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00053",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00054",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00055",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00056",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00057",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00058",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00059",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00060",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00061",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00062",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00063",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00064",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00065",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00066",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00067",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00068",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00069",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00070",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00071",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00072",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00073",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00074",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00075",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00076",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00077",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00078",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00079",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00080",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00081",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00082",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00083",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00084",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00085",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00086",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00087",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00088",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00089",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00090",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00091",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00092",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00093",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00094",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00095",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00096",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00097",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00098",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00099",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00100",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00101",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00102",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00103",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00104",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00105",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00106",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00107",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00108",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00109",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00110",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00111",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00112",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00113",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00114",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00115",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00116",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00117",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00118",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00119",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00120",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00121",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00122",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00123",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00124",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00125",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00126",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00127",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00128",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00129",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00130",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00131",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00132",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00133",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00134",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00135",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00136",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00137",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     }
+    ]
+   },
+   "A3": {
+    "cau": {
+     "cau": 137,
+     "moi_cum_khop": 32,
+     "co_cum_khop": 39,
+     "moi_cum_khop_va_dung": 21,
+     "dung": 21
+    },
+    "cum_theo_loai": {
+     "entity": {
+      "khong": 23,
+      "khop": 17,
+      "giao": 2
+     },
+     "address": {
+      "khop": 20,
+      "khong": 18,
+      "giao": 3
+     },
+     "token": {
+      "khong": 46,
+      "giao": 11,
+      "khop": 3
+     },
+     "class": {
+      "khong": 27,
+      "giao": 1
+     }
+    },
+    "khop_theo_nguon": {
+     "truy_van_con": 15,
+     "noi_bang": 3,
+     "viet_san": 22
+    },
+    "truy_van_con": {
+     "con_chay_duoc": 46,
+     "con_khong_chay": 62,
+     "con_rong": 18,
+     "noi_chay_duoc": 20,
+     "noi_khong_chay": 26,
+     "khong_doc_duoc": 2
+    },
+    "tung_cau": [
+     {
+      "q": "m00001",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00002",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00003",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00004",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00005",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00006",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00007",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00008",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00009",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00010",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00011",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00012",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00013",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00014",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00015",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00016",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00017",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00018",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00019",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00020",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00021",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00022",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00023",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00024",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00025",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00026",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00027",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00028",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00029",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00030",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00031",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00032",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00033",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00034",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00035",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00036",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00037",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00038",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00039",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00040",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00041",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00042",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00043",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00044",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00045",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00046",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00047",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00048",
+      "nhom": "address",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00049",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00050",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00051",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00052",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00053",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00054",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00055",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00056",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00057",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00058",
+      "nhom": "address",
+      "cum": [
+       "giao",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00059",
+      "nhom": "address",
+      "cum": [
+       "giao",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00060",
+      "nhom": "address",
+      "cum": [
+       "khop",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00061",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00062",
+      "nhom": "address",
+      "cum": [
+       "khop",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00063",
+      "nhom": "address",
+      "cum": [
+       "giao",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00064",
+      "nhom": "address",
+      "cum": [
+       "khop",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00065",
+      "nhom": "address",
+      "cum": [
+       "giao",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00066",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00067",
+      "nhom": "address",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00068",
+      "nhom": "address",
+      "cum": [
+       "khop",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00069",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00070",
+      "nhom": "token",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00071",
+      "nhom": "token",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00072",
+      "nhom": "token",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00073",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00074",
+      "nhom": "token",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00075",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00076",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00077",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00078",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00079",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00080",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00081",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00082",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00083",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00084",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00085",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00086",
+      "nhom": "token",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00087",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00088",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00089",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00090",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00091",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00092",
+      "nhom": "token",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00093",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00094",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00095",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00096",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00097",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00098",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00099",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00100",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00101",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00102",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00103",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00104",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00105",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00106",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00107",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00108",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00109",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00110",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00111",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00112",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00113",
+      "nhom": "class",
+      "cum": [
+       "giao",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00114",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00115",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00116",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00117",
+      "nhom": "class",
+      "cum": [
+       "giao",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00118",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00119",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00120",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00121",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00122",
+      "nhom": "class",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00123",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00124",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00125",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00126",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00127",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00128",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00129",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00130",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00131",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00132",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00133",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00134",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00135",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00136",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00137",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     }
+    ]
+   }
+  },
+  "token_ten_chung": {
+   "cum": 54,
+   "cau": 54,
+   "so_token_moi_ten": [
+    2,
+    1832
+   ],
+   "lien_ket_dung": 52,
+   "mặc định": 42,
+   "A1": 1,
+   "A2": 0,
+   "A2_dung_callers": 0,
+   "A3": 1,
+   "A3_dung_callers": 0,
+   "A3_chep_candidates": {
+    "chep": 23,
+    "co_dia_chi_token_dung": 7,
+    "dung": 1
+   },
+   "tung_cum": [
+    {
+     "q": "m00056",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00057",
+     "cum": "ENJ",
+     "so_token": 12,
+     "dich": "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",
+     "lien_ket": true
+    },
+    {
+     "q": "m00058",
+     "cum": "Morpho Token",
+     "so_token": 19,
+     "dich": "0x58d97b57bb95320f9a05dc918aef65434969c2b2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00059",
+     "cum": "crvUSD",
+     "so_token": 2,
+     "dich": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+     "lien_ket": true
+    },
+    {
+     "q": "m00060",
+     "cum": "Paxos Gold",
+     "so_token": 18,
+     "dich": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "lien_ket": true
+    },
+    {
+     "q": "m00061",
+     "cum": "USDS",
+     "so_token": 27,
+     "dich": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+     "lien_ket": true
+    },
+    {
+     "q": "m00063",
+     "cum": "Wrapped BTC",
+     "so_token": 54,
+     "dich": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+     "lien_ket": true
+    },
+    {
+     "q": "m00064",
+     "cum": "USD₮",
+     "so_token": 4,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00065",
+     "cum": "CRV",
+     "so_token": 24,
+     "dich": "0xd533a949740bb3306d119cc777fa900ba034cd52",
+     "lien_ket": true
+    },
+    {
+     "q": "m00066",
+     "cum": "ChainLink Token",
+     "so_token": 38,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00067",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00068",
+     "cum": "SKL",
+     "so_token": 11,
+     "dich": "0x00c83aecc790e8a4453e5dd3b0b4b3680501a7a7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00070",
+     "cum": "Fake World Assets",
+     "so_token": 3,
+     "dich": "0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",
+     "lien_ket": true
+    },
+    {
+     "q": "m00072",
+     "cum": "Robo Token",
+     "so_token": 3,
+     "dich": "0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e",
+     "lien_ket": true
+    },
+    {
+     "q": "m00073",
+     "cum": "LRC",
+     "so_token": 3,
+     "dich": "0xbbbbca6a901c926f240b89eacb641d8aec7aeafd",
+     "lien_ket": true
+    },
+    {
+     "q": "m00074",
+     "cum": "Pin",
+     "so_token": 8,
+     "dich": "0x2e44f3f609ff5aa4819b323fd74690f07c3607c4",
+     "lien_ket": true
+    },
+    {
+     "q": "m00075",
+     "cum": "AZTEC",
+     "so_token": 21,
+     "dich": "0xa27ec0006e59f245217ff08cd52a7e8b169e62d2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00076",
+     "cum": "ZRX",
+     "so_token": 10,
+     "dich": "0xe41d2489571d322189246dafa5ebde1f4699f498",
+     "lien_ket": true
+    },
+    {
+     "q": "m00077",
+     "cum": "W",
+     "so_token": 11,
+     "dich": "0xb0ffa8000886e57f86dd5264b9582b2ad87b2b91",
+     "lien_ket": true
+    },
+    {
+     "q": "m00078",
+     "cum": "VOLT",
+     "so_token": 26,
+     "dich": "0x7f792db54b0e580cdc755178443f0430cf799aca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00079",
+     "cum": "ETHFI",
+     "so_token": 28,
+     "dich": "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb",
+     "lien_ket": true
+    },
+    {
+     "q": "m00080",
+     "cum": "WIN",
+     "so_token": 19,
+     "dich": "0xb10cb07ca2cdac77fbb5707f6690301f9d036f45",
+     "lien_ket": true
+    },
+    {
+     "q": "m00081",
+     "cum": "Wrapped BTC",
+     "so_token": 54,
+     "dich": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+     "lien_ket": true
+    },
+    {
+     "q": "m00082",
+     "cum": "USDS Stablecoin",
+     "so_token": 8,
+     "dich": "0xdc035d45d973e3ec169d2276ddab16f1e407384f",
+     "lien_ket": true
+    },
+    {
+     "q": "m00083",
+     "cum": "ChainLink Token",
+     "so_token": 38,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00084",
+     "cum": "CONDO",
+     "so_token": 42,
+     "dich": "0xfe99b2fe66c7725ce30730010a864740e7c39b26",
+     "lien_ket": true
+    },
+    {
+     "q": "m00085",
+     "cum": "YGG",
+     "so_token": 3,
+     "dich": "0x25f8087ead173b73d6e8b84329989a8eea16cf73",
+     "lien_ket": true
+    },
+    {
+     "q": "m00086",
+     "cum": "Wrapped liquid staked Ether 2.0",
+     "so_token": 6,
+     "dich": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "lien_ket": false
+    },
+    {
+     "q": "m00088",
+     "cum": "Synapse",
+     "so_token": 10,
+     "dich": "0x0f2d719407fdbeff09d87557abb7232601fd9f29",
+     "lien_ket": true
+    },
+    {
+     "q": "m00089",
+     "cum": "KERNEL",
+     "so_token": 9,
+     "dich": "0x3f80b1c54ae920be41a77f8b902259d48cf24ccf",
+     "lien_ket": true
+    },
+    {
+     "q": "m00090",
+     "cum": "VAIOT Token",
+     "so_token": 5,
+     "dich": "0xd13cfd3133239a3c73a9e535a5c4dadee36b395c",
+     "lien_ket": true
+    },
+    {
+     "q": "m00091",
+     "cum": "Layer3",
+     "so_token": 5,
+     "dich": "0x88909d489678dd17aa6d9609f89b0419bf78fd9a",
+     "lien_ket": true
+    },
+    {
+     "q": "m00092",
+     "cum": "WPRL",
+     "so_token": 4,
+     "dich": "0x07696dcab55e62cfef953666b29fe1970518cb00",
+     "lien_ket": true
+    },
+    {
+     "q": "m00093",
+     "cum": "LPT",
+     "so_token": 10,
+     "dich": "0x58b6a8a3302369daec383334672404ee733ab239",
+     "lien_ket": true
+    },
+    {
+     "q": "m00109",
+     "cum": "WLFI",
+     "so_token": 55,
+     "dich": "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6",
+     "lien_ket": true
+    },
+    {
+     "q": "m00110",
+     "cum": "USD Coin",
+     "so_token": 1396,
+     "dich": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "lien_ket": true
+    },
+    {
+     "q": "m00111",
+     "cum": "Aave Token",
+     "so_token": 10,
+     "dich": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+     "lien_ket": true
+    },
+    {
+     "q": "m00112",
+     "cum": "SPDR S&P 500 ETF (Ondo Tokenized)",
+     "so_token": 4,
+     "dich": "0xfedc5f4a6c38211c1338aa411018dfaf26612c08",
+     "lien_ket": false
+    },
+    {
+     "q": "m00113",
+     "cum": "MetaMask USD",
+     "so_token": 2,
+     "dich": "0xaca92e438df0b2401ff60da7e4337b687a2435da",
+     "lien_ket": true
+    },
+    {
+     "q": "m00114",
+     "cum": "APE",
+     "so_token": 50,
+     "dich": "0x4d224452801aced8b2f0aebe155379bb5d594381",
+     "lien_ket": true
+    },
+    {
+     "q": "m00115",
+     "cum": "LRC",
+     "so_token": 3,
+     "dich": "0xbbbbca6a901c926f240b89eacb641d8aec7aeafd",
+     "lien_ket": true
+    },
+    {
+     "q": "m00116",
+     "cum": "Aave Token",
+     "so_token": 10,
+     "dich": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+     "lien_ket": true
+    },
+    {
+     "q": "m00117",
+     "cum": "Ondo",
+     "so_token": 27,
+     "dich": "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3",
+     "lien_ket": true
+    },
+    {
+     "q": "m00118",
+     "cum": "TRB",
+     "so_token": 11,
+     "dich": "0x88df592f8eb5d7bd38bfef7deb0fbc02cf3778a0",
+     "lien_ket": true
+    },
+    {
+     "q": "m00119",
+     "cum": "ChainLink Token",
+     "so_token": 38,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00120",
+     "cum": "DAI",
+     "so_token": 1269,
+     "dich": "0x6b175474e89094c44da98b954eedeac495271d0f",
+     "lien_ket": true
+    },
+    {
+     "q": "m00121",
+     "cum": "Quant",
+     "so_token": 45,
+     "dich": "0x4a220e6096b25eadb88358cb44068a3248254675",
+     "lien_ket": true
+    },
+    {
+     "q": "m00122",
+     "cum": "CRV",
+     "so_token": 24,
+     "dich": "0xd533a949740bb3306d119cc777fa900ba034cd52",
+     "lien_ket": true
+    },
+    {
+     "q": "m00125",
+     "cum": "EIGEN",
+     "so_token": 14,
+     "dich": "0xec53bf9167f50cdeb3ae105f56099aaab9061f83",
+     "lien_ket": true
+    },
+    {
+     "q": "m00126",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00129",
+     "cum": "Layer3",
+     "so_token": 5,
+     "dich": "0x88909d489678dd17aa6d9609f89b0419bf78fd9a",
+     "lien_ket": true
+    },
+    {
+     "q": "m00130",
+     "cum": "USDC",
+     "so_token": 1534,
+     "dich": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "lien_ket": true
+    },
+    {
+     "q": "m00134",
+     "cum": "AXS",
+     "so_token": 21,
+     "dich": "0xbb0e17ef65f82ab018d8edd776e8dd940327b28b",
+     "lien_ket": true
+    },
+    {
+     "q": "m00137",
+     "cum": "wstETH",
+     "so_token": 13,
+     "dich": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "lien_ket": true
+    }
+   ]
+  },
+  "a3_chep_candidates": {
+   "chep": 45,
+   "co_dia_chi_nhan_chuan": 25,
+   "dung": 9
+  },
+  "do_phu_truy_hoi_a3": {
+   "trong_khoi": 178,
+   "hien_ra": 143,
+   "cum": 179,
+   "theo_loai": {
+    "address": {
+     "trong_khoi": 41,
+     "hien_ra": 41,
+     "cum": 41
+    },
+    "class": {
+     "trong_khoi": 28,
+     "hien_ra": 28,
+     "cum": 28
+    },
+    "entity": {
+     "trong_khoi": 50,
+     "hien_ra": 50,
+     "cum": 50
+    },
+    "token": {
+     "trong_khoi": 59,
+     "hien_ra": 24,
+     "cum": 60
+    }
+   }
+  },
+  "chua_chay": []
+ },
+ "test": {
+  "ex": {
+   "mặc định": {
+    "tat_ca": {
+     "dung": 253,
+     "n": 328,
+     "ex": 0.7713
+    },
+    "tra_loi_duoc": {
+     "dung": 221,
+     "n": 296,
+     "ex": 0.7466
+    },
+    "tra_loi_duoc_bo_15": {
+     "dung": 214,
+     "n": 281,
+     "ex": 0.7616
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 32,
+     "n": 32,
+     "ex": 1.0
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 32,
+      "n": 52,
+      "ex": 0.6154
+     },
+     "entity": {
+      "dung": 62,
+      "n": 70,
+      "ex": 0.8857
+     },
+     "address": {
+      "dung": 25,
+      "n": 39,
+      "ex": 0.641
+     },
+     "class": {
+      "dung": 31,
+      "n": 42,
+      "ex": 0.7381
+     },
+     "ambiguous": {
+      "dung": 30,
+      "n": 45,
+      "ex": 0.6667
+     },
+     "plain": {
+      "dung": 41,
+      "n": 48,
+      "ex": 0.8542
+     },
+     "nil": {
+      "dung": 16,
+      "n": 16,
+      "ex": 1.0
+     },
+     "unsupported": {
+      "dung": 16,
+      "n": 16,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 155,
+      "n": 180,
+      "ex": 0.8611
+     },
+     "xa": {
+      "dung": 66,
+      "n": 116,
+      "ex": 0.569
+     }
+    },
+    "loai_ket_qua": {
+     "correct": 253,
+     "wrong_result": 55,
+     "extra_columns": 1,
+     "execution": 12,
+     "parse": 3,
+     "abstained": 3,
+     "unknown_placeholder": 1
+    }
+   },
+   "A1": {
+    "tat_ca": {
+     "dung": 56,
+     "n": 328,
+     "ex": 0.1707
+    },
+    "tra_loi_duoc": {
+     "dung": 40,
+     "n": 296,
+     "ex": 0.1351
+    },
+    "tra_loi_duoc_bo_15": {
+     "dung": 40,
+     "n": 281,
+     "ex": 0.1423
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 16,
+     "n": 32,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 2,
+      "n": 52,
+      "ex": 0.0385
+     },
+     "entity": {
+      "dung": 0,
+      "n": 70,
+      "ex": 0.0
+     },
+     "address": {
+      "dung": 0,
+      "n": 39,
+      "ex": 0.0
+     },
+     "class": {
+      "dung": 0,
+      "n": 42,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 0,
+      "n": 45,
+      "ex": 0.0
+     },
+     "plain": {
+      "dung": 38,
+      "n": 48,
+      "ex": 0.7917
+     },
+     "nil": {
+      "dung": 0,
+      "n": 16,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 16,
+      "n": 16,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 11,
+      "n": 180,
+      "ex": 0.0611
+     },
+     "xa": {
+      "dung": 29,
+      "n": 116,
+      "ex": 0.25
+     }
+    },
+    "loai_ket_qua": {
+     "wrong_result": 148,
+     "execution": 93,
+     "parse": 10,
+     "not_a_query": 2,
+     "correct": 56,
+     "timeout": 3,
+     "wrong_decision": 16
+    }
+   },
+   "A2": {
+    "tat_ca": {
+     "dung": 79,
+     "n": 328,
+     "ex": 0.2409
+    },
+    "tra_loi_duoc": {
+     "dung": 63,
+     "n": 296,
+     "ex": 0.2128
+    },
+    "tra_loi_duoc_bo_15": {
+     "dung": 63,
+     "n": 281,
+     "ex": 0.2242
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 16,
+     "n": 32,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 1,
+      "n": 52,
+      "ex": 0.0192
+     },
+     "entity": {
+      "dung": 15,
+      "n": 70,
+      "ex": 0.2143
+     },
+     "address": {
+      "dung": 3,
+      "n": 39,
+      "ex": 0.0769
+     },
+     "class": {
+      "dung": 0,
+      "n": 42,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 3,
+      "n": 45,
+      "ex": 0.0667
+     },
+     "plain": {
+      "dung": 41,
+      "n": 48,
+      "ex": 0.8542
+     },
+     "nil": {
+      "dung": 0,
+      "n": 16,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 16,
+      "n": 16,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 25,
+      "n": 180,
+      "ex": 0.1389
+     },
+     "xa": {
+      "dung": 38,
+      "n": 116,
+      "ex": 0.3276
+     }
+    },
+    "loai_ket_qua": {
+     "wrong_result": 107,
+     "correct": 79,
+     "execution": 121,
+     "parse": 4,
+     "not_a_query": 1,
+     "wrong_decision": 16
+    }
+   },
+   "A3": {
+    "tat_ca": {
+     "dung": 80,
+     "n": 328,
+     "ex": 0.2439
+    },
+    "tra_loi_duoc": {
+     "dung": 64,
+     "n": 296,
+     "ex": 0.2162
+    },
+    "tra_loi_duoc_bo_15": {
+     "dung": 64,
+     "n": 281,
+     "ex": 0.2278
+    },
+    "khong_tra_loi_duoc": {
+     "dung": 16,
+     "n": 32,
+     "ex": 0.5
+    },
+    "theo_nhom": {
+     "token": {
+      "dung": 1,
+      "n": 52,
+      "ex": 0.0192
+     },
+     "entity": {
+      "dung": 20,
+      "n": 70,
+      "ex": 0.2857
+     },
+     "address": {
+      "dung": 18,
+      "n": 39,
+      "ex": 0.4615
+     },
+     "class": {
+      "dung": 0,
+      "n": 42,
+      "ex": 0.0
+     },
+     "ambiguous": {
+      "dung": 3,
+      "n": 45,
+      "ex": 0.0667
+     },
+     "plain": {
+      "dung": 22,
+      "n": 48,
+      "ex": 0.4583
+     },
+     "nil": {
+      "dung": 0,
+      "n": 16,
+      "ex": 0.0
+     },
+     "unsupported": {
+      "dung": 16,
+      "n": 16,
+      "ex": 1.0
+     }
+    },
+    "gan_xa": {
+     "gan": {
+      "dung": 25,
+      "n": 180,
+      "ex": 0.1389
+     },
+     "xa": {
+      "dung": 39,
+      "n": 116,
+      "ex": 0.3362
+     }
+    },
+    "loai_ket_qua": {
+     "wrong_result": 89,
+     "correct": 80,
+     "execution": 140,
+     "parse": 1,
+     "timeout": 2,
+     "wrong_decision": 16
+    }
+   }
+  },
+  "kiem_dinh": {
+   "296 câu": {
+    "mặc định -> A2": {
+     "n_cau": 296,
+     "dung_truoc": 221,
+     "dung_sau": 63,
+     "tot_len": 3,
+     "xau_di": 161,
+     "p_cau": 6.288865688023171e-44,
+     "delta_ex": -0.5338,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 16,
+     "mau_khong_doi": 6,
+     "net": -158,
+     "p_hoan_vi": 3.0517578125e-05,
+     "p_nho_nhat": 3.0517578125e-05,
+     "ci95_delta_ex": [
+      -0.6833,
+      -0.3737
+     ],
+     "p_dau": 3.0517578125e-05,
+     "p_durkalski": 0.0001546918979518064,
+     "p_hoan_vi_holm": 9.1552734375e-05
+    },
+    "mặc định -> A3": {
+     "n_cau": 296,
+     "dung_truoc": 221,
+     "dung_sau": 64,
+     "tot_len": 5,
+     "xau_di": 162,
+     "p_cau": 1.1236266833741416e-41,
+     "delta_ex": -0.5304,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 20,
+     "mau_khong_doi": 2,
+     "net": -157,
+     "p_hoan_vi": 1.9073486328125e-06,
+     "p_nho_nhat": 1.9073486328125e-06,
+     "ci95_delta_ex": [
+      -0.6667,
+      -0.3924
+     ],
+     "p_dau": 1.9073486328125e-06,
+     "p_durkalski": 8.029133715077043e-05,
+     "p_hoan_vi_holm": 7.62939453125e-06
+    },
+    "A2 -> A3": {
+     "n_cau": 296,
+     "dung_truoc": 63,
+     "dung_sau": 64,
+     "tot_len": 31,
+     "xau_di": 30,
+     "p_cau": 1.0,
+     "delta_ex": 0.0034,
+     "n_mau": 22,
+     "mau_tot_len": 4,
+     "mau_xau_di": 5,
+     "mau_khong_doi": 13,
+     "net": 1,
+     "p_hoan_vi": 1.0,
+     "p_nho_nhat": 0.00390625,
+     "ci95_delta_ex": [
+      -0.1181,
+      0.12
+     ],
+     "p_dau": 1.0,
+     "p_durkalski": 0.9550680726736845,
+     "p_hoan_vi_holm": 1.0
+    },
+    "A1 -> A2": {
+     "n_cau": 296,
+     "dung_truoc": 40,
+     "dung_sau": 63,
+     "tot_len": 24,
+     "xau_di": 1,
+     "p_cau": 1.5497207641601562e-06,
+     "delta_ex": 0.0777,
+     "n_mau": 22,
+     "mau_tot_len": 6,
+     "mau_xau_di": 1,
+     "mau_khong_doi": 15,
+     "net": 23,
+     "p_hoan_vi": 0.03125,
+     "p_nho_nhat": 0.015625,
+     "ci95_delta_ex": [
+      0.0204,
+      0.1452
+     ],
+     "p_dau": 0.125,
+     "p_durkalski": 0.0334740651091335,
+     "p_hoan_vi_holm": 0.0625
+    },
+    "mặc định -> A1": {
+     "n_cau": 296,
+     "dung_truoc": 221,
+     "dung_sau": 40,
+     "tot_len": 0,
+     "xau_di": 181,
+     "p_cau": 6.525304467998525e-55,
+     "delta_ex": -0.6115,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 18,
+     "mau_khong_doi": 4,
+     "net": -181,
+     "p_hoan_vi": 7.62939453125e-06,
+     "p_nho_nhat": 7.62939453125e-06,
+     "ci95_delta_ex": [
+      -0.7559,
+      -0.4517
+     ],
+     "p_dau": 7.62939453125e-06,
+     "p_durkalski": 7.550569762634896e-05
+    }
+   },
+   "281 câu, bỏ 15 câu đã đổi": {
+    "mặc định -> A2": {
+     "n_cau": 281,
+     "dung_truoc": 214,
+     "dung_sau": 63,
+     "tot_len": 3,
+     "xau_di": 154,
+     "p_cau": 7.062478574331563e-42,
+     "delta_ex": -0.5374,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 15,
+     "mau_khong_doi": 7,
+     "net": -151,
+     "p_hoan_vi": 6.103515625e-05,
+     "p_nho_nhat": 6.103515625e-05,
+     "ci95_delta_ex": [
+      -0.6949,
+      -0.3674
+     ],
+     "p_dau": 6.103515625e-05,
+     "p_durkalski": 0.0002447559120177697,
+     "p_hoan_vi_holm": 0.00018310546875
+    },
+    "mặc định -> A3": {
+     "n_cau": 281,
+     "dung_truoc": 214,
+     "dung_sau": 64,
+     "tot_len": 5,
+     "xau_di": 155,
+     "p_cau": 1.1595761117962353e-39,
+     "delta_ex": -0.5338,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 19,
+     "mau_khong_doi": 3,
+     "net": -150,
+     "p_hoan_vi": 3.814697265625e-06,
+     "p_nho_nhat": 3.814697265625e-06,
+     "ci95_delta_ex": [
+      -0.6793,
+      -0.3879
+     ],
+     "p_dau": 3.814697265625e-06,
+     "p_durkalski": 0.00012954198996663585,
+     "p_hoan_vi_holm": 1.52587890625e-05
+    },
+    "A2 -> A3": {
+     "n_cau": 281,
+     "dung_truoc": 63,
+     "dung_sau": 64,
+     "tot_len": 31,
+     "xau_di": 30,
+     "p_cau": 1.0,
+     "delta_ex": 0.0036,
+     "n_mau": 22,
+     "mau_tot_len": 4,
+     "mau_xau_di": 5,
+     "mau_khong_doi": 13,
+     "net": 1,
+     "p_hoan_vi": 1.0,
+     "p_nho_nhat": 0.00390625,
+     "ci95_delta_ex": [
+      -0.1254,
+      0.1263
+     ],
+     "p_dau": 1.0,
+     "p_durkalski": 0.9550680726736845,
+     "p_hoan_vi_holm": 1.0
+    },
+    "A1 -> A2": {
+     "n_cau": 281,
+     "dung_truoc": 40,
+     "dung_sau": 63,
+     "tot_len": 24,
+     "xau_di": 1,
+     "p_cau": 1.5497207641601562e-06,
+     "delta_ex": 0.0819,
+     "n_mau": 22,
+     "mau_tot_len": 6,
+     "mau_xau_di": 1,
+     "mau_khong_doi": 15,
+     "net": 23,
+     "p_hoan_vi": 0.03125,
+     "p_nho_nhat": 0.015625,
+     "ci95_delta_ex": [
+      0.0216,
+      0.153
+     ],
+     "p_dau": 0.125,
+     "p_durkalski": 0.0334740651091335,
+     "p_hoan_vi_holm": 0.0625
+    },
+    "mặc định -> A1": {
+     "n_cau": 281,
+     "dung_truoc": 214,
+     "dung_sau": 40,
+     "tot_len": 0,
+     "xau_di": 174,
+     "p_cau": 8.352389719038111e-53,
+     "delta_ex": -0.6192,
+     "n_mau": 22,
+     "mau_tot_len": 0,
+     "mau_xau_di": 17,
+     "mau_khong_doi": 5,
+     "net": -174,
+     "p_hoan_vi": 1.52587890625e-05,
+     "p_nho_nhat": 1.52587890625e-05,
+     "ci95_delta_ex": [
+      -0.7722,
+      -0.4488
+     ],
+     "p_dau": 1.52587890625e-05,
+     "p_durkalski": 0.0001178587874576377
+    }
+   }
+  },
+  "thoi_gian": {
+   "mặc định": {
+    "bat_dau": "2026-11-20T00:48:43",
+    "giay": 1459.4,
+    "giay_moi_cau": 4.86,
+    "cau_sql": 293,
+    "hoi_lai": 57,
+    "repair_skipped": null,
+    "max_tokens": 512
+   },
+   "A1": {
+    "bat_dau": "2026-12-24T00:16:25",
+    "giay": 2057.1,
+    "giay_moi_cau": 5.33,
+    "cau_sql": 312,
+    "hoi_lai": 132,
+    "repair_skipped": 0,
+    "max_tokens": 1024
+   },
+   "A2": {
+    "bat_dau": "2026-12-24T01:02:37",
+    "giay": 1881.6,
+    "giay_moi_cau": 5.58,
+    "cau_sql": 312,
+    "hoi_lai": 134,
+    "repair_skipped": 0,
+    "max_tokens": 1024
+   },
+   "A3": {
+    "bat_dau": "2026-12-24T01:40:06",
+    "giay": 3955.4,
+    "giay_moi_cau": 12.38,
+    "cau_sql": 312,
+    "hoi_lai": 149,
+    "repair_skipped": 0,
+    "max_tokens": 1024
+   }
+  },
+  "dung_link": {
+   "A2": {
+    "cau_sql": 312,
+    "dung_link": 205,
+    "dung_link_dung": 21,
+    "theo_bang": {
+     "entity_addresses": 130,
+     "entity_aliases": 72,
+     "token_stats": 21,
+     "entity_classes": 21,
+     "entities": 11,
+     "amended_tokens": 10,
+     "tokens_latest": 1,
+     "tokens": 1
+    },
+    "dung_callers": 0
+   },
+   "A3": {
+    "cau_sql": 312,
+    "dung_link": 212,
+    "dung_link_dung": 25,
+    "theo_bang": {
+     "entity_addresses": 136,
+     "entity_aliases": 92,
+     "token_stats": 32,
+     "entity_classes": 24,
+     "entities": 14
+    },
+    "dung_callers": 0
+   }
+  },
+  "loi_thuc_thi": {
+   "A1": {
+    "cột không có: symbol": 48,
+    "khác: Binder Error: Ambiguous reference to column name \"block_timestamp\" (use: 'token_": 23,
+    "cột không có: decimals": 6,
+    "cột không có: decimals_int": 6,
+    "cột không có: receipt_status": 3,
+    "cột không có: protocols": 3,
+    "cột không có: transaction_count": 2,
+    "cột không có: value": 1,
+    "khác: Binder Error: Referenced table \"token_transfers\" not found!": 1
+   },
+   "A2": {
+    "cột không có: address": 49,
+    "khác: Binder Error: Referenced table \"link.token_stats\" not found!": 15,
+    "bảng không có: amended_tokens": 10,
+    "hàm sai kiểu": 9,
+    "cột không có: decimals_int": 7,
+    "cột không có: canonical_id": 6,
+    "cột không có: decimals": 5,
+    "cột không có: calls": 3,
+    "cột không có: kind": 2,
+    "cột không có trong GROUP BY": 2,
+    "cột không có: token_address": 2,
+    "bảng không có: tokens_latest": 1,
+    "cột không có: entity_id": 1,
+    "cột không có: address_norm": 1,
+    "khác: Binder Error: Referenced table \"t5\" not found!": 1,
+    "khác: Binder Error: Referenced table \"T5\" not found!": 1,
+    "cột không có: from_address": 1,
+    "cột không có: block_timestamp": 1,
+    "khác: Binder Error: Referenced table \"c\" not found!": 1,
+    "khác: Binder Error: Referenced table \"ca\" not found!": 1,
+    "cột không có: classes": 1,
+    "khác: Binder Error: Referenced table \"t\" not found!": 1
+   },
+   "A3": {
+    "cột không có: address": 60,
+    "hàm sai kiểu": 15,
+    "khác: Binder Error: Referenced table \"link.token_stats\" not found!": 13,
+    "cột không có: entity_id": 9,
+    "cột không có: canonical_id": 9,
+    "cột không có: decimals": 7,
+    "cột không có: block_timestamp": 4,
+    "cột không có: calls": 4,
+    "cột không có: transaction_hash": 3,
+    "cột không có: decimals_int": 3,
+    "cột không có: to_address": 3,
+    "cột không có: address_norm": 2,
+    "cột không có: token_address": 2,
+    "khác: Binder Error: Referenced table \"T2\" not found!": 1,
+    "cột không có: name": 1,
+    "đổi kiểu": 1,
+    "khác: Binder Error: Referenced table \"t\" not found!": 1,
+    "cột không có trong GROUP BY": 1,
+    "cột không có: top_lending_classes": 1
+   }
+  },
+  "tra_dia_chi": {
+   "A2": {
+    "cau": {
+     "cau": 248,
+     "moi_cum_khop": 25,
+     "co_cum_khop": 25,
+     "moi_cum_khop_va_dung": 22,
+     "dung": 22
+    },
+    "cum_theo_loai": {
+     "entity": {
+      "khong": 75,
+      "khop": 18,
+      "giao": 1
+     },
+     "token": {
+      "khong": 85,
+      "khop": 1,
+      "giao": 1
+     },
+     "address": {
+      "khop": 6,
+      "khong": 33
+     },
+     "class": {
+      "khong": 42
+     }
+    },
+    "khop_theo_nguon": {
+     "truy_van_con": 18,
+     "noi_bang": 6,
+     "viet_san": 1
+    },
+    "truy_van_con": {
+     "con_chay_duoc": 105,
+     "con_khong_chay": 132,
+     "con_rong": 55,
+     "noi_chay_duoc": 21,
+     "noi_khong_chay": 21,
+     "khong_doc_duoc": 4
+    },
+    "tung_cau": [
+     {
+      "q": "m00178",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00179",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00180",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00181",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00182",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00183",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00184",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00185",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00186",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00187",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00188",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00189",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00190",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00191",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00192",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00193",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00194",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00195",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00196",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00197",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00198",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00199",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00200",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00201",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00202",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00203",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00204",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00205",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00206",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00207",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00208",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00209",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00210",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00211",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00212",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00213",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00214",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00215",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00216",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00217",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00218",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00219",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00220",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00221",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00222",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00223",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00224",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00225",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00226",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00227",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00228",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00229",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00230",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00231",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00232",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00233",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00234",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00235",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00236",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00237",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00238",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00239",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00240",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00241",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00242",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00243",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00244",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00245",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00246",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00247",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00248",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00249",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00250",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00251",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00252",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00253",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00254",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00255",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00256",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00257",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00258",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00259",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00260",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00261",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00262",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00263",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00264",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00265",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00266",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00267",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00268",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00269",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00270",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00271",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00272",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00273",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00274",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00275",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00276",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00277",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00278",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00279",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00280",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00281",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00282",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00283",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00284",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00285",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00286",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00287",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00288",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00289",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00290",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00291",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00292",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00293",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00294",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00295",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00296",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00297",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00298",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00299",
+      "nhom": "token",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00300",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00301",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00302",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00303",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00304",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00305",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00306",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00307",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00308",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00309",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00310",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00311",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00312",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00313",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00314",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00315",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00316",
+      "nhom": "token",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00317",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00318",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00319",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00320",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00321",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00322",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00323",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00324",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00325",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00326",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00327",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00328",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00329",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00330",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00331",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00332",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00333",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00334",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00335",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00336",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00337",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00338",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00339",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00340",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00341",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00342",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00343",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00344",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00345",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00346",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00347",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00348",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00349",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00350",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00351",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00352",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00353",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00354",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00355",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00356",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00357",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00358",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00359",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00360",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00361",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00362",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00363",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00364",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00365",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00366",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00367",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00368",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00369",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00370",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00371",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00372",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00373",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00374",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00375",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00376",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00377",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00378",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00379",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00380",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00381",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00382",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00383",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00384",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00385",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00386",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00387",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00388",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00389",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00390",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00391",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00392",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00393",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00394",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00395",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00396",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00397",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00398",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00399",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00400",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00401",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00402",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00403",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00404",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00405",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00406",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00407",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00408",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00409",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00410",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00411",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00412",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00413",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00414",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00415",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00416",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00417",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00418",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00419",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00420",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00421",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00422",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00423",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00424",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00425",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     }
+    ]
+   },
+   "A3": {
+    "cau": {
+     "cau": 248,
+     "moi_cum_khop": 49,
+     "co_cum_khop": 55,
+     "moi_cum_khop_va_dung": 41,
+     "dung": 42
+    },
+    "cum_theo_loai": {
+     "entity": {
+      "khong": 57,
+      "khop": 30,
+      "giao": 7
+     },
+     "token": {
+      "khong": 82,
+      "giao": 4,
+      "khop": 1
+     },
+     "address": {
+      "khong": 12,
+      "khop": 24,
+      "giao": 3
+     },
+     "class": {
+      "khong": 41,
+      "giao": 1
+     }
+    },
+    "khop_theo_nguon": {
+     "truy_van_con": 26,
+     "noi_bang": 6,
+     "viet_san": 23
+    },
+    "truy_van_con": {
+     "con_chay_duoc": 76,
+     "con_khong_chay": 110,
+     "con_rong": 18,
+     "noi_chay_duoc": 28,
+     "noi_khong_chay": 44,
+     "khong_doc_duoc": 1
+    },
+    "tung_cau": [
+     {
+      "q": "m00178",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00179",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00180",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00181",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00182",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00183",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00184",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00185",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00186",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00187",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00188",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00189",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00190",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00191",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00192",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00193",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00194",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00195",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00196",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00197",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00198",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00199",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00200",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00201",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00202",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00203",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00204",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00205",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00206",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00207",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00208",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00209",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00210",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00211",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00212",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00213",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00214",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00215",
+      "nhom": "entity",
+      "cum": [
+       "giao"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00216",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00217",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00218",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00219",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00220",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00221",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00222",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00223",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00224",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00225",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00226",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00227",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00228",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00229",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00230",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00231",
+      "nhom": "entity",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00232",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00233",
+      "nhom": "entity",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00234",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00235",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00236",
+      "nhom": "entity",
+      "cum": [
+       "giao",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00237",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00238",
+      "nhom": "entity",
+      "cum": [
+       "khop",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00239",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00240",
+      "nhom": "entity",
+      "cum": [
+       "khop",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00241",
+      "nhom": "entity",
+      "cum": [
+       "giao",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00242",
+      "nhom": "entity",
+      "cum": [
+       "khop",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00243",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00244",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00245",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00246",
+      "nhom": "entity",
+      "cum": [
+       "khop",
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00247",
+      "nhom": "entity",
+      "cum": [
+       "khong",
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00248",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00249",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00250",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00251",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00252",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00253",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00254",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00255",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00256",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00257",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00258",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00259",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00260",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00261",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00262",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00263",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00264",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00265",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00266",
+      "nhom": "address",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00267",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00268",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00269",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00270",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00271",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00272",
+      "nhom": "address",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00273",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00274",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00275",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00276",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00277",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00278",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00279",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00280",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00281",
+      "nhom": "address",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00282",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00283",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00284",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00285",
+      "nhom": "address",
+      "cum": [
+       "khop"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00286",
+      "nhom": "address",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00287",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00288",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00289",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00290",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00291",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00292",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00293",
+      "nhom": "token",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00294",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00295",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00296",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00297",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00298",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00299",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00300",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00301",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00302",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00303",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00304",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00305",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00306",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00307",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00308",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00309",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00310",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00311",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00312",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00313",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00314",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00315",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00316",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00317",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00318",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00319",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00320",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00321",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00322",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00323",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00324",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00325",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00326",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00327",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00328",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00329",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00330",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00331",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00332",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00333",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00334",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00335",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00336",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00337",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00338",
+      "nhom": "token",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00339",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00340",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00341",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00342",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00343",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00344",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00345",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00346",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00347",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00348",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00349",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00350",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00351",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00352",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00353",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00354",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00355",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00356",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00357",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00358",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00359",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00360",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00361",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00362",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00363",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00364",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00365",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00366",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00367",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00368",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00369",
+      "nhom": "class",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00370",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00371",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00372",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00373",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00374",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00375",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00376",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00377",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00378",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00379",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00380",
+      "nhom": "class",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00381",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00382",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00383",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00384",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00385",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00386",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00387",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00388",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00389",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00390",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00391",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00392",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00393",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00394",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00395",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00396",
+      "nhom": "ambiguous",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00397",
+      "nhom": "ambiguous",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00398",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00399",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00400",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00401",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00402",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00403",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00404",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00405",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00406",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00407",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00408",
+      "nhom": "ambiguous",
+      "cum": [
+       "khop"
+      ],
+      "dung": true
+     },
+     {
+      "q": "m00409",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00410",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00411",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00412",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00413",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00414",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00415",
+      "nhom": "ambiguous",
+      "cum": [
+       "giao"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00416",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00417",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00418",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00419",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00420",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00421",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00422",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00423",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00424",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     },
+     {
+      "q": "m00425",
+      "nhom": "ambiguous",
+      "cum": [
+       "khong"
+      ],
+      "dung": false
+     }
+    ]
+   }
+  },
+  "token_ten_chung": {
+   "cum": 84,
+   "cau": 84,
+   "so_token_moi_ten": [
+    2,
+    1832
+   ],
+   "lien_ket_dung": 82,
+   "mặc định": 58,
+   "A1": 2,
+   "A2": 1,
+   "A2_dung_callers": 0,
+   "A3": 0,
+   "A3_dung_callers": 0,
+   "A3_chep_candidates": {
+    "chep": 12,
+    "co_dia_chi_token_dung": 0,
+    "dung": 0
+   },
+   "tung_cum": [
+    {
+     "q": "m00234",
+     "cum": "USD₮",
+     "so_token": 4,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00235",
+     "cum": "Tether",
+     "so_token": 156,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00236",
+     "cum": "ChainLink Token",
+     "so_token": 38,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00237",
+     "cum": "Wrapped Ether",
+     "so_token": 38,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00238",
+     "cum": "Global Dollar",
+     "so_token": 4,
+     "dich": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+     "lien_ket": true
+    },
+    {
+     "q": "m00239",
+     "cum": "Wrapped Ether",
+     "so_token": 38,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00240",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00241",
+     "cum": "Curve.Fi USD Stablecoin",
+     "so_token": 2,
+     "dich": "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e",
+     "lien_ket": true
+    },
+    {
+     "q": "m00242",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00243",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00244",
+     "cum": "USD1",
+     "so_token": 26,
+     "dich": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+     "lien_ket": true
+    },
+    {
+     "q": "m00245",
+     "cum": "Dai Stablecoin",
+     "so_token": 1258,
+     "dich": "0x6b175474e89094c44da98b954eedeac495271d0f",
+     "lien_ket": true
+    },
+    {
+     "q": "m00246",
+     "cum": "ONDO",
+     "so_token": 27,
+     "dich": "0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3",
+     "lien_ket": true
+    },
+    {
+     "q": "m00247",
+     "cum": "SushiToken",
+     "so_token": 5,
+     "dich": "0x6b3595068778dd592e39a122f4f5a5cf09c90fe2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00287",
+     "cum": "Treehouse Token",
+     "so_token": 2,
+     "dich": "0x77146784315ba81904d654466968e3a7c196d1f3",
+     "lien_ket": true
+    },
+    {
+     "q": "m00288",
+     "cum": "SWELL",
+     "so_token": 3,
+     "dich": "0x0a6e7ba5042b38349e437ec6db6214aec7b35676",
+     "lien_ket": true
+    },
+    {
+     "q": "m00289",
+     "cum": "XAUt",
+     "so_token": 20,
+     "dich": "0x68749665ff8d2d112fa859aa293f07a622782f38",
+     "lien_ket": true
+    },
+    {
+     "q": "m00290",
+     "cum": "AAVE",
+     "so_token": 39,
+     "dich": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+     "lien_ket": true
+    },
+    {
+     "q": "m00291",
+     "cum": "QNT",
+     "so_token": 35,
+     "dich": "0x4a220e6096b25eadb88358cb44068a3248254675",
+     "lien_ket": true
+    },
+    {
+     "q": "m00292",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00294",
+     "cum": "Coinbase Wrapped BTC",
+     "so_token": 6,
+     "dich": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+     "lien_ket": true
+    },
+    {
+     "q": "m00295",
+     "cum": "Phala",
+     "so_token": 5,
+     "dich": "0x6c5ba91642f10282b576d91922ae6448c9d52f4e",
+     "lien_ket": true
+    },
+    {
+     "q": "m00296",
+     "cum": "UMA Voting Token v1",
+     "so_token": 4,
+     "dich": "0x04fa0d235c4abf4bcf4787af4cf447de572ef828",
+     "lien_ket": true
+    },
+    {
+     "q": "m00297",
+     "cum": "WETH",
+     "so_token": 74,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00298",
+     "cum": "stETH",
+     "so_token": 71,
+     "dich": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "lien_ket": true
+    },
+    {
+     "q": "m00299",
+     "cum": "WETH",
+     "so_token": 74,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00300",
+     "cum": "mUSD",
+     "so_token": 12,
+     "dich": "0xaca92e438df0b2401ff60da7e4337b687a2435da",
+     "lien_ket": true
+    },
+    {
+     "q": "m00301",
+     "cum": "Shuffle",
+     "so_token": 11,
+     "dich": "0x8881562783028f5c1bcb985d2283d5e170d88888",
+     "lien_ket": true
+    },
+    {
+     "q": "m00302",
+     "cum": "QNT",
+     "so_token": 35,
+     "dich": "0x4a220e6096b25eadb88358cb44068a3248254675",
+     "lien_ket": true
+    },
+    {
+     "q": "m00303",
+     "cum": "mUSD",
+     "so_token": 12,
+     "dich": "0xaca92e438df0b2401ff60da7e4337b687a2435da",
+     "lien_ket": true
+    },
+    {
+     "q": "m00304",
+     "cum": "Ixs Token",
+     "so_token": 10,
+     "dich": "0x73d7c860998ca3c01ce8c808f5577d94d545d1b4",
+     "lien_ket": true
+    },
+    {
+     "q": "m00305",
+     "cum": "EURC",
+     "so_token": 21,
+     "dich": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+     "lien_ket": true
+    },
+    {
+     "q": "m00306",
+     "cum": "Wrapped Ether",
+     "so_token": 38,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00307",
+     "cum": "Chainlink",
+     "so_token": 22,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00308",
+     "cum": "XAUt",
+     "so_token": 20,
+     "dich": "0x68749665ff8d2d112fa859aa293f07a622782f38",
+     "lien_ket": true
+    },
+    {
+     "q": "m00309",
+     "cum": "ether.fi governance token",
+     "so_token": 8,
+     "dich": "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb",
+     "lien_ket": true
+    },
+    {
+     "q": "m00311",
+     "cum": "WLFI",
+     "so_token": 55,
+     "dich": "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6",
+     "lien_ket": true
+    },
+    {
+     "q": "m00312",
+     "cum": "PAXG",
+     "so_token": 30,
+     "dich": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "lien_ket": true
+    },
+    {
+     "q": "m00313",
+     "cum": "SHIBA INU",
+     "so_token": 38,
+     "dich": "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce",
+     "lien_ket": false
+    },
+    {
+     "q": "m00314",
+     "cum": "ADI",
+     "so_token": 30,
+     "dich": "0x8b1484d57abbe239bb280661377363b03c89caea",
+     "lien_ket": true
+    },
+    {
+     "q": "m00315",
+     "cum": "ADI",
+     "so_token": 30,
+     "dich": "0x8b1484d57abbe239bb280661377363b03c89caea",
+     "lien_ket": true
+    },
+    {
+     "q": "m00316",
+     "cum": "BEST",
+     "so_token": 9,
+     "dich": "0xba83b5ed3f12bfa44f066f03ee0433419b74f469",
+     "lien_ket": true
+    },
+    {
+     "q": "m00317",
+     "cum": "PAXG",
+     "so_token": 30,
+     "dich": "0x45804880de22913dafe09f4980848ece6ecbaf78",
+     "lien_ket": true
+    },
+    {
+     "q": "m00318",
+     "cum": "ADI",
+     "so_token": 30,
+     "dich": "0x8b1484d57abbe239bb280661377363b03c89caea",
+     "lien_ket": true
+    },
+    {
+     "q": "m00319",
+     "cum": "LINK",
+     "so_token": 73,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00320",
+     "cum": "WBTC",
+     "so_token": 120,
+     "dich": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+     "lien_ket": true
+    },
+    {
+     "q": "m00321",
+     "cum": "ChainLink Token",
+     "so_token": 38,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00322",
+     "cum": "Fetch",
+     "so_token": 9,
+     "dich": "0xaea46a60368a7bd060eec7df8cba43b7ef41ad85",
+     "lien_ket": true
+    },
+    {
+     "q": "m00323",
+     "cum": "Global Dollar",
+     "so_token": 4,
+     "dich": "0xe343167631d89b6ffc58b88d6b7fb0228795491d",
+     "lien_ket": true
+    },
+    {
+     "q": "m00324",
+     "cum": "SPIRAL",
+     "so_token": 9,
+     "dich": "0x6a77e39240da69ea788e4cf93663d2c41ea4b12b",
+     "lien_ket": true
+    },
+    {
+     "q": "m00325",
+     "cum": "Tether USD",
+     "so_token": 1832,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00326",
+     "cum": "Veridia",
+     "so_token": 27,
+     "dich": "0x255cf35cc469ffa9b5c74a721e899380834e90cf",
+     "lien_ket": true
+    },
+    {
+     "q": "m00327",
+     "cum": "CZR",
+     "so_token": 8,
+     "dich": "0xfed863b6a995be69c2bbc5089bcda5414793ce24",
+     "lien_ket": true
+    },
+    {
+     "q": "m00328",
+     "cum": "Mask Network",
+     "so_token": 9,
+     "dich": "0x69af81e73a73b40adf4f3d4223cd9b1ece623074",
+     "lien_ket": true
+    },
+    {
+     "q": "m00330",
+     "cum": "Biconomy Token",
+     "so_token": 2,
+     "dich": "0xf17e65822b568b3903685a7c9f496cf7656cc6c2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00331",
+     "cum": "Liquid staked Ether 2.0",
+     "so_token": 40,
+     "dich": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "lien_ket": true
+    },
+    {
+     "q": "m00332",
+     "cum": "SAND",
+     "so_token": 23,
+     "dich": "0x3845badade8e6dff049820680d1f14bd3903a5d0",
+     "lien_ket": true
+    },
+    {
+     "q": "m00333",
+     "cum": "Pendle",
+     "so_token": 21,
+     "dich": "0x808507121b80c02388fad14726482e061b8da827",
+     "lien_ket": true
+    },
+    {
+     "q": "m00334",
+     "cum": "ENA",
+     "so_token": 42,
+     "dich": "0x57e114b691db790c35207b2e685d4a43181e6061",
+     "lien_ket": true
+    },
+    {
+     "q": "m00335",
+     "cum": "USD₮",
+     "so_token": 4,
+     "dich": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00336",
+     "cum": "Concrete Token",
+     "so_token": 2,
+     "dich": "0x0a092e544da31150b439a1aaa1a3a2214a867f46",
+     "lien_ket": true
+    },
+    {
+     "q": "m00337",
+     "cum": "AAVE",
+     "so_token": 39,
+     "dich": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+     "lien_ket": true
+    },
+    {
+     "q": "m00338",
+     "cum": "QNT",
+     "so_token": 35,
+     "dich": "0x4a220e6096b25eadb88358cb44068a3248254675",
+     "lien_ket": true
+    },
+    {
+     "q": "m00383",
+     "cum": "Dai Stablecoin",
+     "so_token": 1258,
+     "dich": "0x6b175474e89094c44da98b954eedeac495271d0f",
+     "lien_ket": true
+    },
+    {
+     "q": "m00384",
+     "cum": "BNB",
+     "so_token": 83,
+     "dich": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+     "lien_ket": true
+    },
+    {
+     "q": "m00387",
+     "cum": "Volt Inu",
+     "so_token": 6,
+     "dich": "0x7f792db54b0e580cdc755178443f0430cf799aca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00388",
+     "cum": "wrapped ETH",
+     "so_token": 8,
+     "dich": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "lien_ket": true
+    },
+    {
+     "q": "m00391",
+     "cum": "01",
+     "so_token": 6,
+     "dich": "0x32708538a107253b51a735a724330a23106ca4ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00392",
+     "cum": "LINK",
+     "so_token": 73,
+     "dich": "0x514910771af9ca656af840dff83e8264ecf986ca",
+     "lien_ket": true
+    },
+    {
+     "q": "m00395",
+     "cum": "mUSD",
+     "so_token": 12,
+     "dich": "0xaca92e438df0b2401ff60da7e4337b687a2435da",
+     "lien_ket": true
+    },
+    {
+     "q": "m00398",
+     "cum": "Ethereum Name Service",
+     "so_token": 15,
+     "dich": "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72",
+     "lien_ket": true
+    },
+    {
+     "q": "m00399",
+     "cum": "ether.fi governance token",
+     "so_token": 8,
+     "dich": "0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb",
+     "lien_ket": true
+    },
+    {
+     "q": "m00402",
+     "cum": "Rekt",
+     "so_token": 47,
+     "dich": "0xdd3b11ef34cd511a2da159034a05fcb94d806686",
+     "lien_ket": true
+    },
+    {
+     "q": "m00403",
+     "cum": "FET",
+     "so_token": 26,
+     "dich": "0xaea46a60368a7bd060eec7df8cba43b7ef41ad85",
+     "lien_ket": true
+    },
+    {
+     "q": "m00406",
+     "cum": "LADYS",
+     "so_token": 5,
+     "dich": "0x12970e6868f88f6557b76120662c1b3e50a646bf",
+     "lien_ket": true
+    },
+    {
+     "q": "m00407",
+     "cum": "PLUME",
+     "so_token": 11,
+     "dich": "0x4c1746a800d224393fe2470c70a35717ed4ea5f1",
+     "lien_ket": true
+    },
+    {
+     "q": "m00410",
+     "cum": "Concrete Token",
+     "so_token": 2,
+     "dich": "0x0a092e544da31150b439a1aaa1a3a2214a867f46",
+     "lien_ket": true
+    },
+    {
+     "q": "m00413",
+     "cum": "Uniswap",
+     "so_token": 51,
+     "dich": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+     "lien_ket": false
+    },
+    {
+     "q": "m00414",
+     "cum": "IMD",
+     "so_token": 27,
+     "dich": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+     "lien_ket": true
+    },
+    {
+     "q": "m00417",
+     "cum": "BEST",
+     "so_token": 9,
+     "dich": "0xba83b5ed3f12bfa44f066f03ee0433419b74f469",
+     "lien_ket": true
+    },
+    {
+     "q": "m00418",
+     "cum": "Quant",
+     "so_token": 45,
+     "dich": "0x4a220e6096b25eadb88358cb44068a3248254675",
+     "lien_ket": true
+    },
+    {
+     "q": "m00421",
+     "cum": "BONE SHIBASWAP",
+     "so_token": 2,
+     "dich": "0x9813037ee2218799597d83d4a5b6f3b6778218d9",
+     "lien_ket": true
+    },
+    {
+     "q": "m00422",
+     "cum": "stETH",
+     "so_token": 71,
+     "dich": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+     "lien_ket": true
+    },
+    {
+     "q": "m00425",
+     "cum": "SHIB",
+     "so_token": 37,
+     "dich": "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce",
+     "lien_ket": true
+    }
+   ]
+  },
+  "a3_chep_candidates": {
+   "chep": 59,
+   "co_dia_chi_nhan_chuan": 24,
+   "dung": 17
+  },
+  "do_phu_truy_hoi_a3": {
+   "trong_khoi": 277,
+   "hien_ra": 207,
+   "cum": 278,
+   "theo_loai": {
+    "address": {
+     "trong_khoi": 47,
+     "hien_ra": 47,
+     "cum": 47
+    },
+    "class": {
+     "trong_khoi": 42,
+     "hien_ra": 42,
+     "cum": 42
+    },
+    "entity": {
+     "trong_khoi": 102,
+     "hien_ra": 102,
+     "cum": 102
+    },
+    "token": {
+     "trong_khoi": 86,
+     "hien_ra": 16,
+     "cum": 87
+    }
+   }
+  },
+  "chua_chay": []
+ },
+ "cach_tinh": {
+  "tap_chinh": "câu trả lời được (gold_sql khác rỗng)",
+  "bo_15": [
+   "m00314",
+   "m00315",
+   "m00316",
+   "m00317",
+   "m00318",
+   "m00319",
+   "m00320",
+   "m00321",
+   "m00322",
+   "m00323",
+   "m00324",
+   "m00325",
+   "m00385",
+   "m00396",
+   "m00397"
+  ],
+  "kiem_dinh_chinh": "hoán vị đảo dấu chính xác theo template_id; Holm trên 4 phép chính",
+  "phep_chinh": [
+   "mặc định -> A2",
+   "mặc định -> A3",
+   "A2 -> A3",
+   "A1 -> A2"
+  ],
+  "tra_dia_chi": "khop: một tập địa chỉ của câu SQL (truy vấn con chạy riêng, phép nối với bảng link.* dựng lại thành truy vấn riêng, hay danh sách viết sẵn) bằng đúng tập của nhãn chuẩn; giao: chỉ có tập giao khác rỗng; khong: không tập nào giao. khop nghĩa là câu SQL tra ra đúng tập, không có nghĩa là dùng nó đúng chỗ (không xét cột lọc); phép nối dựng lại bỏ điều kiện trên bảng chính, LIMIT và GROUP BY; truy vấn con tương quan không chạy riêng được nên tính là khong",
+  "token_ten_chung": "cụm token của câu trả lời được, normalize_alias(text) ứng với >= 2 địa chỉ trong tokens_by_norm"
+ }
+}

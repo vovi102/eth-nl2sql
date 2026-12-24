@@ -1,0 +1,81 @@
+2026-12-24 00:08:18 baselines on test (task 10): preconditions
+HEAD 6c53129; locked prompts and code; set, linker records and database match; model 724fb256bec1
+2026-12-24 00:08:30   no-entities: not run
+2026-12-24 00:08:30   kb-tables: not run
+2026-12-24 00:08:30   retrieved: not run
+2026-12-24 00:08:30 preconditions hold (--check: stopping here)
+2026-12-24 00:10:45 baselines on test (task 10): preconditions
+HEAD 6c53129; locked prompts and code; set, linker records and database match; model 724fb256bec1
+2026-12-24 00:10:53   no-entities: not run
+2026-12-24 00:10:53   kb-tables: not run
+2026-12-24 00:10:53   retrieved: not run
+2026-12-24 00:10:53 preconditions hold (--check: stopping here)
+2026-12-24 00:13:27 baselines on test (task 10): preconditions (check)
+files differ from 6c53129: ['thesis/thesis-report/phan-tich/duong_co_so.py']
+2026-12-24 00:13:27 preconditions FAILED
+2026-12-24 00:13:27 baselines on test (task 10): preconditions (run, rerun kb-tables)
+files differ from 6c53129: ['thesis/thesis-report/phan-tich/duong_co_so.py']
+2026-12-24 00:13:27 preconditions FAILED
+2026-12-24 00:13:27 unknown option --bogus
+2026-12-24 00:13:37 baselines on test (task 10): preconditions (check)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:13:42   no-entities: not run
+2026-12-24 00:13:42   kb-tables: not run
+2026-12-24 00:13:42   retrieved: not run
+2026-12-24 00:13:42 preconditions hold (--check: stopping here)
+2026-12-24 00:13:42 baselines on test (task 10): preconditions (run, rerun kb-tables)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:13:47   no-entities: not run
+2026-12-24 00:13:47   kb-tables: not run
+2026-12-24 00:13:47   retrieved: not run
+2026-12-24 00:13:47 --rerun-after-crash kb-tables: kb-tables was not cut off
+2026-12-24 00:14:52 baselines on test (task 10): preconditions (check)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:14:57   no-entities: not run
+2026-12-24 00:14:57   kb-tables: not run
+2026-12-24 00:14:57   retrieved: not run
+2026-12-24 00:14:57 preconditions hold (--check: stopping here)
+2026-12-24 00:14:57 --rerun-after-crash needs one of: no-entities kb-tables retrieved
+2026-12-24 00:14:57 baselines on test (task 10): preconditions (run, rerun retrieved)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:15:00   no-entities: not run
+2026-12-24 00:15:00   kb-tables: not run
+2026-12-24 00:15:00   retrieved: not run
+2026-12-24 00:15:00 --rerun-after-crash retrieved: retrieved was not cut off
+2026-12-24 00:15:33 unexpected arguments: --check foo
+2026-12-24 00:15:33 baselines on test (task 10): preconditions (check)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:15:38   no-entities: not run
+2026-12-24 00:15:38   kb-tables: not run
+2026-12-24 00:15:38   retrieved: not run
+2026-12-24 00:15:38 preconditions hold (--check: stopping here)
+2026-12-24 00:15:48 baselines on test (task 10): preconditions (check)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:15:53   no-entities: not run
+2026-12-24 00:15:53   kb-tables: not run
+2026-12-24 00:15:53   retrieved: not run
+2026-12-24 00:15:53 preconditions hold (--check: stopping here)
+2026-12-24 00:15:53 unexpected arguments: --check foo
+2026-12-24 00:15:53 usage: --rerun-after-crash TAG
+2026-12-24 00:16:10 baselines on test (task 10): preconditions (run)
+HEAD 6c53129; locked prompts and code; set, linker records and database match (database written 2026-12-02T00:20:35); model 724fb256bec1
+2026-12-24 00:16:14   no-entities: not run
+2026-12-24 00:16:14   kb-tables: not run
+2026-12-24 00:16:14   retrieved: not run
+2026-12-24 00:16:14 run started
+2026-12-24 00:16:17 llama-server ready for no-entities (pid 271935)
+2026-12-24 00:16:17 no-entities: generating -> data/predictions/baseline/test.predictions.prompts.no-entities.qwen2.5-coder-3b-instruct-q4_k_m.jsonl
+2026-12-24 00:50:45 no-entities: generated
+2026-12-24 00:50:45 score: no-entities
+A1 no-entities: EX 56/328 = 0.171; answerable 40/296; 2057 s; repair_skipped 0; server 757 generations, max 6462 tokens, 0 cut
+2026-12-24 01:02:18 llama-server ready for kb-tables (pid 281106)
+2026-12-24 01:02:18 kb-tables: generating -> data/predictions/baseline/test.predictions.prompts.kb-tables.qwen2.5-coder-3b-instruct-q4_k_m.jsonl
+2026-12-24 01:34:04 kb-tables: generated
+2026-12-24 01:34:04 score: kb-tables
+A2 kb-tables: EX 79/328 = 0.241; answerable 63/296; 1882 s; repair_skipped 0; server 759 generations, max 7768 tokens, 0 cut
+2026-12-24 01:39:48 llama-server ready for retrieved (pid 288174)
+2026-12-24 01:39:48 retrieved: generating -> data/predictions/baseline/test.predictions.prompts.retrieved.qwen2.5-coder-3b-instruct-q4_k_m.jsonl
+2026-12-24 02:46:04 retrieved: generated
+2026-12-24 02:46:04 score: retrieved
+A3 retrieved: EX 80/328 = 0.244; answerable 64/296; 3955 s; repair_skipped 0; server 774 generations, max 7280 tokens, 0 cut
+2026-12-24 02:50:15 run ended: 154 min; all three baselines generated, scored and checked

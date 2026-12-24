@@ -323,3 +323,297 @@ Thời gian: sinh A3 2.479 s cho 177 câu dev (14,3 s mỗi câu, A2 6,2 s), ch�
 không nằm trong bộ nhớ đệm dài hơn: trung bình mỗi lượt 696 token phải tính so với 120 ở A2 (prompt A3 dài
 hơn A2 804–1.228 token). Câu trả lời chỉ dài hơn khoảng 11% (157 so với 142 token mỗi lượt). Ước lượng tập kiểm tra: A3 khoảng 75 phút; cả
 ba bản kể cả chấm khoảng 3 giờ.
+
+## Việc 10: dự đăng ký
+
+Ghi lúc 2026-12-24 00:02 (+07), trước mọi lần chạy mô hình trên prompt test của A1, A2, A3; khi ghi
+chưa có file dự đoán test nào của đường cơ sở. Mục này không sửa sau khi có số; nếu phải sửa thì ghi
+thêm bên dưới, có giờ và lý do.
+
+Dữ liệu và tập câu:
+- Mỗi bản A1, A2, A3 chạy đúng một lần trên tập kiểm tra hai tháng (328 câu) bằng
+  `scripts/baseline/test.sh`, cấu hình ở mục "Khoá cấu hình". Hệ thống chính không chạy lại; kết quả của
+  nó là file đã lưu `data/predictions/multi/test.predictions.prompts.qwen2.5-coder-3b-instruct-q4_k_m.ex-details.jsonl`
+  (0,771 trên 328 câu).
+- Tập so sánh chính: 296 câu trả lời được (`gold_sql` khác rỗng; 22 mẫu). Tập kiểm độ vững: 281 câu, bỏ
+  15 câu có prompt mặc định đổi sau ngày 2–3/12 (`CHANGED_AFTER_DEC_2` trong `kiem_dinh_theo_mau.py`).
+  32 câu không trả lời được báo riêng, không đưa vào phép kiểm.
+
+Phép kiểm:
+- Kiểm định chính: hoán vị đảo dấu chính xác theo mẫu (`p_hoan_vi` của `kiem_dinh_theo_mau.py`), hai
+  phía, α = 0,05. McNemar chính xác theo câu, khoảng tin cậy bootstrap theo mẫu, kiểm định dấu và
+  Durkalski chỉ để đối chiếu.
+- Bốn phép so sánh chính: mặc định → A2, mặc định → A3, A2 → A3, A1 → A2. Kết luận dựa trên p hoán vị
+  đã hiệu chỉnh Holm trên bốn phép này (tập 296 câu); p chưa hiệu chỉnh cũng được báo. Lý do chọn Holm:
+  có bốn kết luận rút ra cùng lúc, và Holm không cần giả định về tương quan giữa các phép kiểm.
+  Mặc định → A1 và mọi phép tính theo nhóm hay theo mẫu gần/xa là phân tích phụ, chỉ mô tả.
+
+Cách đọc kết quả (ΔEX = EX của bản sau trừ bản trước, trên 296 câu):
+1. Một đường cơ sở **thấp hơn hệ thống chính rõ rệt** khi ΔEX < 0, p Holm < 0,05 trên 296 câu, và trên
+   281 câu ΔEX vẫn < 0 với p hoán vị < 0,05. Khi đó kết quả là bằng chứng cho bước phân giải thực thể
+   (tra cụm ra đích KB và tập địa chỉ), không phải cho cả bộ liên kết: đường cơ sở vẫn nhận cụm, loại và
+   nghĩa từ bộ liên kết.
+2. A2 hoặc A3 **gần hệ thống chính** khi ΔEX ≥ −0,05 (khoảng 15 câu trên 296). Khi đó kết luận phải đổi
+   thành: phần quyết định là quy ước trong khối gợi ý (A2) hoặc truy hồi chuỗi (A3), không phải bước phân
+   giải; báo đúng như vậy. Ngưỡng 5 điểm lớn hơn mức thay đổi không có ý nghĩa theo mẫu đã gặp giữa các
+   cấu hình của hệ thống chính (ví dụ 3B GĐ1 → GĐ2 trên 328 câu kiểm tra hai tháng: 0,771 → 0,808,
+   ΔEX 0,037, p hoán vị 0,41).
+3. Các trường hợp còn lại (ΔEX < −0,05 nhưng không đạt điều kiện 1, hoặc 296 và 281 câu cho kết luận
+   khác nhau) được báo là **không kết luận được**, không coi là bằng chứng cho bên nào.
+4. A1 → A2 và A2 → A3: p Holm < 0,05 với ΔEX > 0 nghĩa là thêm bảng KB (A2) hoặc khối truy hồi (A3) giúp
+   có ý nghĩa; không đạt thì báo "không có bằng chứng" thêm thành phần đó giúp, không báo là "không giúp".
+   ΔEX < 0 có ý nghĩa thì báo là làm hại.
+
+Dự đoán từ dev (để đối chiếu, không ràng buộc): A1 ≤ A2 ≤ A3, cả ba thấp hơn hệ thống chính nhiều (dev
+trả lời được: 0,155, 0,193, 0,273 so với 0,901); nhóm lớp gần 0 ở cả ba bản; nhóm token gần 0 ở A2 và A3
+vì tên dùng chung; nhóm không có tên gần hệ thống chính.
+
+Dừng và báo, không tự sửa rồi chạy lại, nếu gặp lỗi đường ống làm sai kết quả: ví dụ prompt hay file
+liên kết không phải bản đã khoá, bộ chấm thay địa chỉ cho ký hiệu giữ chỗ ở câu SQL của đường cơ sở,
+lượt sinh bị cắt ngữ cảnh, hay số câu, mã câu của file dự đoán không khớp tập kiểm tra. Lỗi máy (server
+chết, mất điện) thì chỉ chạy tiếp hoặc chạy lại đúng bản đó và ghi lý do ở đây.
+
+## Việc 10: kết quả tập kiểm tra
+
+### Lần chạy
+
+`scripts/baseline/test.sh`, một lần duy nhất, bắt đầu 2026-12-24 00:16:14 và kết thúc 02:50:15 (154 phút),
+không lỗi máy, không chạy lại bản nào. Trước đó script được gọi thử nhiều lần (00:08–00:15): `--check`,
+tham số sai, và `--rerun-after-crash` khi không có gì để chạy lại. Các lần này đều dừng ở phần kiểm điều
+kiện, không gọi mô hình. Log ở `data/predictions/baseline/test.log`, tóm tắt kiểm tra ở
+`test.summary.json`.
+
+| Bản | Sinh | Chấm xong | Thời gian sinh | Giây mỗi câu (`seconds_per_question`) | Lượt sinh (log server) | Lượt dài nhất |
+|---|---|---|---|---|---|---|
+| A1 | 00:16:25–00:50:45 | 01:01:59 | 2.057 s | 5,3 | 757 | 6.462 token |
+| A2 | 01:02:37–01:34:04 | 01:39:29 | 1.882 s | 5,6 | 759 | 7.768 token |
+| A3 | 01:40:06–02:46:04 | 02:50:13 | 3.955 s | 12,4 | 774 | 7.280 token |
+
+Hệ thống chính (lần chạy hai tháng 2026-11-20, `--max-tokens 512`): 1.459 s, 4,9 s mỗi câu. Cột "Chấm
+xong" là giờ ghi file `.ex.log` (chấm A1 khoảng 11 phút, A2 5 phút, A3 4 phút).
+
+Script kiểm sau mỗi bản và đều đạt (`checks_failed` rỗng):
+- file meta khớp cấu hình khoá: SHA256 của prompt bằng bảng khoá, file liên kết, mô hình, b12032
+  (`b1-dde879b`), ngữ cảnh 8.192, không LoRA, `--max-tokens 1024`, nhiệt độ 0, seed 0, giới hạn SQL 30 s;
+- không câu nào bị bỏ (`skipped` 0), mã câu của file dự đoán và file chấm trùng tập kiểm tra theo đúng thứ
+  tự;
+- báo cáo chấm ghi `placeholder_addresses` của đường cơ sở (không thay địa chỉ);
+- log server không có lượt nào bị cắt ngữ cảnh (`truncated = 1`);
+- `repair_skipped` = 0 ở cả ba bản. Ở A3 trên tập kiểm tra, không lượt hỏi lại nào bị bỏ vì thiếu chỗ (dev: 3).
+
+Mỗi bản quyết định 312 câu SQL và 16 câu không hỗ trợ. Không bản nào từ chối câu NIL (đúng thiết kế), nên
+16 câu NIL là `wrong_decision`.
+
+### EX
+
+Số liệu: `thesis/thesis-report/phan-tich/duong_co_so.py` → `ket-qua/duong_co_so.json`; kiểm định:
+`kiem_dinh_theo_mau.py` → `ket-qua/kiem_dinh_theo_mau.json` (mục `duong_co_so`; các mục khác không đổi).
+`duong_co_so.py` tính lại các số dev bằng cùng mã và dừng nếu chúng khác số đã ghi ở các mục dev ở trên;
+lần chạy cuối khớp hết.
+
+| Cấu hình | 328 câu | 296 trả lời được | 281 (bỏ 15 câu đã đổi) | 32 không trả lời được |
+|---|---|---|---|---|
+| Hệ thống chính | 253 (0,771) | 221 (0,747) | 214 (0,762) | 32/32 |
+| A1 | 56 (0,171) | 40 (0,135) | 40 (0,142) | 16/32 |
+| A2 | 79 (0,241) | 63 (0,213) | 63 (0,224) | 16/32 |
+| A3 | 80 (0,244) | 64 (0,216) | 64 (0,228) | 16/32 |
+
+Kiểm định chính (296 câu, 22 mẫu; p hoán vị đảo dấu theo mẫu, Holm trên bốn phép chính):
+
+| So sánh | ΔEX | Câu tốt lên / xấu đi | Mẫu tốt lên / xấu đi | p hoán vị | p Holm | CI 95% (bootstrap theo mẫu) | McNemar |
+|---|---|---|---|---|---|---|---|
+| mặc định → A2 | −0,534 | 3 / 161 | 0 / 16 | 3,1·10⁻⁵ | 9,2·10⁻⁵ | [−0,683; −0,374] | 6,3·10⁻⁴⁴ |
+| mặc định → A3 | −0,530 | 5 / 162 | 0 / 20 | 1,9·10⁻⁶ | 7,6·10⁻⁶ | [−0,667; −0,392] | 1,1·10⁻⁴¹ |
+| A2 → A3 | +0,003 | 31 / 30 | 4 / 5 | 1 | 1 | [−0,118; 0,120] | 1 |
+| A1 → A2 | +0,078 | 24 / 1 | 6 / 1 | 0,031 | 0,0625 | [0,020; 0,145] | 1,5·10⁻⁶ |
+| mặc định → A1 (phụ) | −0,612 | 0 / 181 | 0 / 18 | 7,6·10⁻⁶ | — | [−0,756; −0,452] | 6,5·10⁻⁵⁵ |
+
+Trên 281 câu, hướng và mức ý nghĩa không đổi: mặc định → A2 −0,537 (p hoán vị 6,1·10⁻⁵), mặc định → A3
+−0,534 (3,8·10⁻⁶), A2 → A3 +0,004 (1), A1 → A2 +0,082 (0,031; Holm 0,0625), mặc định → A1 −0,619
+(1,5·10⁻⁵). 15 câu bị bỏ không có câu nào A1, A2 hay A3 đúng.
+
+### Đọc theo dự đăng ký
+
+1. **A2 và A3 thấp hơn hệ thống chính rõ rệt** (quy tắc 1): ΔEX −0,534 và −0,530, p Holm 9,2·10⁻⁵ và
+   7,6·10⁻⁶ trên 296 câu; trên 281 câu ΔEX vẫn âm với p hoán vị 6,1·10⁻⁵ và 3,8·10⁻⁶. Đây là bằng chứng
+   cho **bước phân giải thực thể** (tra cụm ra đích KB và tập địa chỉ), không phải cho cả bộ liên kết: cả
+   ba đường cơ sở vẫn nhận cụm, loại và nghĩa từ bộ liên kết.
+2. Quy tắc 2 (gần hệ thống chính, ΔEX ≥ −0,05) không áp dụng: khoảng cách là 53 điểm, trong khi ngưỡng
+   là 5.
+3. **A1 → A2: không có bằng chứng** việc thêm bảng KB giúp. ΔEX +0,078, 24 câu tốt lên và 1 câu xấu đi,
+   p hoán vị 0,031 nhưng p Holm 0,0625 > 0,05. Theo dự đăng ký, báo là "không có bằng chứng", không báo
+   là "không giúp".
+4. **A2 → A3: không có bằng chứng** khối truy hồi giúp. ΔEX +0,003, 31 câu tốt lên và 30 câu xấu đi,
+   p = 1. Trên dev, A3 hơn A2 8,1 điểm (15 câu tốt lên, 2 xấu đi, p hoán vị 0,0625). Trên tập
+   kiểm tra, A3 đúng nhiều hơn A2 ở nhóm ví (18 so với 3/39) và thực thể (20 so với 15/70), ít hơn ở nhóm
+   không có tên (22 so với 41/48); đây là mô tả, không kiểm định.
+
+So với dự đoán từ dev:
+- A1 ≤ A2 ≤ A3: đúng (0,135 ≤ 0,213 ≤ 0,216);
+- cả ba thấp hơn hệ thống chính nhiều: đúng;
+- nhóm lớp gần 0 ở cả ba: đúng (0/42);
+- nhóm token gần 0 ở A2, A3: đúng (1/52 mỗi bản);
+- nhóm không có tên gần hệ thống chính: đúng với A1 (38/48) và A2 (41/48, bằng hệ thống chính), **sai với
+  A3** (22/48).
+
+### Phân tích phụ (mô tả, không kiểm định)
+
+Theo nhóm (câu đúng / số câu):
+
+| Nhóm | Hệ thống chính | A1 | A2 | A3 |
+|---|---|---|---|---|
+| token | 32/52 | 2/52 | 1/52 | 1/52 |
+| thực thể | 62/70 | 0/70 | 15/70 | 20/70 |
+| ví | 25/39 | 0/39 | 3/39 | 18/39 |
+| lớp | 31/42 | 0/42 | 0/42 | 0/42 |
+| mơ hồ | 30/45 | 0/45 | 3/45 | 3/45 |
+| không có tên | 41/48 | 38/48 | 41/48 | 22/48 |
+| NIL | 16/16 | 0/16 | 0/16 | 0/16 |
+| không hỗ trợ | 16/16 | 16/16 | 16/16 | 16/16 |
+
+Mẫu gần / xa (296 câu; 180 câu thuộc mẫu gần, 116 câu thuộc mẫu xa):
+- hệ thống chính: 155/180 (0,861) và 66/116 (0,569);
+- A1: 11/180 và 29/116;
+- A2: 25/180 và 38/116;
+- A3: 25/180 và 39/116.
+Ở cả ba đường cơ sở, tỉ lệ đúng của mẫu xa cao hơn mẫu gần. Một phần là do 3 trong 4 mẫu không có tên là
+mẫu xa. Bỏ nhóm không có tên thì còn (gần / xa): A1 2/168 và 0/80, A2 13/168 và 9/80, A3 24/168 và 18/80.
+
+Theo mẫu, A3 so với A2:
+- A3 hơn ở `address_eth_received` (8 so với 0 /13) và `address_tx_sent_count` (8 so với 0 /13): A3 chép
+  đúng địa chỉ ví từ khối Candidates;
+- A3 hơn ở `entity_daily_calls` (5 so với 0 /14) và `entity_failed_calls` (8 so với 6 /14);
+- A3 kém ở `literal_eth_received` (1 so với 12 /12), `daily_avg_gas_price` (1 so với 5 /12),
+  `blob_tx_count` (8 so với 12 /12), `entity_call_count` (5 so với 7 /14) và `address_largest_eth_sent`
+  (2 so với 3 /13).
+
+A3 sai 26/48 câu của nhóm không có tên. Prompt A2 và A3 chỉ khác nhau ở khối Candidates và dòng quy tắc
+của nó, nên phần chênh giữa hai bản đến từ phần thêm này; cơ chế cụ thể thì chưa thử riêng. Các câu sai:
+- 12 câu dùng bảng `link.*` dù câu hỏi không có tên nào (10 `literal_eth_received`, 2 `blob_tx_count`); A2
+  không có câu nào như vậy. Khối Candidates của cả 12 câu có từ thường khớp đúng với tên token ("Địa", "chỉ",
+  "ETH", "receive", "first", "dịch"), đúng giới hạn đã ghi ở mục A3;
+- 11 câu `daily_avg_gas_price` không dùng `link.*`, sai vì thiếu cột ngày trong kết quả. A2 cũng sai kiểu này
+  ở 7/12 câu;
+- 3 câu còn lại không dùng `link.*`: 2 `blob_tx_count` sai kết quả, 1 `literal_eth_received` lỗi cột
+  `token_address`.
+
+Dev không có ba mẫu này (các mẫu không có tên của dev là `literal_tx_sent_count` và `top_block_producers`), nên
+dev không cho thấy chỗ kém này.
+
+Dùng bảng `link.*` (truy vấn SQL cuối, 312 câu mỗi bản):
+
+| | A2 | A3 |
+|---|---|---|
+| Truy vấn dùng `link.*` | 205 | 212 |
+| … trong đó đúng | 21 | 25 |
+| Bảng (số truy vấn) | `entity_addresses` 130, `entity_aliases` 72, `token_stats` 21, `entity_classes` 21, `entities` 11; gắn nhầm `link.` cho tên không thuộc schema này: `amended_tokens` 10, `tokens_latest` 1, `tokens` 1 | `entity_addresses` 136, `entity_aliases` 92, `token_stats` 32, `entity_classes` 24, `entities` 14 |
+| Truy vấn dùng `callers` | 0 | 0 |
+
+Tập địa chỉ tra ra so với nhãn chuẩn. Phép đo tính trên 248 câu trả lời được có cụm đích KB (thực thể, ví,
+lớp, token). Tập địa chỉ của một câu SQL gồm ba nguồn:
+- kết quả của từng SELECT con, chạy riêng (kèm WITH của câu ngoài);
+- phép nối với bảng `link.*`, dựng lại thành truy vấn riêng chỉ giữ các điều kiện trên bảng `link.*`;
+- danh sách địa chỉ viết sẵn.
+Một cụm là "khớp" khi một tập trong số đó bằng đúng tập địa chỉ của nhãn chuẩn.
+
+"Khớp" nghĩa là câu SQL có tra ra đúng tập; nó không nói tập đó được dùng đúng chỗ. Phép đo có ba giới
+hạn:
+- Không xét cột lọc. Ví dụ A3 m00280 tính là khớp với một địa chỉ viết sẵn trong bộ lọc `to_address`, trong
+  khi nhãn chuẩn lọc `from_address`.
+- Phép nối dựng lại bỏ các điều kiện trên bảng chính, `LIMIT` và `GROUP BY`. Ví dụ A2 m00248 tính là khớp,
+  dù phép nối với `tokens` trong câu thật làm mất địa chỉ đó.
+- Truy vấn con tương quan (như `IN (SELECT from_address FROM link.entity_addresses …)`, trong đó
+  `from_address` gắn với bảng ngoài) không chạy riêng được, nên tính là "không". Điều này đúng, vì câu đó
+  không tra tập nào (A2 m00212, m00218, m00219).
+
+| | A2 | A3 |
+|---|---|---|
+| Câu mà mọi cụm đều khớp | 25/248 | 49/248 |
+| … trong đó đúng EX | 22 | 41 |
+| Câu đúng EX (trong 248 câu) | 22 | 42 |
+| Cụm khớp: thực thể | 18/94 | 30/94 |
+| Cụm khớp: ví | 6/39 | 24/39 |
+| Cụm khớp: token | 1/87 | 1/87 |
+| Cụm khớp: lớp | 0/42 | 0/42 |
+
+Mọi câu đúng EX của A2 đều có mọi cụm khớp. Ở A3 chỉ có một ngoại lệ: m00215 lấy địa chỉ của riêng thực thể
+Balancer, không gồm thực thể con, mà vẫn ra đúng số. Khi tra đúng thì đa số câu đúng: A2 22/25, A3 41/49.
+Hệ thống chính đúng 180/248 câu này. Điều này phù hợp với kết quả chính (quy tắc 1), nhưng chỉ là tương
+quan: các câu có cụm khớp phần lớn thuộc các mẫu ví và thực thể, không có câu lớp nào.
+Phép nối dựng lại mới thêm khớp ở 6 cụm mỗi bản; các khớp còn lại đến từ SELECT con hoặc từ địa chỉ viết
+sẵn (A3: 23 cụm, chép từ khối Candidates).
+
+Tên mà nhiều token cùng mang (tên chuẩn hoá ứng với từ 2 địa chỉ trở lên trong `tokens_by_norm`): 84 cụm
+token trong 84 câu, 2 đến 1.832 token mỗi tên.
+- Bộ liên kết chọn đúng token ở 82/84 cụm. Số câu đúng EX: hệ thống chính 58, A1 2, A2 1, A3 0.
+- Không truy vấn nào của A2 hay A3 dùng `callers`.
+- 12 truy vấn A3 chép địa chỉ từ khối Candidates; không truy vấn nào trong đó có địa chỉ token đúng.
+- Trên cả 312 câu SQL, A3 chép địa chỉ từ khối Candidates vào 59 truy vấn: 24 truy vấn có địa chỉ của nhãn
+  chuẩn, 17 truy vấn đúng.
+
+Độ phủ truy hồi của A3 (278 cụm có đích KB trên tập kiểm tra):
+- đích đúng có trong khối: 277/278. Cụm thiếu duy nhất là token "01" của m00391: n-gram chỉ gồm chữ số
+  không được tra, đúng thiết kế;
+- đích đúng nằm trong các đích hiện ra: 207/278 (thực thể 102/102, ví 47/47, lớp 42/42, token 16/87).
+
+### Rà lỗi: đường ống hay mô hình
+
+Không thấy lỗi đường ống. Đã kiểm:
+- tính toàn vẹn của lần chạy (mục "Lần chạy");
+- prompt A2/A3 mô tả bảng `link.*` và bảng chính đúng với CSDL: `link.token_stats` có thật,
+  `amended_tokens` ở schema `main`, `link.entity_aliases` có `target_id` chứ không có `address`;
+- mọi loại kết quả khác `correct` và `wrong_result` của cả ba bản.
+
+Lỗi thực thi (A1 93 câu, A2 121, A3 140) đều do mô hình:
+- A1: chủ yếu `contracts.symbol` (cột không có: `symbol` 48) và tham chiếu `block_timestamp` mơ hồ (23);
+- A2, A3: cột bịa, hàng đầu là `address` (49 và 60; thường là `entity_aliases.address`);
+  `ORDER BY link.token_stats.calls` mà không nối bảng (15 và 13); `link.amended_tokens` (A2: 10).
+
+Danh sách đầy đủ ở `loi_thuc_thi` của `duong_co_so.json`.
+
+Các loại kết quả còn lại:
+- **`parse`**: A1 10, A2 4, A3 1.
+  - Mô hình chép nguyên `<addresses of "...">` vào SQL: A1 6 câu (m00224, m00232, m00293, m00394,
+    m00410, m00414), A2 1 câu (m00336).
+  - Mô hình lặp tới hết 1.024 token: A1 m00365, m00393, m00413; A2 m00241, m00379.
+  - SQL sai cú pháp: m00243 ở A1 và A2; A3 m00357 (`LIMIT` đặt trước `AND`).
+- **`timeout`** (giới hạn 30 s, giống hệ thống chính): A1 3 câu, A3 2 câu. Cả 5 câu vẫn sai nếu có đủ thời
+  gian, nên EX không đổi:
+  - A1 m00346, m00353 (gộp `token_transfers` cả tháng 9 trong truy vấn con): chạy được trong giới hạn ở lượt
+    sinh nhưng quá 30 s khi chấm. Chạy lại sau đó mất 13 s và 11 s, ra 128.463 (chuẩn 54.513) và 64.082
+    (chuẩn 220.494).
+  - A1 m00369 (gộp trên cả bảng `token_transfers`): kết quả chỉ gồm hợp đồng token có lượt chuyển, còn 5 địa
+    chỉ của đáp án đều không phải token như vậy.
+  - A3 m00358, m00366: truy vấn con tương quan. `link.entity_classes` không có `entity_id`, nên cột này gắn với
+    bảng ngoài và điều kiện lớp chỉ còn là "có lớp tên đó hay không". Truy vấn tương đương cho 0 (chuẩn
+    8.092; không lớp nào tên 'layer-2') và 1.012.958 (chuẩn 35.229; lấy mọi địa chỉ thực thể).
+- **`not_a_query`** (A1 m00246, m00385; A2 m00246): điểm yếu đã biết của `extract_sql`
+  (`SELECT …; -- chú thích`). Bỏ chú thích rồi chạy lại thì cả ba vẫn lỗi cột (`decimals_int`,
+  `decimals`), nên EX không đổi.
+- **`wrong_decision`** 16 mỗi bản: 16 câu NIL, đúng thiết kế.
+
+Một tính chất của bộ đánh giá ảnh hưởng mọi cấu hình, không riêng đường cơ sở: đáp án chuẩn của
+`address_largest_eth_sent` và `token_largest_transfer` trả cả hash cùng lượng (đã ghi ở
+`docs/benchmark.md`).
+- Câu trả về đúng lượng nhưng thiếu hash: hệ thống chính 7 câu, A3 4 câu (m00277, m00279, m00283,
+  m00285), A1 và A2 0 câu.
+- Nếu tính các câu này là đúng, mặc định → A3 đổi từ −0,530 thành −0,541 (228 và 68 câu đúng trên 296).
+  Kết luận không đổi.
+
+### Kết luận
+
+Với mô hình 3B giai đoạn 1, bỏ bước phân giải thực thể làm EX trên 296 câu trả lời được giảm từ 0,747
+xuống 0,213 (A2: mô hình tự tra bảng KB, có đủ quy ước của KB) hay 0,216 (A3: thêm truy hồi bằng so khớp
+chuỗi kiểu CodeS, CHESS). Mức giảm có ý nghĩa sau hiệu chỉnh Holm và giữ nguyên trên 281 câu.
+
+Phân tích phụ (mô tả, không kiểm định) phù hợp với kết quả đó:
+- Đường cơ sở tra đúng mọi tập địa chỉ ở ít câu: 25/248 (A2) và 49/248 (A3). Trong các câu này, phần lớn đúng
+  EX (22 và 41).
+  - Lớp: 0/42 cụm khớp.
+  - Tên mà nhiều token cùng mang: 1 câu đúng ở A2, 0 ở A3, trong khi bộ liên kết chọn đúng 82/84 cụm.
+- Truy hồi chuỗi có đích đúng trong khối ở 277/278 cụm. So với A2, A3 đúng nhiều hơn ở nhóm ví (18 so với
+  3/39) và ít hơn ở nhóm không có tên (22 so với 41/48).
+
+Hai phép so sánh chính còn lại:
+- A2 → A3 (+0,003, p Holm 1): không có bằng chứng khối truy hồi giúp EX.
+- A1 → A2 (+0,078, p Holm 0,0625): không có bằng chứng thêm bảng KB giúp EX.

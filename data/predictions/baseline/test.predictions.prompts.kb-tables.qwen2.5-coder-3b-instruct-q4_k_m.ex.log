@@ -1,0 +1,29 @@
+  overall                EX 0.241  (+extra columns 0.241)  79/328
+  answerable             EX 0.213  (+extra columns 0.213)  63/296
+  unanswerable           EX 0.500  (+extra columns 0.500)  16/32
+  kinds: {'execution': 121, 'wrong_result': 107, 'correct': 79, 'wrong_decision': 16, 'parse': 4, 'not_a_query': 1}
+  by_lang:
+    en                     EX 0.245  (+extra columns 0.245)  39/159
+    vi                     EX 0.237  (+extra columns 0.237)  40/169
+  by_group:
+    address                EX 0.077  (+extra columns 0.077)  3/39
+    ambiguous              EX 0.067  (+extra columns 0.067)  3/45
+    class                  EX 0.000  (+extra columns 0.000)  0/42
+    entity                 EX 0.214  (+extra columns 0.214)  15/70
+    nil                    EX 0.000  (+extra columns 0.000)  0/16
+    plain                  EX 0.854  (+extra columns 0.854)  41/48
+    token                  EX 0.019  (+extra columns 0.019)  1/52
+    unsupported            EX 1.000  (+extra columns 1.000)  16/16
+  by_phenomenon:
+    alias                  EX 0.054  (+extra columns 0.054)  5/92
+    ambiguous_property     EX 0.067  (+extra columns 0.067)  3/45
+    class                  EX 0.000  (+extra columns 0.000)  0/42
+    multi_address          EX 0.253  (+extra columns 0.253)  24/95
+  discriminating:
+    direction              EX 0.179  (+extra columns 0.179)  33/184
+    status                 EX 0.424  (+extra columns 0.424)  28/66
+    time                   EX 0.211  (+extra columns 0.211)  53/251
+  by_train_exposure:
+    held_out               EX 0.235  (+extra columns 0.235)  8/34
+    no_named_target        EX 0.641  (+extra columns 0.641)  41/64
+    not_held_out           EX 0.130  (+extra columns 0.130)  30/230

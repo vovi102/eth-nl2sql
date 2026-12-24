@@ -1218,11 +1218,227 @@
   }
  },
  "duong_co_so": {
-  "chua_chay": [
-   "A1",
-   "A2",
-   "A3"
-  ]
+  "chua_chay": [],
+  "mặc định -> A1 (3B, 296 câu)": {
+   "n_cau": 296,
+   "dung_truoc": 221,
+   "dung_sau": 40,
+   "tot_len": 0,
+   "xau_di": 181,
+   "p_cau": 6.525304467998525e-55,
+   "delta_ex": -0.6115,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 18,
+   "mau_khong_doi": 4,
+   "net": -181,
+   "p_hoan_vi": 7.62939453125e-06,
+   "p_nho_nhat": 7.62939453125e-06,
+   "ci95_delta_ex": [
+    -0.7559,
+    -0.4517
+   ],
+   "p_dau": 7.62939453125e-06,
+   "p_durkalski": 7.550569762634896e-05
+  },
+  "mặc định -> A1 (3B, 281 câu, bỏ 15 câu đã đổi)": {
+   "n_cau": 281,
+   "dung_truoc": 214,
+   "dung_sau": 40,
+   "tot_len": 0,
+   "xau_di": 174,
+   "p_cau": 8.352389719038111e-53,
+   "delta_ex": -0.6192,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 17,
+   "mau_khong_doi": 5,
+   "net": -174,
+   "p_hoan_vi": 1.52587890625e-05,
+   "p_nho_nhat": 1.52587890625e-05,
+   "ci95_delta_ex": [
+    -0.7722,
+    -0.4488
+   ],
+   "p_dau": 1.52587890625e-05,
+   "p_durkalski": 0.0001178587874576377
+  },
+  "mặc định -> A2 (3B, 296 câu)": {
+   "n_cau": 296,
+   "dung_truoc": 221,
+   "dung_sau": 63,
+   "tot_len": 3,
+   "xau_di": 161,
+   "p_cau": 6.288865688023171e-44,
+   "delta_ex": -0.5338,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 16,
+   "mau_khong_doi": 6,
+   "net": -158,
+   "p_hoan_vi": 3.0517578125e-05,
+   "p_nho_nhat": 3.0517578125e-05,
+   "ci95_delta_ex": [
+    -0.6833,
+    -0.3737
+   ],
+   "p_dau": 3.0517578125e-05,
+   "p_durkalski": 0.0001546918979518064
+  },
+  "mặc định -> A2 (3B, 281 câu, bỏ 15 câu đã đổi)": {
+   "n_cau": 281,
+   "dung_truoc": 214,
+   "dung_sau": 63,
+   "tot_len": 3,
+   "xau_di": 154,
+   "p_cau": 7.062478574331563e-42,
+   "delta_ex": -0.5374,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 15,
+   "mau_khong_doi": 7,
+   "net": -151,
+   "p_hoan_vi": 6.103515625e-05,
+   "p_nho_nhat": 6.103515625e-05,
+   "ci95_delta_ex": [
+    -0.6949,
+    -0.3674
+   ],
+   "p_dau": 6.103515625e-05,
+   "p_durkalski": 0.0002447559120177697
+  },
+  "mặc định -> A3 (3B, 296 câu)": {
+   "n_cau": 296,
+   "dung_truoc": 221,
+   "dung_sau": 64,
+   "tot_len": 5,
+   "xau_di": 162,
+   "p_cau": 1.1236266833741416e-41,
+   "delta_ex": -0.5304,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 20,
+   "mau_khong_doi": 2,
+   "net": -157,
+   "p_hoan_vi": 1.9073486328125e-06,
+   "p_nho_nhat": 1.9073486328125e-06,
+   "ci95_delta_ex": [
+    -0.6667,
+    -0.3924
+   ],
+   "p_dau": 1.9073486328125e-06,
+   "p_durkalski": 8.029133715077043e-05
+  },
+  "mặc định -> A3 (3B, 281 câu, bỏ 15 câu đã đổi)": {
+   "n_cau": 281,
+   "dung_truoc": 214,
+   "dung_sau": 64,
+   "tot_len": 5,
+   "xau_di": 155,
+   "p_cau": 1.1595761117962353e-39,
+   "delta_ex": -0.5338,
+   "n_mau": 22,
+   "mau_tot_len": 0,
+   "mau_xau_di": 19,
+   "mau_khong_doi": 3,
+   "net": -150,
+   "p_hoan_vi": 3.814697265625e-06,
+   "p_nho_nhat": 3.814697265625e-06,
+   "ci95_delta_ex": [
+    -0.6793,
+    -0.3879
+   ],
+   "p_dau": 3.814697265625e-06,
+   "p_durkalski": 0.00012954198996663585
+  },
+  "A1 -> A2 (3B, 296 câu)": {
+   "n_cau": 296,
+   "dung_truoc": 40,
+   "dung_sau": 63,
+   "tot_len": 24,
+   "xau_di": 1,
+   "p_cau": 1.5497207641601562e-06,
+   "delta_ex": 0.0777,
+   "n_mau": 22,
+   "mau_tot_len": 6,
+   "mau_xau_di": 1,
+   "mau_khong_doi": 15,
+   "net": 23,
+   "p_hoan_vi": 0.03125,
+   "p_nho_nhat": 0.015625,
+   "ci95_delta_ex": [
+    0.0204,
+    0.1452
+   ],
+   "p_dau": 0.125,
+   "p_durkalski": 0.0334740651091335
+  },
+  "A1 -> A2 (3B, 281 câu, bỏ 15 câu đã đổi)": {
+   "n_cau": 281,
+   "dung_truoc": 40,
+   "dung_sau": 63,
+   "tot_len": 24,
+   "xau_di": 1,
+   "p_cau": 1.5497207641601562e-06,
+   "delta_ex": 0.0819,
+   "n_mau": 22,
+   "mau_tot_len": 6,
+   "mau_xau_di": 1,
+   "mau_khong_doi": 15,
+   "net": 23,
+   "p_hoan_vi": 0.03125,
+   "p_nho_nhat": 0.015625,
+   "ci95_delta_ex": [
+    0.0216,
+    0.153
+   ],
+   "p_dau": 0.125,
+   "p_durkalski": 0.0334740651091335
+  },
+  "A2 -> A3 (3B, 296 câu)": {
+   "n_cau": 296,
+   "dung_truoc": 63,
+   "dung_sau": 64,
+   "tot_len": 31,
+   "xau_di": 30,
+   "p_cau": 1.0,
+   "delta_ex": 0.0034,
+   "n_mau": 22,
+   "mau_tot_len": 4,
+   "mau_xau_di": 5,
+   "mau_khong_doi": 13,
+   "net": 1,
+   "p_hoan_vi": 1.0,
+   "p_nho_nhat": 0.00390625,
+   "ci95_delta_ex": [
+    -0.1181,
+    0.12
+   ],
+   "p_dau": 1.0,
+   "p_durkalski": 0.9550680726736845
+  },
+  "A2 -> A3 (3B, 281 câu, bỏ 15 câu đã đổi)": {
+   "n_cau": 281,
+   "dung_truoc": 63,
+   "dung_sau": 64,
+   "tot_len": 31,
+   "xau_di": 30,
+   "p_cau": 1.0,
+   "delta_ex": 0.0036,
+   "n_mau": 22,
+   "mau_tot_len": 4,
+   "mau_xau_di": 5,
+   "mau_khong_doi": 13,
+   "net": 1,
+   "p_hoan_vi": 1.0,
+   "p_nho_nhat": 0.00390625,
+   "ci95_delta_ex": [
+    -0.1254,
+    0.1263
+   ],
+   "p_dau": 1.0,
+   "p_durkalski": 0.9550680726736845
+  }
  },
  "cach_tinh": {
   "don_vi": "template_id",
