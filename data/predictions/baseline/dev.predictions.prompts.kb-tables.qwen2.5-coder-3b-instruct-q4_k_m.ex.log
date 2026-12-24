@@ -1,0 +1,41 @@
+01:33:50 Applying array index offset (-1)
+01:33:50 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+01:33:51 Applying array index offset (-1)
+  overall                EX 0.220  (+extra columns 0.220)  39/177
+  answerable             EX 0.193  (+extra columns 0.193)  31/161
+  unanswerable           EX 0.500  (+extra columns 0.500)  8/16
+  kinds: {'execution': 67, 'wrong_result': 59, 'correct': 39, 'wrong_decision': 8, 'parse': 3, 'timeout': 1}
+  by_lang:
+    en                     EX 0.233  (+extra columns 0.233)  20/86
+    vi                     EX 0.209  (+extra columns 0.209)  19/91
+  by_group:
+    address                EX 0.000  (+extra columns 0.000)  0/26
+    ambiguous              EX 0.000  (+extra columns 0.000)  0/15
+    class                  EX 0.000  (+extra columns 0.000)  0/28
+    entity                 EX 0.214  (+extra columns 0.214)  9/42
+    nil                    EX 0.000  (+extra columns 0.000)  0/8
+    plain                  EX 0.917  (+extra columns 0.917)  22/24
+    token                  EX 0.000  (+extra columns 0.000)  0/26
+    unsupported            EX 1.000  (+extra columns 1.000)  8/8
+  by_phenomenon:
+    alias                  EX 0.074  (+extra columns 0.074)  4/54
+    ambiguous_property     EX 0.000  (+extra columns 0.000)  0/15
+    class                  EX 0.000  (+extra columns 0.000)  0/28
+    multi_address          EX 0.356  (+extra columns 0.356)  16/45
+  discriminating:
+    direction              EX 0.181  (+extra columns 0.181)  21/116
+    status                 EX 0.000  (+extra columns 0.000)  0/28
+    time                   EX 0.216  (+extra columns 0.216)  27/125
+  by_train_exposure:
+    held_out               EX 0.286  (+extra columns 0.286)  6/21
+    no_named_target        EX 0.688  (+extra columns 0.688)  22/32
+    not_held_out           EX 0.089  (+extra columns 0.089)  11/124

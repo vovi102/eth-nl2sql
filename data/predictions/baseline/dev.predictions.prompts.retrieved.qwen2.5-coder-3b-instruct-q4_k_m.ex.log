@@ -1,0 +1,38 @@
+23:26:25 Applying array index offset (-1)
+23:26:25 Applying array index offset (-1)
+23:26:33 Applying array index offset (-1)
+23:26:33 Applying array index offset (-1)
+23:26:35 Applying array index offset (-1)
+23:26:35 Applying array index offset (-1)
+23:26:35 Applying array index offset (-1)
+23:26:36 Applying array index offset (-1)
+23:26:36 Applying array index offset (-1)
+  overall                EX 0.294  (+extra columns 0.294)  52/177
+  answerable             EX 0.273  (+extra columns 0.273)  44/161
+  unanswerable           EX 0.500  (+extra columns 0.500)  8/16
+  kinds: {'execution': 80, 'correct': 52, 'wrong_result': 34, 'wrong_decision': 8, 'parse': 2, 'timeout': 1}
+  by_lang:
+    en                     EX 0.291  (+extra columns 0.291)  25/86
+    vi                     EX 0.297  (+extra columns 0.297)  27/91
+  by_group:
+    address                EX 0.231  (+extra columns 0.231)  6/26
+    ambiguous              EX 0.067  (+extra columns 0.067)  1/15
+    class                  EX 0.000  (+extra columns 0.000)  0/28
+    entity                 EX 0.286  (+extra columns 0.286)  12/42
+    nil                    EX 0.000  (+extra columns 0.000)  0/8
+    plain                  EX 0.958  (+extra columns 0.958)  23/24
+    token                  EX 0.077  (+extra columns 0.077)  2/26
+    unsupported            EX 1.000  (+extra columns 1.000)  8/8
+  by_phenomenon:
+    alias                  EX 0.167  (+extra columns 0.167)  9/54
+    ambiguous_property     EX 0.067  (+extra columns 0.067)  1/15
+    class                  EX 0.000  (+extra columns 0.000)  0/28
+    multi_address          EX 0.400  (+extra columns 0.400)  18/45
+  discriminating:
+    direction              EX 0.267  (+extra columns 0.267)  31/116
+    status                 EX 0.107  (+extra columns 0.107)  3/28
+    time                   EX 0.304  (+extra columns 0.304)  38/125
+  by_train_exposure:
+    held_out               EX 0.190  (+extra columns 0.190)  4/21
+    no_named_target        EX 0.719  (+extra columns 0.719)  23/32
+    not_held_out           EX 0.202  (+extra columns 0.202)  25/124

@@ -1,0 +1,26 @@
+{
+  "n_ctx": 8192,
+  "files": {
+    "data/prompts-multi/dev.predictions.prompts.jsonl": {
+      "prompts": 158,
+      "min": 4275,
+      "median": 4381.5,
+      "max": 4500,
+      "over_context": 0
+    },
+    "data/prompts-multi/dev.predictions.prompts.no-entities.jsonl": {
+      "prompts": 169,
+      "min": 4260,
+      "median": 4341,
+      "max": 4452,
+      "over_context": 0
+    },
+    "data/prompts-multi/dev.predictions.prompts.kb-tables.jsonl": {
+      "prompts": 169,
+      "min": 5509,
+      "median": 5590,
+      "max": 5701,
+      "over_context": 0
+    }
+  }
+}

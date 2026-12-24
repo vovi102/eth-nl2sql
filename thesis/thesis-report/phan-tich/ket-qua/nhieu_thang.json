@@ -64,13 +64,13 @@
    "entity_addresses": 43717,
    "entity_aliases": 47535,
    "entity_classes": 21,
-   "property_phrases": 146,
+   "property_phrases": 165,
    "property_senses": 36,
    "token_stats": 156178
   },
   "duckdb": "2.0.0",
   "built_at": "2026-11-16T18:18:49+00:00",
-  "bytes": 22430887936,
+  "bytes": 22430625792,
   "build_minutes": "25:53",
   "sources": 130
  },
@@ -315,16 +315,16 @@
       "entity"
      ],
      [
-      "1",
-      "token"
+      "Custody",
+      "nil"
      ],
      [
       "Deposit Funder",
       "nil"
      ],
      [
-      "Custody",
-      "nil"
+      "1",
+      "token"
      ]
     ],
     "gold_words": [
@@ -340,12 +340,12 @@
     ],
     "pred": [
      [
-      "liquid staked Ether 2.0",
-      "token"
-     ],
-     [
       "Wrapped",
       "nil"
+     ],
+     [
+      "liquid staked Ether 2.0",
+      "token"
      ]
     ],
     "gold_words": [
@@ -365,12 +365,12 @@
       "nil"
      ],
      [
-      "Tokenized",
-      "nil"
-     ],
-     [
       "Ondo",
       "entity"
+     ],
+     [
+      "Tokenized",
+      "nil"
      ]
     ],
     "gold_words": [
@@ -388,19 +388,19 @@
     ],
     "pred": [
      [
-      "V2",
-      "nil"
-     ],
-     [
       "Across Protocol",
       "entity"
+     ],
+     [
+      "Ethereum Spoke",
+      "nil"
      ],
      [
       "Pool",
       "token"
      ],
      [
-      "Ethereum Spoke",
+      "V2",
       "nil"
      ]
     ],

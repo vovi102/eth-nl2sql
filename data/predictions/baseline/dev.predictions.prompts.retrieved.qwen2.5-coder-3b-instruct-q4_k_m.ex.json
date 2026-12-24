@@ -1,0 +1,162 @@
+{
+  "overall": {
+    "ex": 0.2937853107344633,
+    "ex_extra_columns_ok": 0.2937853107344633,
+    "correct": 52,
+    "questions": 177
+  },
+  "answerable": {
+    "ex": 0.2732919254658385,
+    "ex_extra_columns_ok": 0.2732919254658385,
+    "correct": 44,
+    "questions": 161
+  },
+  "unanswerable": {
+    "ex": 0.5,
+    "ex_extra_columns_ok": 0.5,
+    "correct": 8,
+    "questions": 16
+  },
+  "kinds": {
+    "execution": 80,
+    "correct": 52,
+    "wrong_result": 34,
+    "wrong_decision": 8,
+    "parse": 2,
+    "timeout": 1
+  },
+  "postgres_parses": 1.0,
+  "by_lang": {
+    "en": {
+      "ex": 0.29069767441860467,
+      "ex_extra_columns_ok": 0.29069767441860467,
+      "correct": 25,
+      "questions": 86
+    },
+    "vi": {
+      "ex": 0.2967032967032967,
+      "ex_extra_columns_ok": 0.2967032967032967,
+      "correct": 27,
+      "questions": 91
+    }
+  },
+  "by_group": {
+    "address": {
+      "ex": 0.23076923076923078,
+      "ex_extra_columns_ok": 0.23076923076923078,
+      "correct": 6,
+      "questions": 26
+    },
+    "ambiguous": {
+      "ex": 0.06666666666666667,
+      "ex_extra_columns_ok": 0.06666666666666667,
+      "correct": 1,
+      "questions": 15
+    },
+    "class": {
+      "ex": 0.0,
+      "ex_extra_columns_ok": 0.0,
+      "correct": 0,
+      "questions": 28
+    },
+    "entity": {
+      "ex": 0.2857142857142857,
+      "ex_extra_columns_ok": 0.2857142857142857,
+      "correct": 12,
+      "questions": 42
+    },
+    "nil": {
+      "ex": 0.0,
+      "ex_extra_columns_ok": 0.0,
+      "correct": 0,
+      "questions": 8
+    },
+    "plain": {
+      "ex": 0.9583333333333334,
+      "ex_extra_columns_ok": 0.9583333333333334,
+      "correct": 23,
+      "questions": 24
+    },
+    "token": {
+      "ex": 0.07692307692307693,
+      "ex_extra_columns_ok": 0.07692307692307693,
+      "correct": 2,
+      "questions": 26
+    },
+    "unsupported": {
+      "ex": 1.0,
+      "ex_extra_columns_ok": 1.0,
+      "correct": 8,
+      "questions": 8
+    }
+  },
+  "by_phenomenon": {
+    "alias": {
+      "ex": 0.16666666666666666,
+      "ex_extra_columns_ok": 0.16666666666666666,
+      "correct": 9,
+      "questions": 54
+    },
+    "ambiguous_property": {
+      "ex": 0.06666666666666667,
+      "ex_extra_columns_ok": 0.06666666666666667,
+      "correct": 1,
+      "questions": 15
+    },
+    "class": {
+      "ex": 0.0,
+      "ex_extra_columns_ok": 0.0,
+      "correct": 0,
+      "questions": 28
+    },
+    "multi_address": {
+      "ex": 0.4,
+      "ex_extra_columns_ok": 0.4,
+      "correct": 18,
+      "questions": 45
+    }
+  },
+  "discriminating": {
+    "direction": {
+      "ex": 0.2672413793103448,
+      "ex_extra_columns_ok": 0.2672413793103448,
+      "correct": 31,
+      "questions": 116
+    },
+    "status": {
+      "ex": 0.10714285714285714,
+      "ex_extra_columns_ok": 0.10714285714285714,
+      "correct": 3,
+      "questions": 28
+    },
+    "time": {
+      "ex": 0.304,
+      "ex_extra_columns_ok": 0.304,
+      "correct": 38,
+      "questions": 125
+    }
+  },
+  "by_train_exposure": {
+    "held_out": {
+      "ex": 0.19047619047619047,
+      "ex_extra_columns_ok": 0.19047619047619047,
+      "correct": 4,
+      "questions": 21
+    },
+    "no_named_target": {
+      "ex": 0.71875,
+      "ex_extra_columns_ok": 0.71875,
+      "correct": 23,
+      "questions": 32
+    },
+    "not_held_out": {
+      "ex": 0.20161290322580644,
+      "ex_extra_columns_ok": 0.20161290322580644,
+      "correct": 25,
+      "questions": 124
+    }
+  },
+  "placeholder_addresses": "none (baseline without entity linking)",
+  "train_manifest": "data/train/manifest.json",
+  "train_manifest_sha256": "ee46476cc7e31af56d5a61ecd5676b3ec03177cadbad9ba59a7810cdec2b6716"
+}

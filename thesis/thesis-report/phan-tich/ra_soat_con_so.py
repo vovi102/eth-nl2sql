@@ -3,7 +3,7 @@
 Gom mọi số dạng Việt (0,768; 3.380.088; 17.112,6; 1,5) trong văn xuôi các chương và Tóm tắt, rồi
 báo các cặp số khác chuỗi nhưng gần bằng nhau (lệch tương đối < 0,5%, hoặc chỉ khác chữ số cuối) mà
 nằm ở hai chương khác nhau: đó là dấu hiệu cùng một đại lượng được viết khác nhau.
-Chạy: python3 thesis-report/phan-tich/ra_soat_con_so.py
+Chạy từ thư mục gốc eth-nl2sql/:  uv run python thesis/thesis-report/phan-tich/ra_soat_con_so.py
 """
 import re
 from collections import defaultdict

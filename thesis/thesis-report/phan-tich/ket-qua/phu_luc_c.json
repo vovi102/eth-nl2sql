@@ -106,17 +106,17 @@
    "python": "3.13.16"
   }
  },
- "kaggle_measured_seconds": 59991.99999999999,
+ "kaggle_measured_seconds": 59992.0,
  "kaggle_measured_hours": 16.66,
  "kaggle_docs_failed_runs_seconds": {
   "v1 torchao": 150,
   "v3 check_attention": 240
  },
  "kaggle_total_hours_with_docs": 16.77,
- "git_head": "11c7769c0debdbf7fe5daa711f93d3dc7e579b97 2026-11-09 00:29:37 +0700",
+ "git_head": "88c5a5687aab5ff77041b8a9298df2c6b0f98da0 2026-12-21 22:55:53 +0700",
  "git_clean": true,
  "sha256": {
-  "data/predictions/phase1-freeze.json": "06fe1365fe2c6403b5377de77deb1f4d8aa43889433c2805b42b1f95351af7c3",
+  "data/predictions/phase1/dev/phase1-freeze.json": "06fe1365fe2c6403b5377de77deb1f4d8aa43889433c2805b42b1f95351af7c3",
   "data/train/freeze.json": "7740aa8fae4ecaba5450f22d5de6ec78569164f6b1dd2957115c3cdabd48e1d4",
   "kaggle/phase2-train/config.json": "6706700b3a4a5230f9069257bc7aec192561df1f7c3ecdfb70c48ffecb7bfae4",
   "data/benchmark/manifest.json": "d45232a74334015d3655b0c99f4f94a8a009200587b386f7ba6db4ba3d074c91"

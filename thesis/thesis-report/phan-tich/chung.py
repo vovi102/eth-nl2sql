@@ -19,57 +19,60 @@ OUT = Path(__file__).resolve().parent / "ket-qua"
 
 M3 = "qwen2.5-coder-3b-instruct-q4_k_m"
 M15 = "qwen2.5-coder-1.5b-instruct-q4_k_m"
+REJECTED_RULE = "phase1/dev-history/rejected-direction-rule"
 F16 = "qwen2.5-coder-3b-instruct-fp16"
 
-# Tên lần chạy -> phần đầu tên file trong data/predictions (thiếu .ex.json / .jsonl ...).
+# Tên lần chạy -> phần đầu tên file trong data/predictions (thiếu .ex.json / .jsonl ...),
+# theo bố cục
+# thư mục con phase1/, phase2/ (README của data/predictions).
 RUNS = {
     # giai đoạn 1, tập kiểm tra (S4)
-    "t_p1_3b": f"test.predictions.prompts.{M3}",
-    "t_p1_3b_nocheck": f"test.predictions.prompts.{M3}.no-check",
-    "t_p1_3b_oracle": f"test.prompts.{M3}",
-    "t_p1_3b_linked": f"test.predictions.prompts.linked-schema.{M3}",
-    "t_p1_3b_noev": f"test.predictions.prompts.no-evidence.{M3}",
-    "t_p1_3b_literal": f"test.predictions.prompts.literal.{M3}",
-    "t_p1_15b": f"test.predictions.prompts.{M15}",
+    "t_p1_3b": f"phase1/test/test.predictions.prompts.{M3}",
+    "t_p1_3b_nocheck": f"phase1/test/test.predictions.prompts.{M3}.no-check",
+    "t_p1_3b_oracle": f"phase1/test/test.prompts.{M3}",
+    "t_p1_3b_linked": f"phase1/test/test.predictions.prompts.linked-schema.{M3}",
+    "t_p1_3b_noev": f"phase1/test/test.predictions.prompts.no-evidence.{M3}",
+    "t_p1_3b_literal": f"phase1/test/test.predictions.prompts.literal.{M3}",
+    "t_p1_15b": f"phase1/test/test.predictions.prompts.{M15}",
     # giai đoạn 2, tập kiểm tra (S8)
-    "t_p2_3b": f"test.predictions.prompts.{M3}.3b-e2",
-    "t_p2_3b_nocheck": f"test.predictions.prompts.{M3}.3b-e2.no-check",
-    "t_p2_3b_oracle": f"test.prompts.{M3}.3b-e2",
-    "t_p2_15b": f"test.predictions.prompts.{M15}.1.5b-e2",
+    "t_p2_3b": f"phase2/test/test.predictions.prompts.{M3}.3b-e2",
+    "t_p2_3b_nocheck": f"phase2/test/test.predictions.prompts.{M3}.3b-e2.no-check",
+    "t_p2_3b_oracle": f"phase2/test/test.prompts.{M3}.3b-e2",
+    "t_p2_15b": f"phase2/test/test.predictions.prompts.{M15}.1.5b-e2",
     # giai đoạn 1, tập phát triển (bản đóng băng S0)
-    "d_p1_3b": f"dev.predictions.prompts.{M3}",
-    "d_p1_3b_nocheck": f"dev.predictions.prompts.{M3}.no-check",
-    "d_p1_3b_oracle": f"dev.prompts.{M3}",
-    "d_p1_3b_linked": f"dev.predictions.prompts.linked-schema.{M3}",
-    "d_p1_3b_noev": f"dev.predictions.prompts.no-evidence.{M3}",
-    "d_p1_3b_literal": f"dev.predictions.prompts.literal.{M3}",
-    "d_p1_15b": f"dev.predictions.prompts.{M15}",
+    "d_p1_3b": f"phase1/dev/dev.predictions.prompts.{M3}",
+    "d_p1_3b_nocheck": f"phase1/dev/dev.predictions.prompts.{M3}.no-check",
+    "d_p1_3b_oracle": f"phase1/dev/dev.prompts.{M3}",
+    "d_p1_3b_linked": f"phase1/dev/dev.predictions.prompts.linked-schema.{M3}",
+    "d_p1_3b_noev": f"phase1/dev/dev.predictions.prompts.no-evidence.{M3}",
+    "d_p1_3b_literal": f"phase1/dev/dev.predictions.prompts.literal.{M3}",
+    "d_p1_15b": f"phase1/dev/dev.predictions.prompts.{M15}",
     # giai đoạn 2, tập phát triển (S5, S6)
-    "d_p2_15b_e1": f"dev.predictions.prompts.{M15}.1.5b-e1",
-    "d_p2_15b_e2": f"dev.predictions.prompts.{M15}.1.5b-e2",
-    "d_p2_15b_scale0": f"dev.predictions.prompts.{M15}.1.5b-e2.scale0",
-    "d_p2_3b_e1": f"dev.predictions.prompts.{M3}.3b-e1",
-    "d_p2_3b_e2": f"dev.predictions.prompts.{M3}.3b-e2",
-    "d_p2_3b_scale0": f"dev.predictions.prompts.{M3}.3b-e2.scale0",
+    "d_p2_15b_e1": f"phase2/dev/dev.predictions.prompts.{M15}.1.5b-e1",
+    "d_p2_15b_e2": f"phase2/dev/dev.predictions.prompts.{M15}.1.5b-e2",
+    "d_p2_15b_scale0": f"phase2/dev/dev.predictions.prompts.{M15}.1.5b-e2.scale0",
+    "d_p2_3b_e1": f"phase2/dev/dev.predictions.prompts.{M3}.3b-e1",
+    "d_p2_3b_e2": f"phase2/dev/dev.predictions.prompts.{M3}.3b-e2",
+    "d_p2_3b_scale0": f"phase2/dev/dev.predictions.prompts.{M3}.3b-e2.scale0",
     # lượng tử hoá (S7): một lần thử, không kiểm tra ký hiệu giữ chỗ
-    "q_q4_base": f"dev.predictions.prompts.{M3}.no-check.no-repair",
-    "q_q4_lora": f"dev.predictions.prompts.{M3}.3b-e2.no-check.no-repair",
-    "q_f16_base": f"dev.predictions.prompts.{F16}.no-check.no-repair",
-    "q_f16_lora": f"dev.predictions.prompts.{F16}.3b-e2.no-check.no-repair",
+    "q_q4_base": f"phase2/quant/dev.predictions.prompts.{M3}.no-check.no-repair",
+    "q_q4_lora": f"phase2/quant/dev.predictions.prompts.{M3}.3b-e2.no-check.no-repair",
+    "q_f16_base": f"phase2/quant/dev.predictions.prompts.{F16}.no-check.no-repair",
+    "q_f16_lora": f"phase2/quant/dev.predictions.prompts.{F16}.3b-e2.no-check.no-repair",
     # các bước chọn cấu hình giai đoạn 1 trên tập phát triển
-    "s1_first": f"prompt-v1/dev.predictions.prompts.{M3}.no-check",
-    "s2_check": f"prompt-v1/dev.predictions.prompts.{M3}.placeholder-check",
-    "s3_prefix": f"before-hints/dev.predictions.prompts.{M3}",
-    "s3_prefix_nocheck": f"before-hints/dev.predictions.prompts.{M3}.no-check",
-    "s4_rule_long": f"rejected-direction-rule/dev.predictions.prompts.{M3}.v2-long",
-    "s4_rule_short": f"rejected-direction-rule/dev.predictions.prompts.{M3}.v3-short",
-    "s5_hint1": f"hint-v1/dev.predictions.prompts.{M3}",
-    "s6_hint2": f"before-tie-fix/dev.predictions.prompts.{M3}",
-    "s6_hint2_oracle": f"before-tie-fix/dev.prompts.{M3}",
-    "s7_tiefix": f"dev.predictions.prompts.{M3}",
+    "s1_first": f"phase1/dev-history/prompt-v1/dev.predictions.prompts.{M3}.no-check",
+    "s2_check": f"phase1/dev-history/prompt-v1/dev.predictions.prompts.{M3}.placeholder-check",
+    "s3_prefix": f"phase1/dev-history/before-hints/dev.predictions.prompts.{M3}",
+    "s3_prefix_nocheck": f"phase1/dev-history/before-hints/dev.predictions.prompts.{M3}.no-check",
+    "s4_rule_long": f"{REJECTED_RULE}/dev.predictions.prompts.{M3}.v2-long",
+    "s4_rule_short": f"{REJECTED_RULE}/dev.predictions.prompts.{M3}.v3-short",
+    "s5_hint1": f"phase1/dev-history/hint-v1/dev.predictions.prompts.{M3}",
+    "s6_hint2": f"phase1/dev-history/before-tie-fix/dev.predictions.prompts.{M3}",
+    "s6_hint2_oracle": f"phase1/dev-history/before-tie-fix/dev.prompts.{M3}",
+    "s7_tiefix": f"phase1/dev/dev.predictions.prompts.{M3}",
     # chạy lại để kiểm tra tính tất định
-    "recheck_p1": f"recheck/dev.predictions.prompts.{M3}",
-    "recheck_p2": f"recheck-phase2/dev.predictions.prompts.{M3}.3b-e2",
+    "recheck_p1": f"phase1/test/recheck/dev.predictions.prompts.{M3}",
+    "recheck_p2": f"phase2/test/recheck/dev.predictions.prompts.{M3}.3b-e2",
 }
 
 

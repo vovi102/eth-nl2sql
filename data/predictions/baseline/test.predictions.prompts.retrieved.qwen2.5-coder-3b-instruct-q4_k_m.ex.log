@@ -1,0 +1,31 @@
+02:48:01 Applying array index offset (-1)
+02:48:01 Applying array index offset (-1)
+  overall                EX 0.244  (+extra columns 0.244)  80/328
+  answerable             EX 0.216  (+extra columns 0.216)  64/296
+  unanswerable           EX 0.500  (+extra columns 0.500)  16/32
+  kinds: {'execution': 140, 'wrong_result': 89, 'correct': 80, 'wrong_decision': 16, 'timeout': 2, 'parse': 1}
+  by_lang:
+    en                     EX 0.264  (+extra columns 0.264)  42/159
+    vi                     EX 0.225  (+extra columns 0.225)  38/169
+  by_group:
+    address                EX 0.462  (+extra columns 0.462)  18/39
+    ambiguous              EX 0.067  (+extra columns 0.067)  3/45
+    class                  EX 0.000  (+extra columns 0.000)  0/42
+    entity                 EX 0.286  (+extra columns 0.286)  20/70
+    nil                    EX 0.000  (+extra columns 0.000)  0/16
+    plain                  EX 0.458  (+extra columns 0.458)  22/48
+    token                  EX 0.019  (+extra columns 0.019)  1/52
+    unsupported            EX 1.000  (+extra columns 1.000)  16/16
+  by_phenomenon:
+    alias                  EX 0.098  (+extra columns 0.098)  9/92
+    ambiguous_property     EX 0.067  (+extra columns 0.067)  3/45
+    class                  EX 0.000  (+extra columns 0.000)  0/42
+    multi_address          EX 0.316  (+extra columns 0.316)  30/95
+  discriminating:
+    direction              EX 0.228  (+extra columns 0.228)  42/184
+    status                 EX 0.439  (+extra columns 0.439)  29/66
+    time                   EX 0.223  (+extra columns 0.223)  56/251
+  by_train_exposure:
+    held_out               EX 0.294  (+extra columns 0.294)  10/34
+    no_named_target        EX 0.344  (+extra columns 0.344)  22/64
+    not_held_out           EX 0.209  (+extra columns 0.209)  48/230

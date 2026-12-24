@@ -1,8 +1,9 @@
 """Rà soát cuối, bước 1: tiếng Anh trong ngoặc chỉ đặt ở lần xuất hiện đầu tiên của thuật ngữ.
 
-Chạy:  python3 thesis-report/phan-tich/ra_soat_thuat_ngu.py           (báo cáo)
-       python3 thesis-report/phan-tich/ra_soat_thuat_ngu.py --apply   (sửa Chapter/*.tex)
-       python3 thesis-report/phan-tich/ra_soat_thuat_ngu.py --check   (thoát 1 nếu còn lỗi)
+Chạy từ thư mục gốc eth-nl2sql/, với P=thesis/thesis-report/phan-tich:
+       uv run python $P/ra_soat_thuat_ngu.py           (báo cáo)
+       uv run python $P/ra_soat_thuat_ngu.py --apply   (sửa Chapter/*.tex)
+       uv run python $P/ra_soat_thuat_ngu.py --check   (thoát 1 nếu còn lỗi)
 Thứ tự đọc: Chương 1 -> 6 -> Phụ lục A -> C; bỏ Tóm tắt (quy định riêng), dòng comment, listing,
 tiêu đề mục, caption và ô bảng (dòng có &). Với mỗi cặp (tiếng Việt, tiếng Anh) của comment đầu
 glossary.tex và các thuật ngữ cùng loại mà các chương đã dùng, lần xuất hiện đầu tiên của cụm tiếng

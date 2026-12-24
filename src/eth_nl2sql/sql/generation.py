@@ -20,7 +20,8 @@ file shares (`prime`), so each question starts from the same state whatever runs
 
 The output line is {question_id, decision, sql, attempts}: `sql` is the last attempt's SQL,
 still with placeholders, the format `evaluate-sql` reads. A prompt longer than the context of
-the server is not sent (decision 7 of proposed-method.md §9): its line has `skipped`.
+the server is not sent (decision 7 of proposed-method.md §9): its line has `skipped`. A repair
+that would not fit is not sent either: the line keeps its first attempt and has `repair_skipped`.
 
 The client is apart from the loop, so that phase 2 (LoRA) runs through the same code with
 another server: anything that speaks the OpenAI chat API. A LoRA adapter is loaded by
@@ -351,8 +352,8 @@ def generate_one(
     for _ in range(max_attempts):
         fits, tokens = _fits(client, messages, n_ctx)
         if not fits:
-            if not out["attempts"]:
-                out["skipped"] = f"context: {tokens} prompt tokens + {client.max_tokens} > {n_ctx}"
+            reason = f"context: {tokens} prompt tokens + {client.max_tokens} > {n_ctx}"
+            out["repair_skipped" if out["attempts"] else "skipped"] = reason
             break
         if prefix and not out["attempts"]:
             client.prime(prefix)
@@ -396,19 +397,22 @@ def generate(
     placeholder_check: bool = True,
     prefix: list[int] | None = None,
     max_attempts: int = MAX_ATTEMPTS,
+    linked: bool = True,
 ) -> Iterator[dict]:
     """Predictions for every prompt, in order; `linking` maps question_id to its record.
 
     With a `prefix` (`shared_prefix`), it is primed once before the run as well: the first
     priming computes all of it in one batch, every later one recomputes only its last token, so
     the first question would otherwise start from a slightly different cache than the others.
+    Not `linked` (the baselines without entity linking): no placeholder has addresses, so a
+    query that writes one anyway fails as unknown_placeholder.
     """
     n_ctx = client.context_size()
     if prefix:
         client.prime(prefix)
     for i, prompt in enumerate(prompts, 1):
         addresses = {}
-        if prompt["decision"] == "sql":
+        if prompt["decision"] == "sql" and linked:
             record = linking.get(prompt["question_id"])
             if record is None:
                 raise ClientError(f"{prompt['question_id']}: no linking record for the prompt")
@@ -434,6 +438,7 @@ def summary(predictions: list[dict]) -> dict:
         "skipped": sum("skipped" in p for p in predictions),
         "asked": len(asked),
         "repaired": sum(len(p["attempts"]) > 1 for p in asked),
+        "repair_skipped": sum("repair_skipped" in p for p in asked),  # no room for the repair
         "repair_ran": sum(
             len(p["attempts"]) > 1 and p["attempts"][-1]["error_kind"] is None for p in asked
         ),
