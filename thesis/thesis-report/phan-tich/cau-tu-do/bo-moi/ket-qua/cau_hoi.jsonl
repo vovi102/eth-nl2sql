@@ -1,0 +1,40 @@
+{"question_id": "N-A01", "question": "Ba ngày đầu tháng 10 người ta đổ vào Lido cả thảy bao nhiêu ETH vậy mọi người?"}
+{"question_id": "N-A02", "question": "bao nhieu tx goi vao uniswap v4 hom 17/9 bi fail vay ad"}
+{"question_id": "N-A03", "question": "Mình đang làm slide báo cáo cho sếp nên chỉ cần đúng một con số: nửa cuối tháng 9, từ ngày 16 đến hết ngày 30, có bao nhiêu ví từng dùng KyberSwap, ví nào vào ra nhiều lần thì vẫn tính là một thôi nhé."}
+{"question_id": "N-A04", "question": "Cộng hết tiền gas mà user đã trả để chạy lệnh qua Odos suốt tháng 10 (lệnh lỗi cũng tính) thì ra mấy ETH?"}
+{"question_id": "N-A05", "question": "Tuần 5–11/10 PEPE chảy về ví nào nhiều nhất? Lấy 5 ví đứng đầu, ghi kèm tổng số PEPE mỗi ví nhận."}
+{"question_id": "N-A06", "question": "check hộ ví Binance 20 ngày 8/10 bắn đi tổng cộng bao nhiêu ETH"}
+{"question_id": "N-A07", "question": "Em mới tập tành on-chain nên hỏi hơi ngố: tuần đầu tháng 9 (1/9 đến 7/9), tính riêng từng ngày thì giá gas thực trả trung bình của các giao dịch là bao nhiêu gwei ạ?"}
+{"question_id": "N-A08", "question": "Hai tháng 9 và 10 gộp lại, builder nào ẵm nhiều block nhất? Kê ra 3 địa chỉ đầu bảng với số block của từng địa chỉ."}
+{"question_id": "N-A09", "question": "take the 3 busiest DEX aggregators from Sep 10 to Sep 20 and tell me how many txs they pulled in altogether"}
+{"question_id": "N-A10", "question": "I'm putting together a stablecoin memo and need the total amount of EURC moved on Ethereum across the whole of October 2026."}
+{"question_id": "N-A11", "question": "whats the single fattest PAXG transfer in the first half of September? tx hash + amount pls"}
+{"question_id": "N-A12", "question": "Across Protocol traffic, Oct 12 through Oct 18: give me one row per day with the number of transactions hitting it."}
+{"question_id": "N-A13", "question": "How many deploy transactions (the ones with an empty \"to\" field) landed on October 22?"}
+{"question_id": "N-A14", "question": "Over the last seven days of September, how much USDC in total came into Kraken Hot Wallet 4?"}
+{"question_id": "N-B01", "question": "So tháng 10 với tháng 9 giúp mình: tháng nào mạng Ethereum có tỷ lệ giao dịch thất bại cao hơn, và mỗi tháng là bao nhiêu phần trăm?"}
+{"question_id": "N-B02", "question": "khung gio nao trong ngay (gio UTC) base fee re nhat, lay trung binh base fee cac block theo tung gio trong ca thang 10"}
+{"question_id": "N-B03", "question": "Tháng 9 có bao nhiêu ví xài Aave mà cả tháng đó không hề đụng tới Compound?"}
+{"question_id": "N-B04", "question": "Netflow LINK của KuCoin nửa đầu tháng 9 là dương hay âm, cụ thể bao nhiêu LINK (nạp vào trừ rút ra)?"}
+{"question_id": "N-B05", "question": "Tính giúp mức thay đổi nguồn cung USDC trên Ethereum trong tháng 10: lượng mint (chuyển ra từ địa chỉ 0x0) trừ lượng burn (chuyển về địa chỉ 0x0)."}
+{"question_id": "N-B06", "question": "Theo EIP-1559 thì phần base fee bị đốt đi. Vậy riêng tháng 9 đã có tổng cộng bao nhiêu ETH bị đốt kiểu đó, không tính phí blob?"}
+{"question_id": "N-B07", "question": "Đếm số ví đã gửi đi tổng cộng trên 1 triệu USDT trong ngày 15/9, cộng dồn mọi lần chuyển của từng ví."}
+{"question_id": "N-B08", "question": "OpenSea với Blur, bên nào đông người dùng hơn trong nửa đầu tháng 10? Cho em số ví của từng bên luôn"}
+{"question_id": "N-B09", "question": "On an average day in September, how many different addresses sent at least one transaction?"}
+{"question_id": "N-B10", "question": "Did more ERC-20 contracts get deployed in September or in October? I'd like both counts."}
+{"question_id": "N-B11", "question": "Compare ETH deposited into Tornado.Cash: how much more or less went in during October than September?"}
+{"question_id": "N-B12", "question": "which 5 addresses spent the most ETH on gas between Oct 19 and Oct 25, and how much each? leave blob fees out"}
+{"question_id": "N-B13", "question": "Looking at retention for Stargate: of the wallets that used it in September, how many came back and used it again in October?"}
+{"question_id": "N-B14", "question": "How many blobs were posted to mainnet in October in total, and how many did a blob-carrying transaction hold on average?"}
+{"question_id": "N-C01", "question": "Giá đóng cửa của ETH ngày 15/10 là bao nhiêu đô?"}
+{"question_id": "N-C02", "question": "sàn OKX hút về bao nhiêu ETH trong tháng 10 thế"}
+{"question_id": "N-C03", "question": "Tới cuối ngày 30/9 trong ví Crypto.com 2 còn lại bao nhiêu ETH?"}
+{"question_id": "N-C04", "question": "Hôm 12/10 có bao nhiêu giao dịch nằm kẹt trong mempool rồi bị hủy, không bao giờ được đưa vào block?"}
+{"question_id": "N-C05", "question": "cho minh top 5 vi nhan nhieu USDT nhat tren mang Tron thang 9"}
+{"question_id": "N-C06", "question": "Tháng 9 bao nhiêu khoản vay trên Aave bị liquidate, ai có số liệu cho mình xin với."}
+{"question_id": "N-C07", "question": "Soạn giúp mình một tin nhắn xin nghỉ phép thứ Sáu gửi trưởng phòng, giọng lịch sự chút."}
+{"question_id": "N-C08", "question": "How many times was SHIB transferred in July 2026?"}
+{"question_id": "N-C09", "question": "how many validators got slashed in the second half of october"}
+{"question_id": "N-C10", "question": "For September, sum up the ETH that Uniswap V3 pools paid out to traders through internal transactions."}
+{"question_id": "N-C11", "question": "What percentage of the people using Coinbase in October were located in Vietnam?"}
+{"question_id": "N-C12", "question": "Will gas be cheaper in January 2027 than it was in October 2026? Give me your expected average in gwei."}

@@ -1,0 +1,673 @@
+{
+ "cau_hoi.jsonl": "7526dc7364130ca5cfc8bbd16d1a4ecfecde274d1fe39c539307a4f8a8f9ad98",
+ "van_de": [],
+ "ket_qua": {
+  "N-A01": [
+   {
+    "check": "strict",
+    "columns": [
+     "eth"
+    ],
+    "rows": [
+     [
+      8914.137686671416
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.16,
+    "addresses": {
+     "E1": 237
+    }
+   }
+  ],
+  "N-A02": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      975
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.03,
+    "addresses": {
+     "E1": 6
+    }
+   }
+  ],
+  "N-A03": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      6731
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.85,
+    "addresses": {
+     "E1": 156
+    }
+   }
+  ],
+  "N-A04": [
+   {
+    "check": "strict",
+    "columns": [
+     "eth"
+    ],
+    "rows": [
+     [
+      9.894615634092e-05
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.39,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-A05": [
+   {
+    "check": "loose",
+    "columns": [
+     "to_address",
+     "amount"
+    ],
+    "rows": [
+     [
+      "0x28c6c06298d514db089934071355e5743bf21d60",
+      3647948898380.97
+     ],
+     [
+      "0x9b0c45d46d386cedd98873168c36efd0dcba8d46",
+      2595368871253.44
+     ],
+     [
+      "0x700e0841ce0892969d2f9cf523c6298b3ef056a6",
+      1937317656382.4553
+     ],
+     [
+      "0x4a4aaa0155237881fbd5c34bfae16e985a7b068d",
+      1675546502649.468
+     ],
+     [
+      "0xf8191d98ae98d2f7abdfb63a9b0b812b93c873aa",
+      1517889205408.168
+     ]
+    ],
+    "n_rows": 5,
+    "seconds": 0.82,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-A06": [
+   {
+    "check": "strict",
+    "columns": [
+     "eth"
+    ],
+    "rows": [
+     [
+      28284.34062525
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.07,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-A07": [
+   {
+    "check": "strict",
+    "columns": [
+     "day",
+     "gwei"
+    ],
+    "rows": [
+     [
+      "2026-09-01",
+      0.7260257790407062
+     ],
+     [
+      "2026-09-02",
+      0.7210414962127674
+     ],
+     [
+      "2026-09-03",
+      0.8121260027697507
+     ],
+     [
+      "2026-09-04",
+      0.8702408754714307
+     ],
+     [
+      "2026-09-05",
+      0.6768090966367851
+     ],
+     [
+      "2026-09-06",
+      0.6765798669288687
+     ],
+     [
+      "2026-09-07",
+      0.6986765671703002
+     ]
+    ],
+    "n_rows": 7,
+    "seconds": 0.11,
+    "addresses": {}
+   }
+  ],
+  "N-A08": [
+   {
+    "check": "loose",
+    "columns": [
+     "miner",
+     "n"
+    ],
+    "rows": [
+     [
+      "0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97",
+      213476
+     ],
+     [
+      "0x396343362be2a4da1ce0c1c210945346fb82aa49",
+      78224
+     ],
+     [
+      "0xdadb0d80178819f2319190d340ce9a924f783711",
+      61270
+     ]
+    ],
+    "n_rows": 3,
+    "seconds": 0.01,
+    "addresses": {}
+   }
+  ],
+  "N-A09": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      232363
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.19,
+    "addresses": {
+     "E1": 134
+    }
+   }
+  ],
+  "N-A10": [
+   {
+    "check": "strict",
+    "columns": [
+     "amount"
+    ],
+    "rows": [
+     [
+      2477460617.079874
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.84,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-A11": [
+   {
+    "check": "loose",
+    "columns": [
+     "transaction_hash",
+     "amount"
+    ],
+    "rows": [
+     [
+      "0x4715d5e76be0f9a25c759c5b345dd12ae4e5d640d5cd65c149a77e508b858924",
+      1594.323
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.46,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-A12": [
+   {
+    "check": "strict",
+    "columns": [
+     "day",
+     "n"
+    ],
+    "rows": [
+     [
+      "2026-10-12",
+      3822
+     ],
+     [
+      "2026-10-13",
+      3882
+     ],
+     [
+      "2026-10-14",
+      3602
+     ],
+     [
+      "2026-10-15",
+      3768
+     ],
+     [
+      "2026-10-16",
+      3511
+     ],
+     [
+      "2026-10-17",
+      3126
+     ],
+     [
+      "2026-10-18",
+      3564
+     ]
+    ],
+    "n_rows": 7,
+    "seconds": 0.08,
+    "addresses": {
+     "E1": 35
+    }
+   }
+  ],
+  "N-A13": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      1939
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.02,
+    "addresses": {}
+   }
+  ],
+  "N-A14": [
+   {
+    "check": "strict",
+    "columns": [
+     "amount"
+    ],
+    "rows": [
+     [
+      969126011.473715
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.56,
+    "addresses": {
+     "E1": 1,
+     "E2": 1
+    }
+   }
+  ],
+  "N-B01": [
+   {
+    "check": "loose",
+    "columns": [
+     "september",
+     "october"
+    ],
+    "rows": [
+     [
+      1.6296256160420652,
+      1.4106129457301797
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.27,
+    "addresses": {}
+   },
+   {
+    "check": "labelled",
+    "columns": [
+     "pct"
+    ],
+    "rows": [
+     [
+      1.6296256160420652
+     ],
+     [
+      1.4106129457301797
+     ]
+    ],
+    "n_rows": 2,
+    "seconds": 0.06,
+    "addresses": {}
+   }
+  ],
+  "N-B02": [
+   {
+    "check": "loose",
+    "columns": [
+     "h"
+    ],
+    "rows": [
+     [
+      6
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.02,
+    "addresses": {}
+   },
+   {
+    "check": "loose",
+    "columns": [
+     "h"
+    ],
+    "rows": [
+     [
+      "06"
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.01,
+    "addresses": {}
+   }
+  ],
+  "N-B03": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      39483
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.06,
+    "addresses": {
+     "E1": 346,
+     "E2": 68,
+     "E3": 414
+    }
+   }
+  ],
+  "N-B04": [
+   {
+    "check": "loose",
+    "columns": [
+     "netflow"
+    ],
+    "rows": [
+     [
+      171751.82108898473
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.77,
+    "addresses": {
+     "E1": 1,
+     "E2": 28
+    }
+   }
+  ],
+  "N-B05": [
+   {
+    "check": "loose",
+    "columns": [
+     "net_mint"
+    ],
+    "rows": [
+     [
+      -1520278340.3502464
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 5.15,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-B06": [
+   {
+    "check": "strict",
+    "columns": [
+     "eth"
+    ],
+    "rows": [
+     [
+      1881.2393711097652
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.01,
+    "addresses": {}
+   }
+  ],
+  "N-B07": [
+   {
+    "check": "strict",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      956
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.15,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "N-B08": [
+   {
+    "check": "loose",
+    "columns": [
+     "opensea",
+     "blur"
+    ],
+    "rows": [
+     [
+      23925,
+      3876
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.35,
+    "addresses": {
+     "E1": 16,
+     "E2": 10,
+     "E3": 26
+    }
+   },
+   {
+    "check": "labelled",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      23925
+     ],
+     [
+      3876
+     ]
+    ],
+    "n_rows": 2,
+    "seconds": 0.79,
+    "addresses": {
+     "E1": 16,
+     "E2": 10,
+     "E3": 26
+    }
+   }
+  ],
+  "N-B09": [
+   {
+    "check": "strict",
+    "columns": [
+     "avg_senders"
+    ],
+    "rows": [
+     [
+      562534.7
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 5.46,
+    "addresses": {}
+   }
+  ],
+  "N-B10": [
+   {
+    "check": "loose",
+    "columns": [
+     "september",
+     "october"
+    ],
+    "rows": [
+     [
+      14536,
+      21884
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.02,
+    "addresses": {}
+   },
+   {
+    "check": "labelled",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      14536
+     ],
+     [
+      21884
+     ]
+    ],
+    "n_rows": 2,
+    "seconds": 0.0,
+    "addresses": {}
+   }
+  ],
+  "N-B11": [
+   {
+    "check": "loose",
+    "columns": [
+     "more_in_october"
+    ],
+    "rows": [
+     [
+      99434.63033689202
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.46,
+    "addresses": {
+     "E1": 63
+    }
+   }
+  ],
+  "N-B12": [
+   {
+    "check": "loose",
+    "columns": [
+     "from_address",
+     "eth"
+    ],
+    "rows": [
+     [
+      "0x5b43453fce04b92e190f391a83136bfbecedefd1",
+      78.79024503334436
+     ],
+     [
+      "0x559432e18b281731c054cd703d4b49872be4ed53",
+      17.781619678828196
+     ],
+     [
+      "0x0a7f40cd3a9a774410ca6c3868847d24847f14a0",
+      12.448743641395046
+     ],
+     [
+      "0x3ee92cd00993a4488ae153ab41ac7947cbcbc1de",
+      9.89890006111926
+     ],
+     [
+      "0xae2fc483527b8ef99eb5d9b44875f005ba1fae13",
+      9.881597991179909
+     ]
+    ],
+    "n_rows": 5,
+    "seconds": 1.52,
+    "addresses": {}
+   }
+  ],
+  "N-B13": [
+   {
+    "check": "loose",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      188
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.99,
+    "addresses": {
+     "E1": 37
+    }
+   }
+  ],
+  "N-B14": [
+   {
+    "check": "loose",
+    "columns": [
+     "blobs",
+     "per_tx"
+    ],
+    "rows": [
+     [
+      1073856,
+      2.465568109546518
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.04,
+    "addresses": {}
+   }
+  ]
+ }
+}

@@ -1,0 +1,586 @@
+{
+ "cau_hoi.jsonl": "b7e89e997d50cf93d87e55d5f5fa54f0e88aaa480c309f2fda80ad95df810230",
+ "van_de": [],
+ "ket_qua": {
+  "A01": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      1132489
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.67,
+    "addresses": {
+     "E1": 25
+    }
+   }
+  ],
+  "A02": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      4103
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.09,
+    "addresses": {
+     "E1": 346
+    }
+   }
+  ],
+  "A03": [
+   {
+    "check": "strict",
+    "columns": [
+     "count(DISTINCT from_address)"
+    ],
+    "rows": [
+     [
+      15908
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 12.61,
+    "addresses": {
+     "E1": 237
+    }
+   }
+  ],
+  "A04": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      21991442
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 8.36,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "A05": [
+   {
+    "check": "strict",
+    "columns": [
+     "(sum(CAST(\"value\" AS DECIMAL(38, 0))) / 1e6)"
+    ],
+    "rows": [
+     [
+      32075143903.14736
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.47,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "A06": [
+   {
+    "check": "strict",
+    "columns": [
+     "(sum(\"value\") / 1e18)"
+    ],
+    "rows": [
+     [
+      775716.1607362146
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.07,
+    "addresses": {
+     "E1": 112
+    }
+   }
+  ],
+  "A07": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      6388
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.13,
+    "addresses": {
+     "E1": 56
+    }
+   }
+  ],
+  "A08": [
+   {
+    "check": "strict",
+    "columns": [
+     "(sum((CAST(receipt_gas_used AS DECIMAL(38, 0)) * receipt_effective_gas_price)) / 1e18)"
+    ],
+    "rows": [
+     [
+      145.34263697681322
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 7.22,
+    "addresses": {
+     "E1": 25
+    }
+   }
+  ],
+  "A09": [
+   {
+    "check": "loose",
+    "columns": [
+     "from_address",
+     "n"
+    ],
+    "rows": [
+     [
+      "0x7d94077f58593f8b97c5cab56c8924e13b49946e",
+      3415
+     ],
+     [
+      "0x28c6c06298d514db089934071355e5743bf21d60",
+      1470
+     ],
+     [
+      "0x21a31ee1afc51d94c2efccaa2092ad1028285549",
+      1441
+     ],
+     [
+      "0xdfd5293d8e347dfe59e90efd55b2956a1343963d",
+      1425
+     ],
+     [
+      "0xad85405cbb1476825b78a021fa9e543bf7937549",
+      1208
+     ]
+    ],
+    "n_rows": 5,
+    "seconds": 3.51,
+    "addresses": {
+     "E1": 346
+    }
+   }
+  ],
+  "A10": [
+   {
+    "check": "strict",
+    "columns": [
+     "day",
+     "count_star()"
+    ],
+    "rows": [
+     [
+      "2026-09-24",
+      7138
+     ],
+     [
+      "2026-09-25",
+      7156
+     ],
+     [
+      "2026-09-26",
+      7165
+     ],
+     [
+      "2026-09-27",
+      7152
+     ],
+     [
+      "2026-09-28",
+      7175
+     ],
+     [
+      "2026-09-29",
+      7173
+     ],
+     [
+      "2026-09-30",
+      7168
+     ]
+    ],
+    "n_rows": 7,
+    "seconds": 0.05,
+    "addresses": {}
+   }
+  ],
+  "A11": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      707
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.29,
+    "addresses": {
+     "E1": 237
+    }
+   }
+  ],
+  "A12": [
+   {
+    "check": "loose",
+    "columns": [
+     "to_address",
+     "amount"
+    ],
+    "rows": [
+     [
+      "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+      1011601853.717026
+     ],
+     [
+      "0x06cff7088619c7178f5e14f0b119458d08d2f5ef",
+      470087654.360457
+     ],
+     [
+      "0xd1c6aca7ea7ed44e1873dafa054c28ceb690c7eb",
+      393751792.802553
+     ]
+    ],
+    "n_rows": 3,
+    "seconds": 0.87,
+    "addresses": {
+     "E1": 1
+    }
+   }
+  ],
+  "B01": [
+   {
+    "check": "loose",
+    "columns": [
+     "day"
+    ],
+    "rows": [
+     [
+      "2026-09-24"
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.2,
+    "addresses": {}
+   }
+  ],
+  "B02": [
+   {
+    "check": "loose",
+    "columns": [
+     "h"
+    ],
+    "rows": [
+     [
+      18
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.37,
+    "addresses": {
+     "E1": 25
+    }
+   }
+  ],
+  "B03": [
+   {
+    "check": "loose",
+    "columns": [
+     "((100.0 * sum(CASE  WHEN ((receipt_status = 0)) THEN (1) ELSE 0 END)) / count_star())"
+    ],
+    "rows": [
+     [
+      0.51867691887711
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.4,
+    "addresses": {
+     "E1": 346
+    }
+   }
+  ],
+  "B04": [
+   {
+    "check": "loose",
+    "columns": [
+     "aave",
+     "lido"
+    ],
+    "rows": [
+     [
+      107215,
+      43906
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 1.14,
+    "addresses": {
+     "E1": 346,
+     "E2": 237,
+     "E3": 583
+    }
+   },
+   {
+    "check": "labelled",
+    "columns": [
+     "n"
+    ],
+    "rows": [
+     [
+      107215
+     ],
+     [
+      43906
+     ]
+    ],
+    "n_rows": 2,
+    "seconds": 0.7,
+    "addresses": {
+     "E1": 346,
+     "E2": 237,
+     "E3": 583
+    }
+   }
+  ],
+  "B05": [
+   {
+    "check": "loose",
+    "columns": [
+     "(avg(\"value\") / 1e18)"
+    ],
+    "rows": [
+     [
+      13.748908447082925
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.15,
+    "addresses": {
+     "E1": 112
+    }
+   }
+  ],
+  "B06": [
+   {
+    "check": "loose",
+    "columns": [
+     "number"
+    ],
+    "rows": [
+     [
+      25942433
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.03,
+    "addresses": {}
+   }
+  ],
+  "B07": [
+   {
+    "check": "strict",
+    "columns": [
+     "(sum((CAST(receipt_blob_gas_used AS DECIMAL(38, 0)) * receipt_blob_gas_price)) / 1e18)"
+    ],
+    "rows": [
+     [
+      4.54593098191641
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.18,
+    "addresses": {}
+   }
+  ],
+  "B08": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      456
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.24,
+    "addresses": {}
+   }
+  ],
+  "B09": [
+   {
+    "check": "strict",
+    "columns": [
+     "day",
+     "count_star()"
+    ],
+    "rows": [
+     [
+      "2026-10-25",
+      26948
+     ],
+     [
+      "2026-10-26",
+      26049
+     ],
+     [
+      "2026-10-27",
+      25183
+     ],
+     [
+      "2026-10-28",
+      25668
+     ],
+     [
+      "2026-10-29",
+      23493
+     ],
+     [
+      "2026-10-30",
+      22798
+     ],
+     [
+      "2026-10-31",
+      25541
+     ]
+    ],
+    "n_rows": 7,
+    "seconds": 0.01,
+    "addresses": {}
+   }
+  ],
+  "B10": [
+   {
+    "check": "loose",
+    "columns": [
+     "to_address"
+    ],
+    "rows": [
+     [
+      "0x28c6c06298d514db089934071355e5743bf21d60"
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 17.6,
+    "addresses": {
+     "E1": 5017,
+     "E2": 1
+    }
+   }
+  ],
+  "B11": [
+   {
+    "check": "strict",
+    "columns": [
+     "count_star()"
+    ],
+    "rows": [
+     [
+      2043
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 9.87,
+    "addresses": {
+     "E1": 25,
+     "E2": 346,
+     "E3": 371
+    }
+   }
+  ],
+  "B12": [
+   {
+    "check": "loose",
+    "columns": [
+     "((SELECT count_star() FROM transactions WHERE ((to_address IN ('0x000000000004444c5dc75cb358380d2e3de08a90', '0x000000000022d473030f116ddee9f6b43ac78ba3', '0x0d0d65e7a7db277d3e0f5e1676325e75f3340455', '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad', '0x50b6071561f068963bcfe2b341126cd6accafafb', '0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203', '0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f', '0x62f19bbbc7f7a5611867e3699f6d43b15b6e6dc0', '0x66a9893cc07d91d95644aedd05d03f95e1dba8af', '0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45', '0x7a250d5630b4cf539739df2c5dacb4c659f2488d', '0x7ffe42c4a5deea5b0fec41c94c136cf115597227', '0x8ae720a71622e824f576b4a8c03031066548a3b1', '0x94b0a3d511b6ecdb17ebf877278ab030acb0a878', '0x9928e4046d7c6513326ccea028cd3e7a91c7590a', '0xa1ecdcca26150cf69090280ee2ee32347c238c7b', '0xb4f584ecbdce12cca1259e5faf4d9cfb9fc4045f', '0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e', '0xc0a47dfe034b400b47bdad5fecda2621de6c4d95', '0xc36442b4a4522e871399cd717abdd847ab11fe88', '0xd1428ba554f4c8450b763a0b2040a4935c63f06c', '0xe592427a0aece92de3edee1f18e0157c05861564', '0xef1c6e67703c7bd7107eed8303fbe6ec2554bf6b', '0xf0bd742cc1640a2616ed9118231fa7d7a3c3fcce', '0xf3b675df63fb4889180d290a338fc15c0766fd64')) AND (block_timestamp >= CAST('2026-10-01 00:00:00' AS TIMESTAMP)) AND (block_timestamp < CAST('2026-11-01 00:00:00' AS TIMESTAMP)))) - (SELECT count_star() FROM transactions WHERE ((to_address IN ('0x000000000004444c5dc75cb358380d2e3de08a90', '0x000000000022d473030f116ddee9f6b43ac78ba3', '0x0d0d65e7a7db277d3e0f5e1676325e75f3340455', '0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad', '0x50b6071561f068963bcfe2b341126cd6accafafb', '0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203', '0x5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f', '0x62f19bbbc7f7a5611867e3699f6d43b15b6e6dc0', '0x66a9893cc07d91d95644aedd05d03f95e1dba8af', '0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45', '0x7a250d5630b4cf539739df2c5dacb4c659f2488d', '0x7ffe42c4a5deea5b0fec41c94c136cf115597227', '0x8ae720a71622e824f576b4a8c03031066548a3b1', '0x94b0a3d511b6ecdb17ebf877278ab030acb0a878', '0x9928e4046d7c6513326ccea028cd3e7a91c7590a', '0xa1ecdcca26150cf69090280ee2ee32347c238c7b', '0xb4f584ecbdce12cca1259e5faf4d9cfb9fc4045f', '0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e', '0xc0a47dfe034b400b47bdad5fecda2621de6c4d95', '0xc36442b4a4522e871399cd717abdd847ab11fe88', '0xd1428ba554f4c8450b763a0b2040a4935c63f06c', '0xe592427a0aece92de3edee1f18e0157c05861564', '0xef1c6e67703c7bd7107eed8303fbe6ec2554bf6b', '0xf0bd742cc1640a2616ed9118231fa7d7a3c3fcce', '0xf3b675df63fb4889180d290a338fc15c0766fd64')) AND (block_timestamp >= CAST('2026-09-01 00:00:00' AS TIMESTAMP)) AND (block_timestamp < CAST('2026-10-01 00:00:00' AS TIMESTAMP)))))"
+    ],
+    "rows": [
+     [
+      93902
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 2.23,
+    "addresses": {
+     "E1": 25
+    }
+   }
+  ],
+  "B13": [
+   {
+    "check": "strict",
+    "columns": [
+     "avg(transaction_count)"
+    ],
+    "rows": [
+     [
+      264.5215199527514
+     ]
+    ],
+    "n_rows": 1,
+    "seconds": 0.03,
+    "addresses": {}
+   }
+  ],
+  "B14": [
+   {
+    "check": "strict",
+    "columns": [
+     "day",
+     "(sum(\"value\") / 1e18)"
+    ],
+    "rows": [
+     [
+      "2026-09-01",
+      2446.1225809594043
+     ],
+     [
+      "2026-09-02",
+      2093.3658439041724
+     ],
+     [
+      "2026-09-03",
+      3575.0895312171974
+     ],
+     [
+      "2026-09-04",
+      1869.0263096340989
+     ],
+     [
+      "2026-09-05",
+      1728.4647195575208
+     ]
+    ],
+    "n_rows": 5,
+    "seconds": 2.08,
+    "addresses": {
+     "E1": 237
+    }
+   }
+  ]
+ }
+}
