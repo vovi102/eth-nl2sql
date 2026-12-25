@@ -1,0 +1,190 @@
+{
+ "kiem_tra_ky_hieu": {
+  "hoi_lai_vi_bo_sot": 37,
+  "n_cau": 328,
+  "dung_truoc": 229,
+  "dung_sau": 253,
+  "tot_len": 24,
+  "xau_di": 0,
+  "p_cau": 1.1920928955078125e-07,
+  "delta_ex": 0.0732,
+  "n_mau": 26,
+  "mau_tot_len": 13,
+  "mau_xau_di": 0,
+  "mau_khong_doi": 13,
+  "net": 24,
+  "p_hoan_vi": 0.000244140625,
+  "p_nho_nhat": 0.000244140625,
+  "ci95_delta_ex": [
+   0.0405,
+   0.1101
+  ],
+  "p_dau": 0.000244140625,
+  "p_durkalski": 0.0019457736937391532
+ },
+ "thuc_the_giu_rieng": {
+  "3B, mẫu gần, held_out": {
+   "n_cau": 25,
+   "dung_truoc": 20,
+   "dung_sau": 25,
+   "tot_len": 5,
+   "xau_di": 0,
+   "p_cau": 0.0625,
+   "delta_ex": 0.2,
+   "n_mau": 10,
+   "mau_tot_len": 3,
+   "mau_xau_di": 0,
+   "mau_khong_doi": 7,
+   "net": 5,
+   "p_hoan_vi": 0.25,
+   "p_nho_nhat": 0.25,
+   "ci95_delta_ex": [
+    0.0,
+    0.3846
+   ],
+   "p_dau": 0.25,
+   "p_durkalski": 0.1316680160228142
+  },
+  "3B, mẫu gần, not_held_out": {
+   "n_cau": 143,
+   "dung_truoc": 123,
+   "dung_sau": 133,
+   "tot_len": 11,
+   "xau_di": 1,
+   "p_cau": 0.00634765625,
+   "delta_ex": 0.0699,
+   "n_mau": 12,
+   "mau_tot_len": 7,
+   "mau_xau_di": 0,
+   "mau_khong_doi": 5,
+   "net": 10,
+   "p_hoan_vi": 0.015625,
+   "p_nho_nhat": 0.015625,
+   "ci95_delta_ex": [
+    0.0336,
+    0.1088
+   ],
+   "p_dau": 0.015625,
+   "p_durkalski": 0.012419330651552266
+  },
+  "1,5B, mẫu gần, held_out": {
+   "n_cau": 25,
+   "dung_truoc": 19,
+   "dung_sau": 24,
+   "tot_len": 6,
+   "xau_di": 1,
+   "p_cau": 0.125,
+   "delta_ex": 0.2,
+   "n_mau": 10,
+   "mau_tot_len": 3,
+   "mau_xau_di": 1,
+   "mau_khong_doi": 6,
+   "net": 5,
+   "p_hoan_vi": 0.5,
+   "p_nho_nhat": 0.125,
+   "ci95_delta_ex": [
+    -0.0667,
+    0.5
+   ],
+   "p_dau": 0.625,
+   "p_durkalski": 0.2513491088102227
+  },
+  "1,5B, mẫu gần, not_held_out": {
+   "n_cau": 143,
+   "dung_truoc": 96,
+   "dung_sau": 131,
+   "tot_len": 35,
+   "xau_di": 0,
+   "p_cau": 5.820766091346741e-11,
+   "delta_ex": 0.2448,
+   "n_mau": 12,
+   "mau_tot_len": 8,
+   "mau_xau_di": 0,
+   "mau_khong_doi": 4,
+   "net": 35,
+   "p_hoan_vi": 0.0078125,
+   "p_nho_nhat": 0.0078125,
+   "ci95_delta_ex": [
+    0.1203,
+    0.381
+   ],
+   "p_dau": 0.0078125,
+   "p_durkalski": 0.011757001083564637
+  }
+ },
+ "cau_sai": {
+  "3B": {
+   "sai": 75,
+   "dung_ten_va_thoi_gian": 67
+  },
+  "3B + LoRA": {
+   "sai": 63,
+   "dung_ten_va_thoi_gian": 55
+  }
+ },
+ "cau_vi_du": {
+  "question_id": "m00011",
+  "question": "Có bao nhiêu địa chỉ gửi khác nhau đã gọi OpenSea từ 27/9 đến 3/10?",
+  "sql": "SELECT COUNT(DISTINCT from_address) AS number_of_addresses\nFROM transactions\nWHERE to_address IN {E1}\n  AND block_timestamp >= TIMESTAMP '2026-09-27 00:00:00'\n  AND block_timestamp < TIMESTAMP '2026-10-04 00:00:00'",
+  "so_dia_chi": 16,
+  "ket_qua": [
+   [
+    16972
+   ]
+  ]
+ },
+ "so_lieu_csdl": {
+  "token_symbol_usdt": 2306,
+  "usdt_vi_goi_hai_token_dau": [
+   [
+    "0xdac17f958d2ee523a2206206994597c13d831ec7",
+    5205694
+   ],
+   [
+    "0x8c6edcf46a21676f103a9a14b9e830fd1a3cfade",
+    97
+   ]
+  ],
+  "top5_dex": {
+   "uniswap": 19,
+   "kyberswap": 151,
+   "lighter": 4,
+   "chainflip": 2,
+   "sushiswap": 4362
+  },
+  "top5_dex_dia_chi": 4538
+ },
+ "do_dai_prompt": {
+  "n_ctx": 8192,
+  "files": {
+   "dev.literal.jsonl": {
+    "prompts": 158,
+    "min": 4235,
+    "median": 4480.5,
+    "max": 359025,
+    "over_context": 39
+   },
+   "test.literal.jsonl": {
+    "prompts": 293,
+    "min": 4227,
+    "median": 4430,
+    "max": 359025,
+    "over_context": 68
+   },
+   "dev.predictions.prompts.jsonl": {
+    "prompts": 158,
+    "min": 4275,
+    "median": 4381.5,
+    "max": 4500,
+    "over_context": 0
+   },
+   "test.predictions.prompts.jsonl": {
+    "prompts": 293,
+    "min": 4267,
+    "median": 4375,
+    "max": 4497,
+    "over_context": 0
+   }
+  }
+ }
+}

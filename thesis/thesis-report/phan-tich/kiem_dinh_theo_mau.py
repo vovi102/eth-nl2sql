@@ -299,6 +299,21 @@ def main() -> None:
             got = cluster(M[a], M[b], mtpl)
             check(f"hai tháng {split}: {name}", got, two[split][key]["all"], digits=4)
             R[f"hai_thang_{split}"][name] = got
+        if split == "dev":
+            continue
+        # Tính thêm ngày 25/12/2026, sau khi đã xem kết quả: bỏ 15 câu có {E} trần trong prompt cũ,
+        # và tách mẫu gần, mẫu xa (chỉ các câu trả lời được).
+        near = set(jload(MULTI / "multi.analysis.json")["near_templates"])
+        far = set(jload(MULTI / "multi.analysis.json")["far_templates"])
+        subsets = {
+            "bỏ 15 câu đã đổi": [q for q in mtpl if q not in CHANGED_AFTER_DEC_2],
+            "mẫu gần": [q for q, t in mtpl.items() if t in near],
+            "mẫu xa": [q for q, t in mtpl.items() if t in far],
+        }
+        for label, ids in subsets.items():
+            for name, a, b in (("3B: GĐ1 -> GĐ2", "3b", "3b_lora"),
+                               ("1,5B: GĐ1 -> GĐ2", "1.5b", "1.5b_lora")):  # fmt: skip
+                R["hai_thang_test"][f"{name}, {label}"] = cluster(M[a], M[b], mtpl, ids)
 
     # Đường cơ sở: 296 câu trả lời được của tập kiểm tra hai tháng, và bản bỏ 15 câu đã đổi.
     gold = {r["question_id"]: r for r in jlines(DATA / "benchmark-multi" / "test.jsonl")}
